@@ -1,19 +1,9 @@
 ---
 import Layout from '~/layouts/Layout.astro';
+import type { BusinessSitePage } from '~/data/businesses/types';
 
-export interface Props {
-  lang?: 'fr' | 'ar';
-  businessName: string;
-  eyebrow: string;
-  headline: string;
-  intro: string;
-  services: string[];
-  address: string;
-  phone: string;
-  cta: string;
-  secondaryCta: string;
-  notice: string;
-}
+export interface Props extends BusinessSitePage {}
+
 const {
   lang = 'fr', businessName, eyebrow, headline, intro, services, address, phone, cta, secondaryCta, notice,
 } = Astro.props;
@@ -61,7 +51,6 @@ const languageHref = isArabic ? '/family-smile/' : '/family-smile/ar/';
         <a class="header-phone" href={'tel:' + tel}>{phone}</a>
       </div>
     </header>
-
     <main id="top">
       <section class="hero">
         <div class="hero-copy">
@@ -78,22 +67,16 @@ const languageHref = isArabic ? '/family-smile/' : '/family-smile/ar/';
           <div class="visual-card"><span>01</span><strong>{isArabic ? 'ابتسامتك تستحق العناية' : 'Le soin commence par l’écoute.'}</strong><small>{isArabic ? 'معلومات ومواعيد عبر الهاتف' : 'Informations et rendez-vous par téléphone'}</small></div>
         </div>
       </section>
-
       <section class="services section" id="services">
-        <div class="section-heading">
-          <p class="eyebrow">{copy.sectionEyebrow}</p>
-          <h2>{copy.servicesTitle}</h2>
-        </div>
+        <div class="section-heading"><p class="eyebrow">{copy.sectionEyebrow}</p><h2>{copy.servicesTitle}</h2></div>
         <div class="service-grid">
           {services.map((service, index) => <article class="service-card"><span>0{index + 1}</span><h3>{service}</h3><p>{isArabic ? 'يرجى الاتصال بالمركز لتأكيد توفر هذه الخدمة.' : 'Appelez le cabinet pour confirmer la disponibilité de ce soin.'}</p></article>)}
         </div>
       </section>
-
       <section class="about section" id="about">
         <div class="about-symbol">✳</div>
         <div><p class="eyebrow">{businessName}</p><h2>{copy.aboutTitle}</h2><p>{copy.aboutText}</p></div>
       </section>
-
       <section class="contact section" id="contact">
         <div><p class="eyebrow">{copy.contactTitle}</p><h2>{isArabic ? 'نحن هنا للإجابة عن أسئلتك' : 'Une question ? Parlons-en.'}</h2><p>{address}</p></div>
         <div class="contact-actions"><a class="button primary" href={'tel:' + tel}>{copy.call} · {phone}</a><a class="button light" href={mapHref} target="_blank" rel="noopener noreferrer">{copy.directions} ↗</a></div>
@@ -102,7 +85,6 @@ const languageHref = isArabic ? '/family-smile/' : '/family-smile/ar/';
     <footer><span>{businessName}</span><span>{notice}</span><span>{copy.footer}</span></footer>
   </div>
 </Layout>
-
 <style>
   :global(body){background:#f8f7f2}
   .clinic-site{--ink:#183b32;--muted:#66766f;--accent:#b7c9b9;--paper:#f8f7f2;--line:#dfe6df;color:var(--ink);background:var(--paper);font-family:var(--font-inter),sans-serif}
