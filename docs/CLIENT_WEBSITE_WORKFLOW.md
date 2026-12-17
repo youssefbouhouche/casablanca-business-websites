@@ -1,0 +1,60 @@
+# Client Website Production Workflow
+
+This repository is the reusable production foundation for small-business websites in Morocco.
+
+## Current stack
+
+- Astro 7 + Tailwind CSS 4 (AstroWind starter)
+- Static output by default
+- TypeScript for reusable business content
+- French and Arabic page variants, including RTL direction
+- GitHub for source control and review
+- Cloudflare Pages or another static host for deployment
+
+## Project principles
+
+1. Every customer gets an independent route/site deployment and their own domain.
+2. Reuse components and layouts, never reuse another customer's branding or content.
+3. Keep business facts in typed data files under `src/data/businesses/`.
+4. Keep French and Arabic copy separate; do not machine-translate names, addresses or regulated claims without review.
+5. Mark every prospect/demo as `concept`. Only change it to `approved` after the owner validates content and grants permission to publish.
+6. Do not publish invented testimonials, qualifications, opening hours, prices, treatment claims or business history.
+7. Use licensed client-supplied images or properly licensed stock images. Clearly label stock imagery in a concept.
+8. Forms and appointment requests must have a real, tested delivery destination before being advertised as working.
+9. Every site must pass a production build, accessibility review, mobile review and link/contact checks before handover.
+
+## Add a new business
+
+1. Create `src/data/businesses/<slug>.ts` using `BusinessProfile`.
+2. Add a French page at `src/pages/<slug>/index.astro`.
+3. Add an Arabic page at `src/pages/<slug>/ar/index.astro`.
+4. Import the profile and pass the matching language object to `BusinessSite`.
+5. Use a business-specific theme and real, authorized images.
+6. Confirm phone, address, map pin, service list, legal identity and all claims with the owner.
+7. Build and test both routes at desktop and mobile widths.
+8. Deploy only after written approval and domain/hosting decisions.
+
+## Business profile status
+
+- `concept`: prospect design; not approved by the business.
+- `content-pending`: owner is interested; missing facts/assets are being collected.
+- `approved`: owner has approved the content and presentation.
+- `published`: deployed to the agreed production domain.
+
+## Pre-launch checklist
+
+- [ ] Owner approved French and Arabic copy
+- [ ] Business name, address, phone and map destination verified
+- [ ] Services and professional credentials verified
+- [ ] Images supplied or licensed for commercial use
+- [ ] WhatsApp/call links tested on a real phone
+- [ ] Forms tested end-to-end, if present
+- [ ] Page titles, descriptions, canonical URL and social preview configured
+- [ ] Mobile navigation, RTL layout and keyboard navigation checked
+- [ ] `npm run check` passes
+- [ ] `npm run build` passes
+- [ ] Owner approved the final preview before DNS/public launch
+
+## Current first implementation
+
+Family Smile is the first dental-clinic concept. It is intentionally marked `concept`; it is not an official clinic website and must not be published as one without the clinic's approval.
