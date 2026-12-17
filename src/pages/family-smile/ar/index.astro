@@ -1,16 +1,5 @@
 ---
 import BusinessSite from '~/components/business/BusinessSite.astro';
+import { familySmile } from '~/data/businesses/family-smile';
 ---
-<BusinessSite
-  lang="ar"
-  businessName="مركز Family Smile لطب الأسنان"
-  eyebrow="مركز طب الأسنان · الدار البيضاء"
-  headline="ابتسامتك تستحق عناية واهتماماً."
-  intro="يستقبلكم مركز Family Smile لطب الأسنان المرتبط بالدكتور أسامة القاسمي بمدينة الدار البيضاء. اتصلوا بالمركز للحصول على المعلومات وتنظيم موعد."
-  services={['استشارة في طب الأسنان', 'العلاج والوقاية', 'تجميل الابتسامة']}
-  address="إقامة Rama Business، شارع أبو شعيب الدكالي، حي الدريسية"
-  phone="05 22 28 00 28"
-  cta="اتصل بالمركز"
-  secondaryCta="اكتشف الخدمات"
-  notice="الدكتور أسامة القاسمي · الدار البيضاء"
-/>
+<BusinessSite {...familySmile.pages.ar} />
