@@ -1,16 +1,5 @@
 ---
 import BusinessSite from '~/components/business/BusinessSite.astro';
+import { familySmile } from '~/data/businesses/family-smile';
 ---
-<BusinessSite
-  lang="fr"
-  businessName="Centre Dentaire Family Smile"
-  eyebrow="Centre dentaire · Casablanca"
-  headline="Un sourire en confiance, à chaque étape."
-  intro="Le Centre Dentaire Family Smile, associé au Dr Oussama El Kacemi, vous accueille à Casablanca. Contactez le cabinet pour obtenir des informations et organiser votre visite."
-  services={['Consultation dentaire', 'Soins et prévention', 'Esthétique du sourire']}
-  address="Résidence Rama Business, boulevard Abou Chouaib Doukkali, Hay Drissia"
-  phone="05 22 28 00 28"
-  cta="Appeler le cabinet"
-  secondaryCta="Découvrir les soins"
-  notice="Dr Oussama El Kacemi · Casablanca"
-/>
+<BusinessSite {...familySmile.pages.fr} />
