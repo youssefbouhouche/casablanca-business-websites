@@ -5,110 +5,367 @@ import type { BusinessSitePage } from '~/data/businesses/types';
 export interface Props extends BusinessSitePage {}
 
 const {
-  lang = 'fr', businessName, eyebrow, headline, intro, services, address, phone, cta, secondaryCta, notice,
+  lang = 'fr',
+  businessName,
+  eyebrow,
+  headline,
+  intro,
+  services,
+  address,
+  phone,
+  cta,
+  secondaryCta,
+  notice,
 } = Astro.props;
+
 const isArabic = lang === 'ar';
 const tel = phone.replace(/[^+0-9]/g, '');
-const copy = isArabic ? {
-  navServices: 'الخدمات', navAbout: 'عن المركز', navContact: 'اتصل بنا',
-  sectionEyebrow: 'رعاية أسنان باهتمام', servicesTitle: 'رعاية مصممة لابتسامتك',
-  aboutTitle: 'نهتم براحتك قبل كل شيء', aboutText: 'تواصل مع المركز للاستفسار عن الخدمات المتاحة وحجز موعد. سيتم تأكيد المعلومات الطبية ومواعيد العمل مباشرة من طرف المركز.',
-  contactTitle: 'تواصل معنا', call: 'اتصل الآن', directions: 'احصل على الاتجاهات',
-  footer: 'المعلومات المعروضة أولية وتحتاج إلى تأكيد من المركز قبل النشر النهائي.',
-  langLabel: 'Français',
-} : {
-  navServices: 'Soins', navAbout: 'Le centre', navContact: 'Contact',
-  sectionEyebrow: 'Votre santé bucco-dentaire', servicesTitle: 'Des soins adaptés à votre sourire',
-  aboutTitle: 'Votre confort au cœur de chaque visite', aboutText: 'Contactez le cabinet pour connaître les soins proposés et organiser votre rendez-vous. Les informations médicales et les horaires doivent être confirmés directement auprès du cabinet.',
-  contactTitle: 'Prenons contact', call: 'Appeler le cabinet', directions: 'Itinéraire',
-  footer: 'Contenu de démonstration : les informations doivent être validées par le cabinet avant publication.',
-  langLabel: 'العربية',
-};
-const mapHref = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address + ', Casablanca, Morocco');
+const copy = isArabic
+  ? {
+      navServices: 'العلاجات',
+      navAbout: 'عن المركز',
+      navContact: 'اتصل بنا',
+      heroNote: 'عناية شخصية. اهتمام بالتفاصيل.',
+      heroLabel: 'طب الأسنان · الدار البيضاء',
+      scroll: 'اكتشفوا المركز',
+      servicesKicker: 'خبرة واهتمام',
+      servicesTitle: 'عناية تبدأ بالاستماع إليكم',
+      servicesIntro: 'تعرّفوا على مجالات العناية المتاحة. يرجى التواصل مع المركز لتأكيد الخدمات والتفاصيل.',
+      aboutKicker: 'تجربة Family Smile',
+      aboutTitle: 'راحتكم جزء من العناية',
+      aboutText: 'نؤمن بأن تجربة الرعاية الجيدة تبدأ بالتواصل الواضح والاهتمام باحتياجات كل مريض. تواصلوا معنا لمعرفة المزيد عن المركز والخدمات المتاحة.',
+      doctorKicker: 'التواصل مع الطبيب',
+      doctorTitle: 'تعرّفوا على الدكتور',
+      doctorText: 'للحصول على معلومات دقيقة حول الخبرة والتخصصات والمواعيد، يرجى التواصل مباشرة مع المركز.',
+      contactKicker: 'نحن هنا لمساعدتكم',
+      contactTitle: 'خطوتكم التالية تبدأ بمحادثة',
+      call: 'اتصلوا بالمركز',
+      directions: 'عرض الموقع',
+      footer: 'معلومات تجريبية — يجب تأكيد جميع التفاصيل من طرف المركز قبل النشر.',
+      langLabel: 'Français',
+      servicePrompt: 'للاستفسار عن هذه الخدمة، يرجى الاتصال بالمركز.',
+      locationLabel: 'العنوان',
+      appointmentLabel: 'المواعيد والاستفسارات',
+      brandLine: 'مركز طب الأسنان',
+      trustLine: 'اهتمام ووضوح في كل خطوة',
+    }
+  : {
+      navServices: 'Les soins',
+      navAbout: 'Le centre',
+      navContact: 'Contact',
+      heroNote: 'Une attention sincère. Le sens du détail.',
+      heroLabel: 'Dentisterie · Casablanca',
+      scroll: 'Découvrir le centre',
+      servicesKicker: 'Savoir-faire & attention',
+      servicesTitle: 'Le soin commence par l’écoute',
+      servicesIntro: 'Découvrez les domaines de soins présentés par le cabinet. Contactez le centre pour confirmer les prestations et leurs modalités.',
+      aboutKicker: 'L’expérience Family Smile',
+      aboutTitle: 'Votre confort fait partie du soin',
+      aboutText: 'Une expérience de soin de qualité commence par une écoute attentive, des explications claires et une attention portée à chaque patient. Contactez le cabinet pour en savoir plus sur le centre et ses services.',
+      doctorKicker: 'Votre interlocuteur',
+      doctorTitle: 'Rencontrer le praticien',
+      doctorText: 'Pour obtenir des informations précises sur le parcours, les spécialités et les disponibilités, contactez directement le cabinet.',
+      contactKicker: 'À votre écoute',
+      contactTitle: 'Votre prochain pas commence par un échange',
+      call: 'Appeler le cabinet',
+      directions: 'Voir l’itinéraire',
+      footer: 'Informations de démonstration — tous les détails doivent être confirmés par le cabinet avant publication.',
+      langLabel: 'العربية',
+      servicePrompt: 'Contactez le cabinet pour en savoir plus sur ce soin.',
+      locationLabel: 'Adresse',
+      appointmentLabel: 'Rendez-vous & renseignements',
+      brandLine: 'CENTRE DENTAIRE',
+      trustLine: 'Une attention juste, à chaque étape',
+    };
+
+const mapHref =
+  'https://www.google.com/maps/search/?api=1&query=' +
+  encodeURIComponent(address + ', Casablanca, Morocco');
 const languageHref = isArabic ? '/family-smile/' : '/family-smile/ar/';
 ---
+
 <Layout
-  htmlLang={lang === 'ar' ? 'ar' : 'fr'}
+  htmlLang={isArabic ? 'ar' : 'fr'}
   textDirection={isArabic ? 'rtl' : 'ltr'}
   metadata={{
-    title: businessName + ' | ' + (isArabic ? 'مركز طب الأسنان بالدار البيضاء' : 'Centre dentaire à Casablanca'),
+    title: businessName + ' | ' + (isArabic ? 'طب الأسنان في الدار البيضاء' : 'Dentisterie à Casablanca'),
     description: intro,
   }}
 >
-  <div class:list={['clinic-site', { arabic: isArabic }]} lang={lang} dir={isArabic ? 'rtl' : 'ltr'}>
+  <div class:list={['family-site', { arabic: isArabic }]} lang={lang} dir={isArabic ? 'rtl' : 'ltr'}>
+    <div class="topline">
+      <span>{copy.heroNote}</span>
+      <span>{copy.heroLabel}</span>
+    </div>
+
     <header class="site-header">
       <a class="brand" href="#top" aria-label={businessName}>
-        <span class="brand-mark">FS</span>
-        <span>{businessName}<small>{isArabic ? 'مركز طب الأسنان' : 'CENTRE DENTAIRE'}</small></span>
+        <span class="brand-symbol">F<span>.</span>S</span>
+        <span class="brand-name">{businessName}<small>{copy.brandLine}</small></span>
       </a>
+
       <nav aria-label={isArabic ? 'التنقل الرئيسي' : 'Navigation principale'}>
         <a href="#services">{copy.navServices}</a>
         <a href="#about">{copy.navAbout}</a>
         <a href="#contact">{copy.navContact}</a>
       </nav>
+
       <div class="header-actions">
         <a class="language-link" href={languageHref}>{copy.langLabel}</a>
-        <a class="header-phone" href={'tel:' + tel}>{phone}</a>
+        <a class="header-cta" href={'tel:' + tel}>{phone}</a>
       </div>
     </header>
+
     <main id="top">
       <section class="hero">
         <div class="hero-copy">
-          <p class="eyebrow">{eyebrow}</p>
+          <p class="eyebrow"><span></span>{eyebrow}</p>
           <h1>{headline}</h1>
-          <p class="intro">{intro}</p>
+          <p class="hero-intro">{intro}</p>
           <div class="hero-actions">
-            <a class="button primary" href={'tel:' + tel}>{cta}</a>
-            <a class="button secondary" href="#services">{secondaryCta}</a>
+            <a class="button button-dark" href={'tel:' + tel}>{cta}<span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="#services">{copy.scroll}<span aria-hidden="true">↓</span></a>
           </div>
-          <div class="trust-line"><span class="trust-dot"></span>{isArabic ? 'الاهتمام والوضوح في كل خطوة' : 'Une approche attentive, à chaque étape'}</div>
+          <div class="hero-footnote">
+            <span class="small-star">✳</span>
+            <span>{copy.trustLine}</span>
+          </div>
         </div>
-        <div class="hero-visual" role="img" aria-label={isArabic ? 'صورة توضيحية لعيادة أسنان' : 'Ambiance lumineuse de cabinet dentaire'}>
-          <div class="visual-card"><span>01</span><strong>{isArabic ? 'ابتسامتك تستحق العناية' : 'Le soin commence par l’écoute.'}</strong><small>{isArabic ? 'معلومات ومواعيد عبر الهاتف' : 'Informations et rendez-vous par téléphone'}</small></div>
+
+        <div class="hero-image" role="img" aria-label={isArabic ? 'صورة توضيحية لعيادة أسنان عصرية' : 'Photographie illustrative d’un cabinet dentaire contemporain'}>
+          <div class="image-caption">
+            <span>01 / 03</span>
+            <span>{isArabic ? 'الاهتمام يبدأ من التفاصيل' : 'L’attention se niche dans les détails'}</span>
+          </div>
+          <div class="image-seal"><span>F</span><i>✳</i><span>S</span></div>
+        </div>
+        <div class="hero-index">FAMILY SMILE <span>·</span> CASABLANCA</div>
+      </section>
+
+      <section class="intro-band" id="about">
+        <p class="eyebrow"><span></span>{copy.aboutKicker}</p>
+        <div class="intro-band-content">
+          <h2>{copy.aboutTitle}</h2>
+          <div class="intro-band-copy">
+            <p>{copy.aboutText}</p>
+            <a class="underlined-link" href="#contact">{copy.navContact}<span aria-hidden="true">↗</span></a>
+          </div>
         </div>
       </section>
+
       <section class="services section" id="services">
-        <div class="section-heading"><p class="eyebrow">{copy.sectionEyebrow}</p><h2>{copy.servicesTitle}</h2></div>
-        <div class="service-grid">
-          {services.map((service, index) => <article class="service-card"><span>0{index + 1}</span><h3>{service}</h3><p>{isArabic ? 'يرجى الاتصال بالمركز لتأكيد توفر هذه الخدمة.' : 'Appelez le cabinet pour confirmer la disponibilité de ce soin.'}</p></article>)}
+        <div class="section-top">
+          <div>
+            <p class="eyebrow"><span></span>{copy.servicesKicker}</p>
+            <h2>{copy.servicesTitle}</h2>
+          </div>
+          <p class="section-intro">{copy.servicesIntro}</p>
+        </div>
+        <div class="service-list">
+          {services.map((service, index) => (
+            <article class="service-item">
+              <span class="service-number">0{index + 1}</span>
+              <h3>{service}</h3>
+              <p>{copy.servicePrompt}</p>
+              <span class="service-arrow" aria-hidden="true">↗</span>
+            </article>
+          ))}
         </div>
       </section>
-      <section class="about section" id="about">
-        <div class="about-symbol">✳</div>
-        <div><p class="eyebrow">{businessName}</p><h2>{copy.aboutTitle}</h2><p>{copy.aboutText}</p></div>
+
+      <section class="doctor-section">
+        <div class="doctor-image" role="img" aria-label={isArabic ? 'صورة توضيحية لمساحة طبية' : 'Photographie illustrative d’un espace de soin'}>
+          <span class="photo-note">{isArabic ? 'صورة توضيحية' : 'Visuel de démonstration'}</span>
+        </div>
+        <div class="doctor-copy">
+          <p class="eyebrow"><span></span>{copy.doctorKicker}</p>
+          <h2>{copy.doctorTitle}</h2>
+          <p class="doctor-name">{isArabic ? 'الدكتور أسامة القاسمي' : 'Dr Oussama El Kacemi'}</p>
+          <p class="doctor-description">{copy.doctorText}</p>
+          <a class="underlined-link" href="#contact">{copy.call}<span aria-hidden="true">↗</span></a>
+        </div>
       </section>
-      <section class="contact section" id="contact">
-        <div><p class="eyebrow">{copy.contactTitle}</p><h2>{isArabic ? 'نحن هنا للإجابة عن أسئلتك' : 'Une question ? Parlons-en.'}</h2><p>{address}</p></div>
-        <div class="contact-actions"><a class="button primary" href={'tel:' + tel}>{copy.call} · {phone}</a><a class="button light" href={mapHref} target="_blank" rel="noopener noreferrer">{copy.directions} ↗</a></div>
+
+      <section class="contact-section section" id="contact">
+        <div class="contact-heading">
+          <p class="eyebrow"><span></span>{copy.contactKicker}</p>
+          <h2>{copy.contactTitle}</h2>
+        </div>
+        <div class="contact-details">
+          <div class="contact-detail">
+            <span class="detail-label">{copy.appointmentLabel}</span>
+            <a class="contact-phone" href={'tel:' + tel}>{phone}</a>
+          </div>
+          <div class="contact-detail">
+            <span class="detail-label">{copy.locationLabel}</span>
+            <p>{address}</p>
+            <a class="underlined-link" href={mapHref} target="_blank" rel="noopener noreferrer">{copy.directions}<span aria-hidden="true">↗</span></a>
+          </div>
+          <a class="button button-dark contact-button" href={'tel:' + tel}>{copy.call}<span aria-hidden="true">↗</span></a>
+        </div>
       </section>
     </main>
-    <footer><span>{businessName}</span><span>{notice}</span><span>{copy.footer}</span></footer>
+
+    <footer class="site-footer">
+      <a class="footer-brand" href="#top">F<span>.</span>S <small>FAMILY SMILE</small></a>
+      <span>{notice}</span>
+      <span>{copy.footer}</span>
+      <a href="#top" class="back-top">{isArabic ? 'العودة للأعلى ↑' : 'Retour en haut ↑'}</a>
+    </footer>
   </div>
 </Layout>
+
 <style>
-  :global(body){background:#f8f7f2}
-  .clinic-site{--ink:#183b32;--muted:#66766f;--accent:#b7c9b9;--paper:#f8f7f2;--line:#dfe6df;color:var(--ink);background:var(--paper);font-family:var(--font-inter),sans-serif}
-  .site-header{max-width:1240px;margin:auto;padding:22px 5vw;display:flex;align-items:center;justify-content:space-between;gap:24px;border-bottom:1px solid var(--line)}
-  .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);font-weight:750;letter-spacing:-.03em}
-  .brand small{display:block;font-size:9px;letter-spacing:.2em;color:var(--muted);margin-top:3px}
-  .brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--ink);color:white;font-family:Georgia,serif}
-  nav{display:flex;gap:28px}nav a,.language-link{font-size:13px;color:var(--muted);text-decoration:none}
-  .header-actions{display:flex;align-items:center;gap:18px}.header-phone{color:var(--ink);font-weight:700;text-decoration:none;font-size:13px}
-  .hero{max-width:1240px;margin:auto;padding:82px 5vw 96px;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:7vw}
-  .eyebrow{text-transform:uppercase;letter-spacing:.18em;font-size:10px;font-weight:800;color:#728d78;margin:0 0 20px}
-  h1,h2{font-family:Georgia,'Times New Roman',serif;font-weight:500;letter-spacing:-.045em}
-  h1{font-size:clamp(48px,6.2vw,82px);line-height:1.02;max-width:700px;margin:0 0 24px}
-  .intro{font-size:17px;line-height:1.8;color:var(--muted);max-width:570px}
-  .hero-actions{display:flex;gap:12px;margin-top:32px;flex-wrap:wrap}.button{display:inline-flex;align-items:center;justify-content:center;padding:15px 22px;border-radius:3px;text-decoration:none;font-size:13px;font-weight:700}
-  .primary{background:var(--ink);color:white}.secondary{border:1px solid #bdc9c0;color:var(--ink)}.light{background:white;color:var(--ink)}
-  .trust-line{margin-top:32px;color:var(--muted);font-size:12px}.trust-dot{display:inline-block;width:7px;height:7px;background:#8fae94;border-radius:50%;margin-inline-end:9px}
-  .hero-visual{min-height:480px;background:linear-gradient(145deg,rgba(25,61,50,.05),rgba(25,61,50,.15)),url('https://images.unsplash.com/photo-1606811971618-4486d14f3f99?auto=format&fit=crop&w=1300&q=85') center/cover;border-radius:46% 46% 4px 4px;position:relative}
-  .visual-card{position:absolute;bottom:28px;inset-inline-start:-32px;background:#fffdf8;padding:24px 28px;max-width:260px;box-shadow:0 18px 50px #183b321a}.visual-card span{display:block;color:#91a993;font-size:11px;margin-bottom:22px}.visual-card strong{display:block;font:22px/1.25 Georgia,serif}.visual-card small{display:block;color:var(--muted);font-size:10px;margin-top:12px}
-  .section{max-width:1240px;margin:auto;padding:80px 5vw}.section-heading{text-align:center;max-width:650px;margin:0 auto 42px}.section h2{font-size:clamp(36px,4vw,54px);margin:0;line-height:1.1}
-  .service-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.service-card{background:#fff;padding:30px;min-height:190px;border:1px solid var(--line)}.service-card span{font-size:11px;color:#91a993}.service-card h3{font:24px Georgia,serif;margin:26px 0 10px}.service-card p,.about p,.contact p{color:var(--muted);line-height:1.75;font-size:13px}
-  .about{display:grid;grid-template-columns:.4fr 1fr;gap:50px;align-items:center;background:#edf1e9;max-width:none;padding-inline:max(5vw,calc((100vw - 1120px)/2));}.about-symbol{font-size:100px;color:#9db29e;text-align:center}.about h2{max-width:600px;margin-bottom:16px}
-  .contact{display:flex;align-items:center;justify-content:space-between;gap:30px}.contact h2{margin:0 0 16px}.contact-actions{display:flex;gap:10px;flex-wrap:wrap}
-  footer{max-width:1240px;margin:auto;padding:25px 5vw 40px;display:flex;justify-content:space-between;gap:18px;border-top:1px solid var(--line);color:var(--muted);font-size:10px}
-  .arabic{font-family:Tahoma,Arial,sans-serif}.arabic h1,.arabic h2,.arabic .visual-card strong,.arabic .service-card h3{font-family:Tahoma,Arial,sans-serif;letter-spacing:0;line-height:1.45}.arabic .eyebrow{letter-spacing:0}.arabic .brand small{letter-spacing:0}
-  @media(max-width:760px){.site-header{flex-wrap:wrap}.site-header nav{order:3;width:100%;justify-content:space-between;gap:10px}.header-actions{margin-inline-start:auto}.hero{grid-template-columns:1fr;padding-top:55px;gap:35px}.hero-visual{min-height:350px;margin-inline:16px}.visual-card{inset-inline-start:-16px}.service-grid{grid-template-columns:1fr}.about{grid-template-columns:1fr;gap:10px}.about-symbol{text-align:start;font-size:60px}.contact{align-items:flex-start;flex-direction:column}footer{flex-direction:column}.hero-actions .button{flex:1}}
+  :global(html) { scroll-behavior: smooth; }
+  :global(body) { background: #f6f4ee; }
+  .family-site {
+    --forest: #193c32;
+    --forest-deep: #102d26;
+    --sage: #aebba8;
+    --muted: #777b70;
+    --paper: #f6f4ee;
+    --cream: #ebe8de;
+    --line: #dcdcd1;
+    color: var(--forest);
+    background: var(--paper);
+    font-family: var(--font-inter), Arial, sans-serif;
+    overflow: hidden;
+  }
+  .topline {
+    display: flex; justify-content: space-between; gap: 20px;
+    padding: 10px 6.5vw; background: var(--forest); color: #e9e8dc;
+    font-size: 9px; letter-spacing: .13em; text-transform: uppercase;
+  }
+  .site-header {
+    max-width: 1440px; margin: auto; padding: 25px 6.5vw;
+    display: flex; align-items: center; justify-content: space-between; gap: 30px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { display: flex; align-items: center; gap: 13px; color: var(--forest); text-decoration: none; min-width: 240px; }
+  .brand-symbol { font: 27px/1 Georgia, serif; letter-spacing: -.1em; border-inline-end: 1px solid #c7cbbf; padding-inline-end: 14px; }
+  .brand-symbol span, .footer-brand span { color: #a88e63; }
+  .brand-name { font-size: 13px; font-weight: 650; letter-spacing: -.025em; }
+  .brand-name small { display: block; margin-top: 5px; font-size: 8px; letter-spacing: .2em; color: var(--muted); font-weight: 500; }
+  nav { display: flex; gap: 34px; }
+  nav a, .language-link { color: #626d62; text-decoration: none; font-size: 11px; transition: color .2s; }
+  nav a:hover, .language-link:hover { color: #a88e63; }
+  .header-actions { display: flex; align-items: center; gap: 22px; }
+  .header-cta { color: var(--forest); font-size: 11px; font-weight: 650; text-decoration: none; border-bottom: 1px solid #a88e63; padding-bottom: 5px; }
+  .hero {
+    max-width: 1440px; margin: auto; padding: 66px 6.5vw 76px;
+    display: grid; grid-template-columns: .92fr 1.08fr; gap: 7vw; align-items: center; position: relative;
+  }
+  .hero-copy { padding: 24px 0 44px; }
+  .eyebrow { display: flex; align-items: center; gap: 11px; margin: 0 0 24px; color: #8d7958; font-size: 9px; font-weight: 700; letter-spacing: .19em; text-transform: uppercase; }
+  .eyebrow span { width: 25px; height: 1px; background: #a88e63; display: inline-block; }
+  h1, h2 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; letter-spacing: -.055em; }
+  h1 { max-width: 600px; margin: 0; font-size: clamp(54px, 6.1vw, 88px); line-height: .99; }
+  .hero-intro { max-width: 450px; margin: 28px 0 0; color: var(--muted); font-size: 14px; line-height: 1.95; }
+  .hero-actions { display: flex; align-items: center; gap: 29px; flex-wrap: wrap; margin-top: 35px; }
+  .button { display: inline-flex; align-items: center; justify-content: center; gap: 30px; padding: 17px 21px; font-size: 10px; letter-spacing: .04em; text-decoration: none; transition: background .2s, transform .2s; }
+  .button:hover { transform: translateY(-2px); }
+  .button-dark { background: var(--forest); color: #fffdf6; }
+  .button-dark:hover { background: var(--forest-deep); }
+  .button span { color: #cbb58d; font-size: 15px; }
+  .text-link, .underlined-link { display: inline-flex; align-items: center; gap: 13px; color: var(--forest); font-size: 10px; text-decoration: none; border-bottom: 1px solid #b7b7a9; padding-bottom: 7px; }
+  .text-link span, .underlined-link span { color: #a88e63; font-size: 14px; }
+  .hero-footnote { display: flex; align-items: center; gap: 12px; margin-top: 58px; color: #777b70; font-size: 10px; letter-spacing: .04em; }
+  .small-star { color: #a88e63; font-size: 17px; }
+  .hero-image {
+    min-height: 590px; position: relative; background:
+      linear-gradient(180deg, transparent 65%, rgba(16,45,38,.36)),
+      url('https://images.unsplash.com/photo-1606811971618-4486d14f3f99?auto=format&fit=crop&w=1500&q=88') center/cover;
+  }
+  .image-caption { position: absolute; inset-inline: 25px; bottom: 22px; display: flex; justify-content: space-between; gap: 20px; color: white; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+  .image-seal { position: absolute; top: 25px; inset-inline-end: 25px; width: 65px; height: 65px; display: flex; align-items: center; justify-content: center; gap: 2px; border: 1px solid #ffffffa8; border-radius: 50%; color: white; font: 15px Georgia, serif; }
+  .image-seal i { font-style: normal; color: #d4c19b; font-size: 10px; }
+  .hero-index { position: absolute; bottom: 28px; inset-inline-start: 6.5vw; color: #9a9b8d; font-size: 8px; letter-spacing: .18em; }
+  .hero-index span { color: #a88e63; padding: 0 5px; }
+  .intro-band { background: var(--cream); padding: 90px 13vw 100px; }
+  .intro-band .eyebrow { margin-bottom: 28px; }
+  .intro-band-content { display: grid; grid-template-columns: 1.05fr .75fr; gap: 9vw; align-items: end; }
+  .intro-band h2, .section h2, .doctor-copy h2, .contact-section h2 { margin: 0; font-size: clamp(42px, 4.7vw, 66px); line-height: 1.04; }
+  .intro-band-copy p, .section-intro, .doctor-description { margin: 0 0 24px; color: #73766d; font-size: 13px; line-height: 1.95; }
+  .section { max-width: 1440px; margin: auto; padding: 110px 9vw; }
+  .section-top { display: flex; justify-content: space-between; align-items: end; gap: 50px; margin-bottom: 55px; }
+  .section-top > div { max-width: 600px; }
+  .section-intro { max-width: 340px; margin-bottom: 4px; }
+  .service-list { border-top: 1px solid var(--line); }
+  .service-item { display: grid; grid-template-columns: 65px 1fr 1fr 25px; align-items: center; gap: 25px; padding: 27px 4px; border-bottom: 1px solid var(--line); transition: padding .25s, background .25s; }
+  .service-item:hover { padding-inline: 15px; background: #efede5; }
+  .service-number { color: #a88e63; font: 13px Georgia, serif; }
+  .service-item h3 { margin: 0; font: 25px Georgia, 'Times New Roman', serif; font-weight: 400; }
+  .service-item p { margin: 0; color: #85877d; font-size: 10px; line-height: 1.7; }
+  .service-arrow { color: #a88e63; font-size: 17px; }
+  .doctor-section { display: grid; grid-template-columns: 1fr 1fr; background: #e9e8df; }
+  .doctor-image { min-height: 570px; position: relative; background: url('https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1300&q=85') center/cover; }
+  .photo-note { position: absolute; bottom: 18px; inset-inline-start: 20px; color: white; font-size: 8px; letter-spacing: .12em; text-transform: uppercase; text-shadow: 0 1px 5px #0008; }
+  .doctor-copy { padding: 90px 10vw 80px 8vw; align-self: center; }
+  .doctor-copy h2 { max-width: 480px; }
+  .doctor-name { margin: 34px 0 12px; color: var(--forest); font: 22px Georgia, serif; }
+  .doctor-description { max-width: 410px; margin-bottom: 30px; }
+  .contact-section { padding-top: 115px; padding-bottom: 115px; }
+  .contact-heading { max-width: 690px; margin-bottom: 65px; }
+  .contact-details { display: grid; grid-template-columns: 1fr 1fr auto; align-items: start; gap: 45px; border-top: 1px solid var(--line); padding-top: 28px; }
+  .detail-label { display: block; margin-bottom: 15px; color: #8d7958; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; }
+  .contact-phone { color: var(--forest); font: 24px Georgia, serif; text-decoration: none; }
+  .contact-detail p { max-width: 260px; margin: 0 0 15px; color: #777b70; font-size: 12px; line-height: 1.8; }
+  .contact-button { white-space: nowrap; }
+  .site-footer { display: flex; align-items: center; justify-content: space-between; gap: 25px; padding: 28px 6.5vw 35px; border-top: 1px solid var(--line); color: #85877d; font-size: 8px; line-height: 1.7; }
+  .footer-brand { color: var(--forest); font: 21px Georgia, serif; text-decoration: none; white-space: nowrap; }
+  .footer-brand small { display: block; margin-top: 4px; color: #85877d; font: 7px var(--font-inter), sans-serif; letter-spacing: .2em; }
+  .back-top { color: var(--forest); text-decoration: none; white-space: nowrap; }
+  .arabic { font-family: Tahoma, Arial, sans-serif; }
+  .arabic h1, .arabic h2, .arabic .service-item h3, .arabic .doctor-name, .arabic .contact-phone { font-family: Tahoma, Arial, sans-serif; letter-spacing: 0; line-height: 1.45; }
+  .arabic .eyebrow, .arabic .topline, .arabic .brand-name small { letter-spacing: 0; }
+  .arabic .hero-image { background-position: center; }
+  .arabic .hero-index { direction: ltr; }
+  @media (max-width: 900px) {
+    .site-header { flex-wrap: wrap; }
+    .brand { min-width: 0; }
+    nav { order: 3; width: 100%; justify-content: center; gap: 28px; }
+    .hero { gap: 4vw; grid-template-columns: .95fr 1.05fr; }
+    .hero-image { min-height: 500px; }
+    .intro-band { padding-inline: 8vw; }
+    .section { padding-inline: 7vw; }
+    .doctor-copy { padding: 65px 7vw; }
+    .contact-details { grid-template-columns: 1fr 1fr; }
+    .contact-button { grid-column: 1 / -1; justify-self: start; }
+  }
+  @media (max-width: 640px) {
+    .topline { padding-inline: 5vw; font-size: 7px; }
+    .topline span:first-child { max-width: 58%; }
+    .site-header { padding: 19px 5vw; gap: 16px; }
+    .brand-symbol { font-size: 23px; }
+    .brand-name { font-size: 11px; }
+    .header-actions { margin-inline-start: auto; gap: 12px; }
+    .header-cta { font-size: 9px; }
+    nav { justify-content: space-between; gap: 10px; }
+    nav a, .language-link { font-size: 10px; }
+    .hero { display: flex; flex-direction: column; align-items: stretch; padding: 48px 5vw 70px; gap: 35px; }
+    .hero-copy { padding: 0; }
+    h1 { font-size: clamp(49px, 14vw, 68px); }
+    .hero-intro { font-size: 13px; }
+    .hero-footnote { margin-top: 35px; }
+    .hero-image { min-height: 430px; }
+    .hero-index { bottom: 25px; inset-inline-start: 5vw; }
+    .intro-band { padding: 70px 7vw 75px; }
+    .intro-band-content { grid-template-columns: 1fr; gap: 25px; }
+    .intro-band h2, .section h2, .doctor-copy h2, .contact-section h2 { font-size: 43px; }
+    .section { padding: 75px 6vw; }
+    .section-top { display: block; margin-bottom: 35px; }
+    .section-intro { margin-top: 22px; }
+    .service-item { grid-template-columns: 35px 1fr 20px; gap: 12px; padding: 23px 0; }
+    .service-item h3 { font-size: 21px; }
+    .service-item p { grid-column: 2; grid-row: 2; }
+    .service-arrow { grid-column: 3; grid-row: 1; }
+    .doctor-section { grid-template-columns: 1fr; }
+    .doctor-image { min-height: 390px; }
+    .doctor-copy { padding: 65px 7vw 75px; }
+    .contact-section { padding-top: 80px; padding-bottom: 80px; }
+    .contact-heading { margin-bottom: 40px; }
+    .contact-details { grid-template-columns: 1fr; gap: 28px; }
+    .contact-button { grid-column: auto; }
+    .site-footer { align-items: flex-start; flex-direction: column; padding-inline: 6vw; }
+  }
 </style>
