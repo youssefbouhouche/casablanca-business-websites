@@ -173,6 +173,30 @@ const languageHref = isArabic ? '/family-smile/' : '/family-smile/ar/';
         </div>
       </section>
 
+
+      <section class="visual-world" aria-label={isArabic ? 'أجواء المركز' : 'L’univers du centre'}>
+        <div class="visual-world-heading">
+          <p class="eyebrow"><span></span>{isArabic ? 'مساحة من الهدوء والعناية' : 'Un univers de calme et de précision'}</p>
+          <h2>{isArabic ? 'كل تفصيل يصنع فرقاً' : 'La confiance se ressent avant même le premier rendez-vous.'}</h2>
+          <p>{isArabic ? 'بيئة مشرقة، تجهيزات عصرية واهتمام بالتفاصيل.' : 'Une atmosphère lumineuse, des gestes précis et une attention portée à chaque détail.'}</p>
+        </div>
+        <div class="visual-world-grid">
+          <figure class="visual-card visual-card-large">
+            <img src="https://images.unsplash.com/photo-1609840114035-3c981b782dfe?auto=format&fit=crop&w=1300&q=90" alt={isArabic ? 'صورة توضيحية لعيادة أسنان مشرقة' : 'Image illustrative d’un cabinet dentaire lumineux'} loading="lazy" />
+            <figcaption><span>01</span>{isArabic ? 'بيئة طبية عصرية' : 'Un environnement contemporain'}</figcaption>
+          </figure>
+          <figure class="visual-card">
+            <img src="https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=900&q=90" alt={isArabic ? 'صورة توضيحية للعناية بالابتسامة' : 'Image illustrative de soins du sourire'} loading="lazy" />
+            <figcaption><span>02</span>{isArabic ? 'العناية بالابتسامة' : 'Le soin du sourire'}</figcaption>
+          </figure>
+          <figure class="visual-card">
+            <img src="https://images.unsplash.com/photo-1606811971618-4486d14f3f99?auto=format&fit=crop&w=900&q=90" alt={isArabic ? 'صورة توضيحية لمساحة علاج الأسنان' : 'Image illustrative d’un espace de soins dentaires'} loading="lazy" />
+            <figcaption><span>03</span>{isArabic ? 'الاهتمام بالتفاصيل' : 'Le sens du détail'}</figcaption>
+          </figure>
+        </div>
+        <p class="visual-disclaimer">{isArabic ? 'صور توضيحية مؤقتة — سيتم استبدالها بصور المركز الحقيقية.' : 'Photographies de démonstration — elles seront remplacées par les visuels réels du cabinet.'}</p>
+      </section>
+
       <section class="doctor-section">
         <div class="doctor-image" role="img" aria-label={isArabic ? 'صورة توضيحية لمساحة طبية' : 'Photographie illustrative d’un espace de soin'}>
           <span class="photo-note">{isArabic ? 'صورة توضيحية' : 'Visuel de démonstration'}</span>
@@ -217,15 +241,15 @@ const languageHref = isArabic ? '/family-smile/' : '/family-smile/ar/';
 
 <style>
   :global(html) { scroll-behavior: smooth; }
-  :global(body) { background: #f6f4ee; }
+  :global(body) { background: #F8F7F2; }
   .family-site {
-    --forest: #193c32;
-    --forest-deep: #102d26;
-    --sage: #aebba8;
-    --muted: #777b70;
-    --paper: #f6f4ee;
-    --cream: #ebe8de;
-    --line: #dcdcd1;
+    --forest: #24483D;
+    --forest-deep: #18382F;
+    --sage: #DCE5DF;
+    --muted: #66716B;
+    --paper: #F8F7F2;
+    --cream: #DCE5DF;
+    --line: #E3E5DD;
     color: var(--forest);
     background: var(--paper);
     font-family: var(--font-inter), Arial, sans-serif;
@@ -243,7 +267,7 @@ const languageHref = isArabic ? '/family-smile/' : '/family-smile/ar/';
   }
   .brand { display: flex; align-items: center; gap: 13px; color: var(--forest); text-decoration: none; min-width: 240px; }
   .brand-symbol { font: 27px/1 Georgia, serif; letter-spacing: -.1em; border-inline-end: 1px solid #c7cbbf; padding-inline-end: 14px; }
-  .brand-symbol span, .footer-brand span { color: #a88e63; }
+  .brand-symbol span, .footer-brand span { color: #C8AD83; }
   .brand-name { font-size: 13px; font-weight: 650; letter-spacing: -.025em; }
   .brand-name small { display: block; margin-top: 5px; font-size: 8px; letter-spacing: .2em; color: var(--muted); font-weight: 500; }
   nav { display: flex; gap: 34px; }
@@ -256,7 +280,7 @@ const languageHref = isArabic ? '/family-smile/' : '/family-smile/ar/';
     display: grid; grid-template-columns: .92fr 1.08fr; gap: 7vw; align-items: center; position: relative;
   }
   .hero-copy { padding: 24px 0 44px; }
-  .eyebrow { display: flex; align-items: center; gap: 11px; margin: 0 0 24px; color: #8d7958; font-size: 9px; font-weight: 700; letter-spacing: .19em; text-transform: uppercase; }
+  .eyebrow { display: flex; align-items: center; gap: 11px; margin: 0 0 24px; color: #9A805A; font-size: 9px; font-weight: 700; letter-spacing: .19em; text-transform: uppercase; }
   .eyebrow span { width: 25px; height: 1px; background: #a88e63; display: inline-block; }
   h1, h2 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; letter-spacing: -.055em; }
   h1 { max-width: 600px; margin: 0; font-size: clamp(54px, 6.1vw, 88px); line-height: .99; }
@@ -285,19 +309,34 @@ const languageHref = isArabic ? '/family-smile/' : '/family-smile/ar/';
   .intro-band .eyebrow { margin-bottom: 28px; }
   .intro-band-content { display: grid; grid-template-columns: 1.05fr .75fr; gap: 9vw; align-items: end; }
   .intro-band h2, .section h2, .doctor-copy h2, .contact-section h2 { margin: 0; font-size: clamp(42px, 4.7vw, 66px); line-height: 1.04; }
-  .intro-band-copy p, .section-intro, .doctor-description { margin: 0 0 24px; color: #73766d; font-size: 13px; line-height: 1.95; }
+  .intro-band-copy p, .section-intro, .doctor-description { margin: 0 0 24px; color: #66716B; font-size: 13px; line-height: 1.95; }
   .section { max-width: 1440px; margin: auto; padding: 110px 9vw; }
   .section-top { display: flex; justify-content: space-between; align-items: end; gap: 50px; margin-bottom: 55px; }
   .section-top > div { max-width: 600px; }
   .section-intro { max-width: 340px; margin-bottom: 4px; }
   .service-list { border-top: 1px solid var(--line); }
   .service-item { display: grid; grid-template-columns: 65px 1fr 1fr 25px; align-items: center; gap: 25px; padding: 27px 4px; border-bottom: 1px solid var(--line); transition: padding .25s, background .25s; }
-  .service-item:hover { padding-inline: 15px; background: #efede5; }
+  .service-item:hover { padding-inline: 15px; background: #EEF1EB; }
   .service-number { color: #a88e63; font: 13px Georgia, serif; }
   .service-item h3 { margin: 0; font: 25px Georgia, 'Times New Roman', serif; font-weight: 400; }
-  .service-item p { margin: 0; color: #85877d; font-size: 10px; line-height: 1.7; }
+  .service-item p { margin: 0; color: #78827C; font-size: 10px; line-height: 1.7; }
   .service-arrow { color: #a88e63; font-size: 17px; }
-  .doctor-section { display: grid; grid-template-columns: 1fr 1fr; background: #e9e8df; }
+
+  .visual-world { padding: 105px 9vw 95px; background: #FFFFFF; }
+  .visual-world-heading { max-width: 690px; margin: 0 auto 48px; text-align: center; }
+  .visual-world-heading .eyebrow { justify-content: center; }
+  .visual-world-heading h2 { margin: 0; color: var(--forest); font: 400 clamp(38px, 4.4vw, 61px)/1.08 Georgia, 'Times New Roman', serif; letter-spacing: -.045em; }
+  .visual-world-heading > p:last-child { max-width: 450px; margin: 18px auto 0; color: #66716B; font-size: 13px; line-height: 1.9; }
+  .visual-world-grid { max-width: 1180px; margin: auto; display: grid; grid-template-columns: 1.25fr .75fr; grid-template-rows: 230px 230px; gap: 16px; }
+  .visual-card { position: relative; min-width: 0; min-height: 0; margin: 0; overflow: hidden; background: #E8ECE6; }
+  .visual-card-large { grid-row: 1 / 3; }
+  .visual-card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .7s cubic-bezier(.2,.7,.2,1); }
+  .visual-card:hover img { transform: scale(1.035); }
+  .visual-card::after { content: ''; position: absolute; inset: 35% 0 0; background: linear-gradient(transparent, rgba(16,45,38,.58)); pointer-events: none; }
+  .visual-card figcaption { position: absolute; z-index: 1; inset-inline: 20px; bottom: 18px; display: flex; align-items: center; gap: 12px; color: white; font: 17px Georgia, serif; }
+  .visual-card figcaption span { color: #E3CFA9; font: 9px Arial, sans-serif; letter-spacing: .12em; }
+  .visual-disclaimer { margin: 22px auto 0; text-align: center; color: #89918B; font-size: 9px; letter-spacing: .04em; }
+\n  .doctor-section { display: grid; grid-template-columns: 1fr 1fr; background: #E9EEE8; }
   .doctor-image { min-height: 570px; position: relative; background: url('https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1300&q=85') center/cover; }
   .photo-note { position: absolute; bottom: 18px; inset-inline-start: 20px; color: white; font-size: 8px; letter-spacing: .12em; text-transform: uppercase; text-shadow: 0 1px 5px #0008; }
   .doctor-copy { padding: 90px 10vw 80px 8vw; align-self: center; }
@@ -359,7 +398,7 @@ const languageHref = isArabic ? '/family-smile/' : '/family-smile/ar/';
     .service-item h3 { font-size: 21px; }
     .service-item p { grid-column: 2; grid-row: 2; }
     .service-arrow { grid-column: 3; grid-row: 1; }
-    .doctor-section { grid-template-columns: 1fr; }
+    .visual-world { padding: 75px 6vw; }\n    .visual-world-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 270px 170px; gap: 10px; }\n    .visual-card-large { grid-column: 1 / -1; grid-row: auto; }\n    .visual-card figcaption { inset-inline: 12px; bottom: 12px; font-size: 14px; }\n    .doctor-section { grid-template-columns: 1fr; }
     .doctor-image { min-height: 390px; }
     .doctor-copy { padding: 65px 7vw 75px; }
     .contact-section { padding-top: 80px; padding-bottom: 80px; }
