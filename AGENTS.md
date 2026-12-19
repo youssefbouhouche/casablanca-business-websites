@@ -20,7 +20,7 @@ Before implementing a project-specific task (disabling the blog, Open Graph imag
 | `npm run check`   | Run astro check + ESLint + Prettier |
 | `npm run fix`     | Auto-fix ESLint + Prettier issues   |
 
-**Node.js requirement:** >= 22.22.3
+**Node.js requirement:** >= 22.23.4
 
 ## Architecture
 
