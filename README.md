@@ -71,7 +71,7 @@ npm create astro@latest -- --template arthelokyo/astrowind
 
 Very little vanilla javascript is used only to provide basic functionality so that each developer decides which framework (React, Vue, Svelte, Solid JS...) to use and how to approach their goals.
 
-> **Note:** Requires **Node.js >= 22.22.3** (see `.nvmrc`). The template currently uses `output: 'static'`, but the blog only works with `prerender = true`.
+> **Note:** Requires **Node.js >= 22.23.4** (see `.nvmrc`). The template currently uses `output: 'static'`, but the blog only works with `prerender = true`.
 
 ### Project structure
 
