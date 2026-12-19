@@ -1,0 +1,92 @@
+---
+/**
+ * DENTAL — IVORY CLINICAL LUXURY (template v1)
+ * Renders any dental BusinessProfile in French (LTR) or Arabic (RTL).
+ * No client slug, name, colour, image or fact is hardcoded here.
+ */
+import '~/templates/dental/styles/dental.css';
+import Layout from '~/layouts/Layout.astro';
+import { resolveTheme, themeCssVariables } from '~/config/design-variants';
+import type { BusinessProfile, Lang } from '~/data/businesses/types';
+import { clientPath, dirFor, ui } from '~/utils/localization';
+import { dentalMetadata, dentalStructuredData } from '~/utils/seo';
+import { whatsappHref } from '~/utils/whatsapp';
+import Header from './sections/Header.astro';
+import Hero from './sections/Hero.astro';
+import About from './sections/About.astro';
+import Treatments from './sections/Treatments.astro';
+import Team from './sections/Team.astro';
+import Gallery from './sections/Gallery.astro';
+import WhyAndTestimonials from './sections/WhyAndTestimonials.astro';
+import Appointment from './sections/Appointment.astro';
+import LocationAndFooter from './sections/LocationAndFooter.astro';
+
+interface Props {
+  profile: BusinessProfile;
+  lang: Lang;
+}
+const { profile, lang } = Astro.props;
+const theme = resolveTheme(profile.theme);
+const structuredData = dentalStructuredData(profile, lang);
+const frHref = profile.seo.domain
+  ? new URL(clientPath(profile.slug, 'fr'), profile.seo.domain).href
+  : clientPath(profile.slug, 'fr');
+const arHref = profile.seo.domain
+  ? new URL(clientPath(profile.slug, 'ar'), profile.seo.domain).href
+  : clientPath(profile.slug, 'ar');
+---
+
+<Layout htmlLang={lang} textDirection={dirFor(lang)} metadata={dentalMetadata(profile, lang)}>
+  <Fragment slot="head">
+    <link rel="alternate" hreflang="fr" href={frHref} />
+    <link rel="alternate" hreflang="ar" href={arHref} />
+    <link rel="alternate" hreflang="x-default" href={frHref} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  </Fragment>
+
+  <div
+    class="dental"
+    lang={lang}
+    dir={dirFor(lang)}
+    style={themeCssVariables(theme)}
+    data-variant={theme.variant}
+    data-client={profile.slug}
+  >
+    <a class="skip-link" href="#main">{ui[lang].skipToContent}</a>
+    {
+      profile.isDemo && (
+        <div class="demo-banner" role="note">
+          {ui[lang].demoBanner}
+        </div>
+      )
+    }
+    <Header profile={profile} lang={lang} />
+    <main id="main">
+      <Hero profile={profile} lang={lang} />
+      <About profile={profile} lang={lang} />
+      <Treatments profile={profile} lang={lang} />
+      <Team profile={profile} lang={lang} />
+      <Gallery profile={profile} lang={lang} />
+      <WhyAndTestimonials profile={profile} lang={lang} />
+      <Appointment profile={profile} lang={lang} />
+      <LocationAndFooter profile={profile} lang={lang} />
+    </main>
+    {
+      profile.contact.whatsapp && (
+        <a
+          class="whatsapp-float"
+          href={whatsappHref(
+            profile.contact.whatsapp,
+            profile.dental.appointment.whatsappMessage[lang],
+            profile.contact.countryCode
+          )}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={ui[lang].whatsapp}
+        >
+          {ui[lang].whatsapp}
+        </a>
+      )
+    }
+  </div>
+</Layout>

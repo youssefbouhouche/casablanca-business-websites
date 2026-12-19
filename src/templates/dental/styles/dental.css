@@ -1,0 +1,889 @@
+/* Dental template — Ivory Clinical Luxury. All colours/fonts come from
+   per-client CSS variables (--d-*); no client values live in this file.
+   Logical properties throughout so Arabic RTL mirrors correctly. */
+.dental {
+  background: var(--d-bg);
+  color: var(--d-text);
+  font-family: var(--d-font-body);
+  overflow-x: clip;
+  line-height: 1.6;
+}
+.dental[dir='rtl'] {
+  font-family: var(--d-font-arabic);
+  letter-spacing: 0;
+}
+.dental *,
+.dental *::before,
+.dental *::after {
+  box-sizing: border-box;
+}
+.dental img {
+  max-width: 100%;
+  display: block;
+}
+.dental a {
+  color: inherit;
+}
+.dental :focus-visible {
+  outline: 2px solid var(--d-accent);
+  outline-offset: 3px;
+}
+.dental .skip-link {
+  position: absolute;
+  inset-inline-start: 1rem;
+  top: -4rem;
+  z-index: 60;
+  background: var(--d-primary);
+  color: #fff;
+  padding: 0.6rem 1rem;
+  text-decoration: none;
+}
+.dental .skip-link:focus {
+  top: 1rem;
+}
+.dental .wrap {
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 6vw, 72px);
+}
+.dental .demo-banner {
+  background: var(--d-primary-dark);
+  color: #f3efe4;
+  text-align: center;
+  font-size: 0.78rem;
+  padding: 0.55rem 1rem;
+  letter-spacing: 0.02em;
+}
+.dental[dir='rtl'] .demo-banner {
+  letter-spacing: 0;
+}
+
+/* Header */
+.dental .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: color-mix(in srgb, var(--d-bg) 92%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--d-border);
+}
+.dental .header-inner {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding-block: 1rem;
+}
+.dental .brand {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  text-decoration: none;
+  min-width: 0;
+}
+.dental .brand-mark {
+  font-family: var(--d-font-heading);
+  font-size: 1.35rem;
+  color: var(--d-primary);
+  border-inline-end: 1px solid var(--d-border);
+  padding-inline-end: 0.8rem;
+  white-space: nowrap;
+}
+.dental .brand-mark img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+.dental .brand-name {
+  font-weight: 650;
+  font-size: 0.92rem;
+  color: var(--d-primary);
+  line-height: 1.25;
+}
+.dental .brand-name small {
+  display: block;
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--d-muted);
+  font-weight: 500;
+  margin-top: 0.2rem;
+}
+.dental[dir='rtl'] .brand-name small {
+  letter-spacing: 0;
+  font-size: 0.72rem;
+}
+.dental .main-nav {
+  display: flex;
+  gap: 1.6rem;
+  margin-inline-start: auto;
+}
+.dental .main-nav a {
+  text-decoration: none;
+  font-size: 0.85rem;
+  color: var(--d-muted);
+  padding-block: 0.4rem;
+  border-bottom: 1px solid transparent;
+}
+.dental .main-nav a:hover,
+.dental .main-nav a[aria-current='page'] {
+  color: var(--d-primary);
+  border-bottom-color: var(--d-accent);
+}
+.dental .header-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-inline-start: auto;
+}
+.dental .main-nav + .header-actions {
+  margin-inline-start: 0;
+}
+.dental .lang-switch {
+  display: flex;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+}
+.dental .lang-switch a {
+  text-decoration: none;
+  color: var(--d-muted);
+  padding: 0.3rem 0.45rem;
+}
+.dental .lang-switch a[aria-current='true'] {
+  color: var(--d-primary);
+  font-weight: 700;
+  border-bottom: 2px solid var(--d-accent);
+}
+.dental .menu-button {
+  display: none;
+  background: none;
+  border: 1px solid var(--d-border);
+  border-radius: var(--d-radius);
+  padding: 0.55rem 0.8rem;
+  cursor: pointer;
+  color: var(--d-primary);
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+/* Buttons */
+.dental .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: 0.95rem 1.5rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: var(--d-button-radius);
+  border: 1px solid var(--d-primary);
+  transition:
+    background 0.2s,
+    color 0.2s,
+    transform 0.2s;
+  cursor: pointer;
+  font-family: inherit;
+}
+.dental .btn-primary {
+  background: var(--d-primary);
+  color: #fff;
+}
+.dental .btn-primary:hover {
+  background: var(--d-primary-dark);
+}
+.dental .btn-outline {
+  background: transparent;
+  color: var(--d-primary);
+}
+.dental .btn-outline:hover {
+  background: var(--d-secondary);
+}
+.dental .btn-small {
+  padding: 0.65rem 1.1rem;
+  font-size: 0.82rem;
+}
+.dental .text-link {
+  display: inline-flex;
+  gap: 0.6rem;
+  align-items: center;
+  color: var(--d-primary);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid var(--d-accent);
+  padding-bottom: 0.3rem;
+}
+.dental .arrow {
+  display: inline-block;
+}
+.dental[dir='rtl'] .arrow {
+  transform: scaleX(-1);
+}
+
+/* Type */
+.dental h1,
+.dental h2,
+.dental h3 {
+  font-family: var(--d-font-heading);
+  font-weight: 400;
+  color: var(--d-primary);
+  margin: 0;
+}
+.dental[dir='rtl'] h1,
+.dental[dir='rtl'] h2,
+.dental[dir='rtl'] h3 {
+  font-family: var(--d-font-arabic);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.dental h1 {
+  font-size: clamp(2.4rem, 5.2vw, 4.2rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+.dental h2 {
+  font-size: clamp(1.9rem, 3.8vw, 3rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+.dental[dir='rtl'] h1,
+.dental[dir='rtl'] h2 {
+  line-height: 1.45;
+}
+.dental .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: color-mix(in srgb, var(--d-accent) 75%, var(--d-text));
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin: 0 0 1.2rem;
+}
+.dental .eyebrow::before {
+  content: '';
+  width: 26px;
+  height: 1px;
+  background: var(--d-accent);
+  flex: none;
+}
+.dental[dir='rtl'] .eyebrow {
+  letter-spacing: 0;
+  font-size: 0.85rem;
+}
+.dental .lead {
+  color: var(--d-muted);
+  font-size: 1.02rem;
+  line-height: 1.85;
+}
+.dental section {
+  padding-block: var(--d-section-spacing);
+}
+.dental .section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 2.5rem;
+  margin-bottom: 3rem;
+  flex-wrap: wrap;
+}
+.dental .section-head .lead {
+  max-width: 420px;
+  margin: 0;
+}
+
+/* Hero */
+.dental .hero {
+  padding-block: clamp(3rem, 7vw, 6rem);
+}
+.dental .hero-grid {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: clamp(2rem, 6vw, 5.5rem);
+  align-items: center;
+}
+.dental .hero-actions {
+  display: flex;
+  gap: 1.2rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 2.2rem;
+}
+.dental .hero-trust {
+  margin-top: 3rem;
+  color: var(--d-muted);
+  font-size: 0.85rem;
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+.dental .hero-trust::before {
+  content: '✳';
+  color: var(--d-accent);
+}
+.dental .hero-media {
+  position: relative;
+}
+.dental .hero-media img {
+  width: 100%;
+  height: clamp(360px, 52vw, 600px);
+  object-fit: cover;
+  border-radius: var(--d-radius);
+}
+.dental .hero-caption {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 2.2rem 1.4rem 1.1rem;
+  color: #fff;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.45));
+  border-radius: 0 0 var(--d-radius) var(--d-radius);
+}
+.dental[dir='rtl'] .hero-caption {
+  letter-spacing: 0;
+}
+
+/* Trust */
+.dental .trust {
+  background: var(--d-surface);
+  border-block: 1px solid var(--d-border);
+  padding-block: 2.6rem;
+}
+.dental .trust-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 2rem;
+}
+.dental .trust-item {
+  border-inline-start: 1px solid var(--d-accent);
+  padding-inline-start: 1.2rem;
+}
+.dental .trust-item h3 {
+  font-size: 1.12rem;
+  margin-bottom: 0.45rem;
+}
+.dental .trust-item p {
+  margin: 0;
+  color: var(--d-muted);
+  font-size: 0.9rem;
+  line-height: 1.75;
+}
+
+/* About */
+.dental .about {
+  background: var(--d-secondary);
+}
+.dental .about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(2rem, 6vw, 5rem);
+  align-items: center;
+}
+.dental .about-media {
+  position: relative;
+}
+.dental .about-media .main-img {
+  width: 100%;
+  height: clamp(320px, 42vw, 520px);
+  object-fit: cover;
+  border-radius: var(--d-radius);
+}
+.dental .about-media .secondary-img {
+  position: absolute;
+  bottom: -2rem;
+  inset-inline-end: -1rem;
+  width: 46%;
+  height: 210px;
+  object-fit: cover;
+  border: 6px solid var(--d-secondary);
+  border-radius: var(--d-radius);
+}
+.dental .about-copy p {
+  color: var(--d-muted);
+  line-height: 1.9;
+}
+
+/* Treatments */
+.dental .treatment-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.4rem;
+}
+.dental .treatment-card {
+  background: var(--d-surface);
+  border: 1px solid var(--d-border);
+  border-radius: var(--d-radius);
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+.dental .treatment-card.featured {
+  border-color: var(--d-accent);
+}
+.dental .treatment-num {
+  font-family: var(--d-font-heading);
+  color: var(--d-accent);
+  font-size: 0.95rem;
+}
+.dental .treatment-card h3 {
+  font-size: 1.35rem;
+}
+.dental .treatment-card p {
+  margin: 0;
+  color: var(--d-muted);
+  font-size: 0.93rem;
+  line-height: 1.8;
+  flex: 1;
+}
+.dental .treatment-meta {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  color: var(--d-primary);
+  font-weight: 600;
+}
+.dental .treatment-card img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: var(--d-radius);
+}
+
+/* Team */
+.dental .team {
+  background: var(--d-surface);
+  border-block: 1px solid var(--d-border);
+}
+.dental .team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 2rem;
+}
+.dental .team-grid.single {
+  max-width: 760px;
+}
+.dental .team-card {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.2rem;
+}
+.dental .team-grid.single .team-card {
+  grid-template-columns: 0.9fr 1.1fr;
+  align-items: center;
+}
+.dental .team-card img {
+  width: 100%;
+  height: 340px;
+  object-fit: cover;
+  border-radius: var(--d-radius);
+}
+.dental .team-card h3 {
+  font-size: 1.4rem;
+}
+.dental .team-role {
+  color: color-mix(in srgb, var(--d-accent) 75%, var(--d-text));
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin: 0.35rem 0 0.8rem;
+}
+.dental[dir='rtl'] .team-role {
+  letter-spacing: 0;
+}
+.dental .team-card p {
+  color: var(--d-muted);
+  font-size: 0.93rem;
+  line-height: 1.85;
+  margin: 0 0 0.8rem;
+}
+.dental .team-langs {
+  font-size: 0.82rem;
+  color: var(--d-muted);
+}
+
+/* Gallery */
+.dental .gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+.dental .gallery-item {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--d-radius);
+}
+.dental .gallery-item img {
+  width: 100%;
+  height: 280px;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.dental .gallery-item:hover img {
+  transform: scale(1.04);
+}
+.dental .gallery-item figcaption {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: 2rem 1.1rem 0.9rem;
+  color: #fff;
+  font-size: 0.9rem;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.5));
+}
+.dental .gallery-note {
+  text-align: center;
+  color: var(--d-muted);
+  font-size: 0.8rem;
+  margin-top: 1.4rem;
+}
+
+/* Why / testimonials */
+.dental .why {
+  background: var(--d-primary);
+  color: #eef2ee;
+}
+.dental .why h2,
+.dental .why h3 {
+  color: #fff;
+}
+.dental .why .eyebrow {
+  color: var(--d-accent);
+}
+.dental .why-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 2.4rem;
+}
+.dental .why-item {
+  border-top: 1px solid color-mix(in srgb, var(--d-accent) 65%, transparent);
+  padding-top: 1.4rem;
+}
+.dental .why-item p {
+  color: color-mix(in srgb, #fff 78%, var(--d-primary));
+  font-size: 0.93rem;
+  line-height: 1.85;
+}
+.dental .testimonial-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.4rem;
+}
+.dental .testimonial {
+  background: var(--d-surface);
+  border: 1px solid var(--d-border);
+  border-radius: var(--d-radius);
+  padding: 2rem;
+  margin: 0;
+}
+.dental .testimonial blockquote {
+  margin: 0 0 1.2rem;
+  font-family: var(--d-font-heading);
+  font-size: 1.15rem;
+  line-height: 1.7;
+  color: var(--d-primary);
+}
+.dental[dir='rtl'] .testimonial blockquote {
+  font-family: var(--d-font-arabic);
+}
+.dental .testimonial figcaption {
+  color: var(--d-muted);
+  font-size: 0.85rem;
+}
+
+/* Appointment */
+.dental .appointment {
+  background: var(--d-secondary);
+}
+.dental .appointment-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: clamp(2rem, 6vw, 5rem);
+  align-items: start;
+}
+.dental .appointment-form {
+  background: var(--d-surface);
+  border: 1px solid var(--d-border);
+  border-radius: var(--d-radius);
+  padding: clamp(1.6rem, 4vw, 2.6rem);
+}
+.dental .form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.1rem;
+}
+.dental .field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.dental .field.full {
+  grid-column: 1 / -1;
+}
+.dental .field label {
+  font-size: 0.83rem;
+  font-weight: 650;
+  color: var(--d-primary);
+}
+.dental .field input,
+.dental .field select,
+.dental .field textarea {
+  font: inherit;
+  font-size: 0.95rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--d-border);
+  border-radius: var(--d-radius);
+  background: var(--d-bg);
+  color: var(--d-text);
+  width: 100%;
+}
+.dental .field [aria-invalid='true'] {
+  border-color: #b3261e;
+}
+.dental .field-error {
+  color: #b3261e;
+  font-size: 0.8rem;
+  margin: 0;
+}
+.dental .consent {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  font-size: 0.88rem;
+  color: var(--d-muted);
+  margin-block: 1.2rem;
+}
+.dental .consent input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-top: 0.15rem;
+  accent-color: var(--d-primary);
+}
+.dental .form-disclaimer {
+  font-size: 0.82rem;
+  color: var(--d-muted);
+  line-height: 1.7;
+  margin-top: 1rem;
+}
+.dental .form-prepared {
+  background: var(--d-secondary);
+  border-radius: var(--d-radius);
+  padding: 1rem 1.2rem;
+  font-size: 0.9rem;
+  margin-top: 1rem;
+}
+.dental .appointment-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 2rem;
+  align-items: flex-start;
+}
+
+/* Location */
+.dental .location-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 2.4rem;
+  border-top: 1px solid var(--d-border);
+  padding-top: 2.4rem;
+}
+.dental .detail-label {
+  display: block;
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--d-accent) 75%, var(--d-text));
+  font-weight: 700;
+  margin-bottom: 0.9rem;
+}
+.dental[dir='rtl'] .detail-label {
+  letter-spacing: 0;
+  font-size: 0.82rem;
+}
+.dental .location-grid p {
+  margin: 0 0 0.8rem;
+  color: var(--d-muted);
+  line-height: 1.8;
+}
+.dental .big-phone {
+  font-family: var(--d-font-heading);
+  font-size: 1.5rem;
+  color: var(--d-primary);
+  text-decoration: none;
+  direction: ltr;
+  unicode-bidi: embed;
+}
+.dental .hours-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+.dental .hours-table td {
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--d-border);
+  color: var(--d-muted);
+}
+.dental .hours-table td:last-child {
+  text-align: end;
+  color: var(--d-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Footer / floating */
+.dental .site-footer {
+  border-top: 1px solid var(--d-border);
+  padding-block: 3.5rem 2.5rem;
+  background: var(--d-surface);
+}
+.dental .footer-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 2.5rem;
+}
+.dental .footer-grid p,
+.dental .footer-grid a {
+  color: var(--d-muted);
+  font-size: 0.9rem;
+  line-height: 1.85;
+}
+.dental .footer-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.dental .footer-links a {
+  text-decoration: none;
+}
+.dental .footer-links a:hover {
+  color: var(--d-primary);
+}
+.dental .footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--d-border);
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  font-size: 0.8rem;
+  color: var(--d-muted);
+}
+.dental .whatsapp-float {
+  position: fixed;
+  bottom: 1.2rem;
+  inset-inline-end: 1.2rem;
+  z-index: 55;
+  background: #1faa55;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 650;
+  font-size: 0.88rem;
+  padding: 0.9rem 1.3rem;
+  border-radius: 999px;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.22);
+  display: inline-flex;
+  gap: 0.55rem;
+  align-items: center;
+}
+.dental .whatsapp-float:hover {
+  background: #178a45;
+}
+
+@media (max-width: 1024px) {
+  .dental .hero-grid,
+  .dental .about-grid,
+  .dental .appointment-grid {
+    grid-template-columns: 1fr;
+  }
+  .dental .location-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .dental .about-media .secondary-img {
+    bottom: -1.2rem;
+    inset-inline-end: 0.8rem;
+  }
+}
+@media (max-width: 860px) {
+  .dental .main-nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    flex-direction: column;
+    gap: 0;
+    background: var(--d-bg);
+    border-bottom: 1px solid var(--d-border);
+    padding: 0.6rem clamp(20px, 6vw, 72px) 1.2rem;
+  }
+  .dental .main-nav.open {
+    display: flex;
+  }
+  .dental .main-nav a {
+    padding-block: 0.8rem;
+    border-bottom: 1px solid var(--d-border);
+    font-size: 1rem;
+  }
+  .dental .menu-button {
+    display: inline-flex;
+  }
+  .dental .header-cta {
+    display: none;
+  }
+  .dental .site-header {
+    position: sticky;
+  }
+  .dental .header-inner {
+    position: relative;
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 640px) {
+  .dental .form-grid,
+  .dental .location-grid,
+  .dental .footer-grid {
+    grid-template-columns: 1fr;
+  }
+  .dental .team-grid.single .team-card {
+    grid-template-columns: 1fr;
+  }
+  .dental .hero-actions .btn {
+    width: 100%;
+  }
+  .dental .brand-name {
+    font-size: 0.82rem;
+  }
+  .dental .whatsapp-float {
+    inset-inline: 1rem;
+    justify-content: center;
+  }
+  .dental section {
+    padding-block: clamp(3.2rem, 12vw, var(--d-section-spacing));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dental *,
+  .dental *::before,
+  .dental *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+  .dental .gallery-item:hover img {
+    transform: none;
+  }
+}

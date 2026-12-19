@@ -25,19 +25,22 @@ This repository is the reusable production foundation for small-business website
 
 ## Add a new business
 
-1. Create `src/data/businesses/<slug>.ts` using `BusinessProfile`.
-2. Add a French page at `src/pages/<slug>/index.astro`.
-3. Add an Arabic page at `src/pages/<slug>/ar/index.astro`.
-4. Import the profile and pass the matching language object to `BusinessSite`.
-5. Use a business-specific theme and real, authorized images.
-6. Confirm phone, address, map pin, service list, legal identity and all claims with the owner.
-7. Build and test both routes at desktop and mobile widths.
-8. Deploy only after written approval and domain/hosting decisions.
+Dental clinics use the reusable template in `docs/DENTAL_TEMPLATE.md`:
+
+1. Create `src/data/businesses/clients/<slug>.ts` using `BusinessProfile`.
+2. Register it in `src/data/businesses/index.ts` (one line). The
+   `[client]` routes generate `/<slug>/` (French) and `/<slug>/ar/`
+   (Arabic, RTL) automatically — never create per-client page folders.
+3. Use a business-specific theme and real, authorized images.
+4. Confirm phone, address, map pin, service list, legal identity and all claims with the owner.
+5. `npm run build && npm test`, then check both routes at desktop and mobile widths.
+6. Deploy only after written approval and domain/hosting decisions.
 
 ## Business profile status
 
-- `concept`: prospect design; not approved by the business.
-- `content-pending`: owner is interested; missing facts/assets are being collected.
+- `draft`: not generated publicly.
+- `concept`: prospect design; not approved by the business (preview, noindex).
+- `demo`: fictional demonstration profile (preview, noindex).
 - `approved`: owner has approved the content and presentation.
 - `published`: deployed to the agreed production domain.
 

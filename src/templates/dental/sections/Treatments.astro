@@ -1,0 +1,68 @@
+---
+import type { BusinessProfile, Lang } from '~/data/businesses/types';
+import { ui } from '~/utils/localization';
+
+interface Props {
+  profile: BusinessProfile;
+  lang: Lang;
+}
+const { profile, lang } = Astro.props;
+const t = ui[lang];
+const intro = profile.dental.treatmentsIntro[lang];
+const treatments = [...profile.dental.treatments].sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+---
+
+<section id="treatments">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">{intro.kicker}</p>
+        <h2>{intro.title}</h2>
+      </div>
+      <p class="lead">{intro.intro}</p>
+    </div>
+    <div class="treatment-grid">
+      {
+        treatments.map((treatment, i) => (
+          <article class:list={['treatment-card', { featured: treatment.featured }]}>
+            {treatment.image && (
+              <img
+                src={treatment.image.src}
+                alt={treatment.image.alt[lang]}
+                width={treatment.image.width ?? 900}
+                height={treatment.image.height ?? 600}
+                loading="lazy"
+              />
+            )}
+            <span class="treatment-num">
+              {String(i + 1).padStart(2, '0')}
+              {treatment.featured ? ` · ${t.featured}` : ''}
+            </span>
+            <h3>{treatment.name[lang]}</h3>
+            <p>{treatment.description[lang]}</p>
+            {(treatment.priceFrom || treatment.durationMinutes) && (
+              <div class="treatment-meta">
+                {treatment.priceFrom && (
+                  <span>
+                    {t.priceFrom} {treatment.priceFrom.amount} {treatment.priceFrom.currency}
+                  </span>
+                )}
+                {treatment.durationMinutes && (
+                  <span>
+                    {treatment.durationMinutes} {t.duration}
+                  </span>
+                )}
+              </div>
+            )}
+            <a class="text-link" href="#appointment">
+              {t.appointment}
+              <span class="arrow" aria-hidden="true">
+                →
+              </span>
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

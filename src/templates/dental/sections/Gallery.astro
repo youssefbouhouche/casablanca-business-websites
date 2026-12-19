@@ -1,0 +1,44 @@
+---
+import type { BusinessProfile, Lang } from '~/data/businesses/types';
+import { ui } from '~/utils/localization';
+
+interface Props {
+  profile: BusinessProfile;
+  lang: Lang;
+}
+const { profile, lang } = Astro.props;
+const intro = profile.dental.galleryIntro[lang];
+const gallery = profile.dental.gallery;
+const hasDemo = gallery.some((g) => g.isDemo);
+---
+
+{
+  gallery.length > 0 && (
+    <section id="gallery">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">{intro.kicker}</p>
+            <h2>{intro.title}</h2>
+          </div>
+          <p class="lead">{intro.intro}</p>
+        </div>
+        <div class="gallery-grid">
+          {gallery.map((image) => (
+            <figure class="gallery-item">
+              <img
+                src={image.src}
+                alt={image.alt[lang]}
+                width={image.width ?? 900}
+                height={image.height ?? 700}
+                loading="lazy"
+              />
+              {image.caption && <figcaption>{image.caption[lang]}</figcaption>}
+            </figure>
+          ))}
+        </div>
+        {hasDemo && <p class="gallery-note">{ui[lang].demoGalleryNote}</p>}
+      </div>
+    </section>
+  )
+}
