@@ -24,6 +24,9 @@ const whenExternalScripts = (items: (() => AstroIntegration) | (() => AstroInteg
   hasExternalScripts ? (Array.isArray(items) ? items.map((item) => item()) : [items()]) : [];
 
 export default defineConfig({
+  // Set SITE_URL to the actual preview/production origin when deploying.
+  // example.com is a safe non-production fallback for local previews.
+  site: process.env.SITE_URL || 'https://example.com',
   output: 'static',
 
   // Prefetch links as they enter the viewport for snappier navigations
