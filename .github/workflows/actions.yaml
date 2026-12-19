@@ -54,3 +54,6 @@ jobs:
 
       - name: Build application
         run: npm run build
+
+      - name: Test generated dental websites
+        run: npm test
