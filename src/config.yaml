@@ -1,6 +1,6 @@
 site:
   name: Casablanca Business Websites
-  site: 'https://astrowind.vercel.app'
+  site: 'https://example.com' # Set SITE_URL and this value to the actual host before deployment
   base: '/'
   trailingSlash: false
 
