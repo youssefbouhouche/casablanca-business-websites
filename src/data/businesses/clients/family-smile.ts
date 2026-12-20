@@ -19,7 +19,11 @@ export const familySmile: BusinessProfile = {
   shortName: { fr: 'Family Smile', ar: 'Family Smile' },
   logo: { initials: 'FS', alt: { fr: 'Logo Family Smile', ar: 'شعار Family Smile' } },
   tagline: { fr: 'Centre dentaire · Casablanca', ar: 'مركز طب الأسنان · الدار البيضاء' },
-  contact: { phone: '05 22 28 00 28', countryCode: '212' },
+  contact: {
+    phone: '05 22 28 00 28',
+    whatsapp: '+212522280028',
+    countryCode: '212',
+  },
   location: {
     address: {
       fr: 'Résidence Rama Business, boulevard Abou Chouaib Doukkali, Hay Drissia',

@@ -9,8 +9,20 @@ import { join } from 'node:path';
 
 const root = process.cwd();
 const clients = [
-  { slug: 'family-smile', frName: 'Family Smile', whatsapp: null, phone: 'tel:+212522280028' },
-  { slug: 'demo-dental-clinic', frName: 'Lumière', whatsapp: 'wa.me/212600000000', phone: 'tel:+212600000000' },
+  {
+    slug: 'family-smile',
+    frName: 'Family Smile',
+    whatsapp: '212522280028',
+    phone: 'tel:+212522280028',
+    treatmentCount: 3,
+  },
+  {
+    slug: 'demo-dental-clinic',
+    frName: 'Lumière',
+    whatsapp: 'wa.me/212600000000',
+    phone: 'tel:+212600000000',
+    treatmentCount: 6,
+  },
 ];
 
 let failures = 0;
@@ -46,6 +58,17 @@ for (const client of clients) {
     `${client.slug}: appointment form present`,
     fr.includes('data-appointment-form') && ar.includes('data-appointment-form')
   );
+  for (const [lang, html] of [
+    ['FR', fr],
+    ['AR', ar],
+  ]) {
+    const treatmentLinks = html.match(/<a[^>]*data-treatment-link[^>]*>/g) || [];
+    check(
+      `${client.slug}: ${lang} has working treatment appointment links`,
+      treatmentLinks.length === client.treatmentCount &&
+        treatmentLinks.every((link) => /href="#appointment"/.test(link) && /data-treatment="/.test(link))
+    );
+  }
   check(
     `${client.slug}: demo/preview is noindex`,
     /<meta[^>]*content="noindex[^"]*"[^>]*name="robots"/.test(fr) ||
@@ -60,6 +83,109 @@ for (const client of clients) {
   check(`${client.slug}: images have alt text`, !/<img(?![^>]*alt=)[^>]*>/.test(fr));
   check(`${client.slug}: no lorem/placeholder copy`, !/lorem ipsum/i.test(fr + ar));
 }
+
+const appointmentSource = read(join(root, 'src', 'templates', 'dental', 'sections', 'Appointment.astro'));
+const familySource = read(join(root, 'src', 'data', 'businesses', 'clients', 'family-smile.ts'));
+const localizationSource = read(join(root, 'src', 'utils', 'localization.ts'));
+const dentalCssSource = read(join(root, 'src', 'templates', 'dental', 'styles', 'dental.css'));
+const heroSource = read(join(root, 'src', 'templates', 'dental', 'sections', 'Hero.astro'));
+const treatmentsSource = read(join(root, 'src', 'templates', 'dental', 'sections', 'Treatments.astro'));
+check(
+  'Family Smile uses the verified clinic WhatsApp number',
+  familySource.includes("whatsapp: '+212522280028'") && familySource.includes("phone: '05 22 28 00 28'")
+);
+check(
+  'Arabic prepared confirmation isolates LTR values',
+  appointmentSource.includes("document.createElement('bdi')") &&
+    appointmentSource.includes('isolatedValue.dir = forceLtr ||') &&
+    appointmentSource.includes("config.direction === 'rtl' && hasLatinText")
+);
+check(
+  'WhatsApp request keeps original phone text and all form values',
+  appointmentSource.includes(
+    "`https://wa.me/${config.whatsappNumber}?text=${encodeURIComponent(lines.join('\\n'))}`"
+  ) &&
+    appointmentSource.includes("lines.join('\\n')") &&
+    ['name', 'phone', 'service', 'date', 'time', 'message'].every((field) =>
+      appointmentSource.includes(`config.labels.${field}`)
+    )
+);
+check(
+  'Arabic WhatsApp message preserves Arabic text and isolates Latin phone values',
+  familySource.includes("ar: 'مرحباً، أود طلب موعد في مركز Family Smile لطب الأسنان.'") &&
+    appointmentSource.includes("isolatedValue.dir = forceLtr || (config.direction === 'rtl' && hasLatinText)") &&
+    appointmentSource.includes('isolatedValue.textContent = value') &&
+    appointmentSource.includes('${config.labels.phone}: ${phone}')
+);
+check(
+  'French WhatsApp message is explicitly formatted',
+  familySource.includes("fr: 'Bonjour, je souhaite demander un rendez-vous au Centre Dentaire Family Smile.'") &&
+    localizationSource.includes("submitWhatsapp: 'Envoyer ma demande via WhatsApp'")
+);
+check(
+  'invalid forms cannot open WhatsApp',
+  appointmentSource.includes('if (!valid)') &&
+    appointmentSource.includes('return;') &&
+    appointmentSource.includes("setError('consent', consent ? '' : config.errors.consent)")
+);
+check(
+  'consent remains required',
+  appointmentSource.includes('name="consent" required') &&
+    appointmentSource.includes("const consent = data.get('consent') === 'on'")
+);
+check(
+  'call action uses the configured telephone link',
+  appointmentSource.includes('href={formConfig.phoneHref}') &&
+    localizationSource.includes("call: 'Appeler le cabinet'") &&
+    localizationSource.includes("call: 'اتصل بالمركز'")
+);
+check(
+  'summary appears before both form actions',
+  appointmentSource.indexOf('data-prepared') < appointmentSource.indexOf('form-actions')
+);
+check(
+  'treatment cards share hover and focus-visible behavior',
+  dentalCssSource.includes('.dental .treatment-card:hover,\n.dental .treatment-card:focus-visible') &&
+    dentalCssSource.includes('border-color: var(--d-accent);') &&
+    dentalCssSource.includes('box-shadow: 0 10px 24px rgb(0 0 0 / 0.08);') &&
+    dentalCssSource.includes('transform: translateY(-4px);') &&
+    dentalCssSource.includes('200ms ease') &&
+    !dentalCssSource.includes('.dental .treatment-card.featured')
+);
+check(
+  'mobile form actions remain full width',
+  dentalCssSource.includes('@media (max-width: 640px)') &&
+    dentalCssSource.includes('.dental .form-actions .btn {\n    width: 100%;')
+);
+check(
+  'hero actions use consistent reusable button styles',
+  heroSource.includes('class="btn btn-primary"') &&
+    heroSource.includes('class="btn btn-outline"') &&
+    heroSource.includes('class="arrow"') &&
+    dentalCssSource.includes('.dental .btn:active:not(:disabled)') &&
+    dentalCssSource.includes('.dental .btn:disabled')
+);
+check(
+  'treatment cards are fully clickable with clear action labels',
+  treatmentsSource.includes("class:list={['treatment-card', { featured: treatment.featured }]}") &&
+    treatmentsSource.includes('href="#appointment"') &&
+    treatmentsSource.includes('data-treatment-link') &&
+    treatmentsSource.includes('t.treatmentAction') &&
+    localizationSource.includes("treatmentAction: 'Découvrir ce soin'") &&
+    localizationSource.includes("treatmentAction: 'اكتشفوا هذا العلاج'")
+);
+check(
+  'navigation has hover and keyboard focus feedback',
+  dentalCssSource.includes('.dental .main-nav a:hover,\n.dental .main-nav a:focus-visible') &&
+    dentalCssSource.includes('.dental .main-nav a:hover::after,\n.dental .main-nav a:focus-visible::after') &&
+    dentalCssSource.includes('.dental .menu-button:active')
+);
+
+check(
+  'treatment links prefill the appointment service',
+  treatmentsSource.includes('select.value = treatment') &&
+    treatmentsSource.includes("select.dispatchEvent(new Event('change', { bubbles: true }))")
+);
 
 // Template must not hardcode any client.
 const templateDirs = ['src/templates', 'src/components/business', 'src/pages/[client]'];

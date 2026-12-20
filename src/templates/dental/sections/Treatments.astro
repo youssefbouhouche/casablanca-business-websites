@@ -24,7 +24,12 @@ const treatments = [...profile.dental.treatments].sort((a, b) => (a.order ?? 99)
     <div class="treatment-grid">
       {
         treatments.map((treatment, i) => (
-          <article class:list={['treatment-card', { featured: treatment.featured }]}>
+          <a
+            class:list={['treatment-card', { featured: treatment.featured }]}
+            href="#appointment"
+            data-treatment-link
+            data-treatment={treatment.name[lang]}
+          >
             {treatment.image && (
               <img
                 src={treatment.image.src}
@@ -54,15 +59,28 @@ const treatments = [...profile.dental.treatments].sort((a, b) => (a.order ?? 99)
                 )}
               </div>
             )}
-            <a class="text-link" href="#appointment">
-              {t.appointment}
+            <span class="treatment-card-action">
+              {t.treatmentAction}
               <span class="arrow" aria-hidden="true">
                 →
               </span>
-            </a>
-          </article>
+            </span>
+          </a>
         ))
       }
     </div>
   </div>
 </section>
+
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('[data-treatment-link]').forEach((link) => {
+    link.addEventListener('click', () => {
+      const select = document.querySelector<HTMLSelectElement>('#appt-service');
+      const treatment = link.dataset.treatment;
+      if (select && treatment) {
+        select.value = treatment;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+  });
+</script>

@@ -121,13 +121,30 @@
   text-decoration: none;
   font-size: 0.85rem;
   color: var(--d-muted);
-  padding-block: 0.4rem;
-  border-bottom: 1px solid transparent;
+  padding-block: 0.55rem;
+  position: relative;
+  transition: color 200ms ease;
+}
+.dental .main-nav a::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--d-accent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 200ms ease;
 }
 .dental .main-nav a:hover,
+.dental .main-nav a:focus-visible,
 .dental .main-nav a[aria-current='page'] {
   color: var(--d-primary);
-  border-bottom-color: var(--d-accent);
+}
+.dental .main-nav a:hover::after,
+.dental .main-nav a:focus-visible::after,
+.dental .main-nav a[aria-current='page']::after {
+  transform: scaleX(1);
 }
 .dental .header-actions {
   display: flex;
@@ -163,6 +180,20 @@
   color: var(--d-primary);
   font: inherit;
   font-size: 0.85rem;
+  min-height: 44px;
+  transition:
+    background 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    transform 200ms ease;
+}
+.dental .menu-button:hover,
+.dental .menu-button:focus-visible {
+  background: var(--d-secondary);
+  border-color: var(--d-primary);
+}
+.dental .menu-button:active {
+  transform: translateY(1px);
 }
 
 /* Buttons */
@@ -177,10 +208,13 @@
   text-decoration: none;
   border-radius: var(--d-button-radius);
   border: 1px solid var(--d-primary);
+  min-height: 3rem;
   transition:
-    background 0.2s,
-    color 0.2s,
-    transform 0.2s;
+    background 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    box-shadow 200ms ease,
+    transform 200ms ease;
   cursor: pointer;
   font-family: inherit;
 }
@@ -188,19 +222,33 @@
   background: var(--d-primary);
   color: #fff;
 }
-.dental .btn-primary:hover {
+.dental .btn-primary:hover:not(:disabled) {
   background: var(--d-primary-dark);
+  border-color: var(--d-primary-dark);
 }
 .dental .btn-outline {
   background: transparent;
   color: var(--d-primary);
 }
-.dental .btn-outline:hover {
+.dental .btn-outline:hover:not(:disabled) {
   background: var(--d-secondary);
+}
+.dental .btn:focus-visible {
+  outline: 3px solid var(--d-accent);
+  outline-offset: 3px;
+}
+.dental .btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+.dental .btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 .dental .btn-small {
   padding: 0.65rem 1.1rem;
   font-size: 0.82rem;
+  min-height: 44px;
 }
 .dental .text-link {
   display: inline-flex;
@@ -424,9 +472,27 @@
   display: flex;
   flex-direction: column;
   gap: 0.8rem;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    transform 200ms ease;
 }
-.dental .treatment-card.featured {
+.dental .treatment-card:hover,
+.dental .treatment-card:focus-visible {
   border-color: var(--d-accent);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.08);
+  transform: translateY(-4px);
+}
+.dental .treatment-card:active {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.06);
+}
+.dental .treatment-card:focus-visible {
+  outline: 3px solid var(--d-accent);
+  outline-offset: 3px;
 }
 .dental .treatment-num {
   font-family: var(--d-font-heading);
@@ -456,6 +522,30 @@
   height: 180px;
   object-fit: cover;
   border-radius: var(--d-radius);
+}
+.dental .treatment-card-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  min-height: 44px;
+  margin-top: auto;
+  padding: 0.65rem 0.9rem;
+  color: #fff;
+  background: var(--d-primary);
+  border: 1px solid var(--d-primary);
+  border-radius: var(--d-button-radius);
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition:
+    background 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+}
+.dental .treatment-card:hover .treatment-card-action,
+.dental .treatment-card:focus-visible .treatment-card-action {
+  background: var(--d-primary-dark);
+  border-color: var(--d-primary-dark);
 }
 
 /* Team */
@@ -681,7 +771,35 @@
   border-radius: var(--d-radius);
   padding: 1rem 1.2rem;
   font-size: 0.9rem;
-  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+.dental .form-prepared p {
+  margin: 0 0 0.8rem;
+  font-weight: 650;
+}
+.dental .form-prepared dl {
+  margin: 0;
+}
+.dental .form-prepared .summary-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.4fr) minmax(0, 1fr);
+  gap: 0.8rem;
+  margin-top: 0.45rem;
+}
+.dental .form-prepared dt {
+  font-weight: 600;
+}
+.dental .form-prepared dd {
+  margin: 0;
+}
+.dental .form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+.dental .form-actions .btn {
+  flex: 1 1 240px;
+  justify-content: center;
 }
 .dental .appointment-contact {
   display: flex;
@@ -834,9 +952,13 @@
     display: flex;
   }
   .dental .main-nav a {
-    padding-block: 0.8rem;
+    padding-block: 0.9rem;
+    min-height: 44px;
     border-bottom: 1px solid var(--d-border);
     font-size: 1rem;
+  }
+  .dental .main-nav a::after {
+    display: none;
   }
   .dental .menu-button {
     display: inline-flex;
@@ -862,6 +984,9 @@
     grid-template-columns: 1fr;
   }
   .dental .hero-actions .btn {
+    width: 100%;
+  }
+  .dental .form-actions .btn {
     width: 100%;
   }
   .dental .brand-name {

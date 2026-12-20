@@ -13,6 +13,7 @@ const copy = profile.dental.appointment.copy[lang];
 const treatments = [...profile.dental.treatments].sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
 const whatsapp = profile.contact.whatsapp;
 const formConfig = {
+  direction: lang === 'ar' ? 'rtl' : 'ltr',
   whatsappNumber: whatsapp ? normalizePhone(whatsapp, profile.contact.countryCode) : '',
   phoneHref: telHref(profile.contact.phone, profile.contact.countryCode),
   phoneDisplay: profile.contact.phone,
@@ -115,11 +116,18 @@ const formConfig = {
       </label>
       <p class="field-error" data-error="consent" hidden></p>
 
-      <button class="btn btn-primary" type="submit" data-submit>
-        {whatsapp ? t.form.submitWhatsapp : t.form.submitCall}
-      </button>
-      <p class="form-disclaimer">{t.form.disclaimer}</p>
       <div class="form-prepared" data-prepared hidden></div>
+      <div class="form-actions">
+        {
+          whatsapp && (
+            <button class="btn btn-primary" type="submit" data-submit>
+              {t.form.submitWhatsapp}
+            </button>
+          )
+        }
+        <a class="btn btn-outline" href={formConfig.phoneHref}>{t.call}</a>
+      </div>
+      <p class="form-disclaimer">{t.form.disclaimer}</p>
     </form>
   </div>
 </section>
@@ -173,28 +181,44 @@ const formConfig = {
       submitting = true;
       const button = form.querySelector('[data-submit]') as HTMLButtonElement | null;
       if (button) button.disabled = true;
+      const prepared = form.querySelector('[data-prepared]') as HTMLElement | null;
+      if (prepared) {
+        prepared.hidden = false;
+        prepared.dir = config.direction;
+        prepared.innerHTML = '';
+        const title = document.createElement('p');
+        title.textContent = config.labels.prepared;
+        const summary = document.createElement('dl');
+        const summaryValues: [string, string, boolean][] = [
+          [config.labels.name, name, false],
+          [config.labels.phone, phone, true],
+          [config.labels.service, service, false],
+          ...(date ? [[config.labels.date, date, true] as [string, string, boolean]] : []),
+          ...(time ? [[config.labels.time, time, true] as [string, string, boolean]] : []),
+          ...(message ? [[config.labels.message, message, false] as [string, string, boolean]] : []),
+        ];
+        for (const [label, value, forceLtr] of summaryValues) {
+          const row = document.createElement('div');
+          row.className = 'summary-row';
+          const term = document.createElement('dt');
+          term.textContent = label;
+          const definition = document.createElement('dd');
+          const isolatedValue = document.createElement('bdi');
+          const hasLatinText = /[A-Za-z]/.test(value);
+          isolatedValue.dir = forceLtr || (config.direction === 'rtl' && hasLatinText) ? 'ltr' : 'auto';
+          isolatedValue.textContent = value;
+          definition.append(isolatedValue);
+          row.append(term, definition);
+          summary.append(row);
+        }
+        prepared.append(title, summary);
+      }
       if (config.whatsappNumber) {
         window.open(
           `https://wa.me/${config.whatsappNumber}?text=${encodeURIComponent(lines.join('\n'))}`,
           '_blank',
           'noopener'
         );
-      } else {
-        const prepared = form.querySelector('[data-prepared]') as HTMLElement | null;
-        if (prepared) {
-          prepared.hidden = false;
-          prepared.innerHTML = '';
-          const text = document.createElement('p');
-          text.textContent = `${config.labels.prepared} ${config.phoneDisplay}`;
-          const summary = document.createElement('pre');
-          summary.style.whiteSpace = 'pre-wrap';
-          summary.textContent = lines.join('\n');
-          const call = document.createElement('a');
-          call.href = config.phoneHref;
-          call.textContent = config.phoneDisplay;
-          call.className = 'text-link';
-          prepared.append(text, summary, call);
-        }
       }
       window.setTimeout(() => {
         submitting = false;
