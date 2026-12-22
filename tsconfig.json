@@ -9,5 +9,5 @@
     }
   },
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist/", "apps/admin/dist/", "apps/admin/node_modules/"]
+  "exclude": ["dist/", "apps/"]
 }

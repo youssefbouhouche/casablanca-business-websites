@@ -23,7 +23,8 @@
     "fix": "npm run fix:eslint && npm run fix:prettier",
     "fix:eslint": "eslint --fix .",
     "fix:prettier": "prettier -w .",
-    "test": "node --experimental-strip-types scripts/test-palettes.mjs && node scripts/test-dental-sites.mjs && node --experimental-strip-types scripts/test-phase2.mjs"
+    "test": "node --experimental-strip-types scripts/test-palettes.mjs && node scripts/test-dental-sites.mjs && node --experimental-strip-types scripts/test-phase2.mjs",
+    "check:admin": "npm --prefix apps/admin run check"
   },
   "dependencies": {
     "@astro-community/astro-embed-twitter": "^0.5.11",
