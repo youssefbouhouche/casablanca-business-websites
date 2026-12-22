@@ -61,3 +61,16 @@ Dental clinics use the reusable template in `docs/DENTAL_TEMPLATE.md`:
 ## Current first implementation
 
 Family Smile is the first dental-clinic concept. It is intentionally marked `concept`; it is not an official clinic website and must not be published as one without the clinic's approval.
+
+## Build environment: origin, sitemap and robots
+
+- `SITE_URL` is the single authoritative origin for canonical, hreflang,
+  Open Graph and sitemap URLs. Set it to the deployment's real origin
+  (for example `https://clinic.example.ma`). Without it, builds fall back
+  to `https://example.com`, which is for local preview only.
+- `SITE_ENV=production` enables the production sitemap/robots policy:
+  the sitemap lists only `published`, non-demo client pages, and
+  robots.txt allows crawling and advertises the sitemap.
+- Any other `SITE_ENV` value (the default) is a preview build: no sitemap
+  is emitted and robots.txt disallows all crawling. Concept/demo clients
+  are additionally `noindex` in their page metadata in every build.
