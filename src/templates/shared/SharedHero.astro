@@ -1,0 +1,47 @@
+---
+import type { Lang, SectionInstance, WebsiteConfig } from '~/data/businesses/factory-types';
+
+interface Props {
+  config: WebsiteConfig;
+  lang: Lang;
+  section: Extract<SectionInstance, { type: 'hero' }>;
+}
+
+const { config, lang, section } = Astro.props;
+const data = section.data;
+---
+
+<section class="bg-stone-950 px-5 py-20 text-white" data-section="hero">
+  <div class="mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-2">
+    <div>
+      <p class="mb-3 text-sm uppercase tracking-widest text-amber-200">{data.eyebrow[lang]}</p>
+      <h1 class="text-4xl font-semibold leading-tight md:text-6xl">{data.headline[lang]}</h1>
+      <p class="mt-5 max-w-2xl text-lg text-stone-200">{data.intro[lang]}</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a class="rounded-full bg-amber-300 px-5 py-3 font-semibold text-stone-950" href="#content">
+          {data.primaryCta[lang]}
+        </a>
+        <a class="rounded-full border border-white/40 px-5 py-3" href="#contact">
+          {data.secondaryCta[lang]}
+        </a>
+      </div>
+      {
+        config.isDemo && (
+          <p class="mt-6 text-sm text-amber-100">
+            {lang === 'ar'
+              ? 'موقع تجريبي — كل المعلومات والصور افتراضية.'
+              : 'Site de démonstration — toutes les informations et images sont fictives.'}
+          </p>
+        )
+      }
+    </div>
+    <img
+      src={data.image.src}
+      alt={data.image.alt[lang]}
+      width={data.image.width}
+      height={data.image.height}
+      fetchpriority="high"
+      class="h-full max-h-[560px] w-full rounded-3xl object-cover"
+    />
+  </div>
+</section>

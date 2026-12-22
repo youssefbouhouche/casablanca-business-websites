@@ -1,7 +1,8 @@
 import type { BusinessProfile, Lang } from '~/data/businesses/types';
+import { isPaletteId } from '~/config/color-palettes';
+import { designVariants } from '~/config/design-variants';
 import { isPlausiblePhone } from '~/utils/whatsapp';
 
-const HEX = /^#[0-9a-fA-F]{6}$/;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -33,8 +34,11 @@ export function validateProfile(profile: BusinessProfile): string[] {
     errors.push(at('contact.email is not a valid email address'));
   }
 
-  for (const [key, value] of Object.entries(profile.theme?.colors ?? {})) {
-    if (!HEX.test(value)) errors.push(at(`theme.colors.${key} must be a #RRGGBB hex colour, got "${value}"`));
+  if (!profile.theme?.variant || !(profile.theme.variant in designVariants)) {
+    errors.push(at('theme.variant must reference a configured design variant'));
+  }
+  if (!profile.theme?.palette || !isPaletteId(profile.theme.palette)) {
+    errors.push(at('theme.palette must reference a configured colour palette'));
   }
 
   for (const lang of ['fr', 'ar'] as Lang[]) {

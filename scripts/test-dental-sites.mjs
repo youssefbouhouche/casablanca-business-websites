@@ -12,16 +12,39 @@ const clients = [
   {
     slug: 'family-smile',
     frName: 'Family Smile',
+    arName: 'Family Smile',
     whatsapp: '212522280028',
     phone: 'tel:+212522280028',
     treatmentCount: 3,
+    palette: 'ivory-forest',
+    primary: '#24483D',
+    whatsappMessage: 'Bonjour, je souhaite demander un rendez-vous au Centre Dentaire Family Smile.',
+    foreignName: 'Oum Rabii',
+  },
+  {
+    slug: 'centre-dentaire-oum-rabii',
+    frName: 'Oum Rabii',
+    arName: 'أم ربيع',
+    whatsapp: '212600000101',
+    phone: 'tel:+212600000101',
+    treatmentCount: 3,
+    palette: 'sage-champagne',
+    primary: '#4F6548',
+    treatmentNames: ['Consultation de démonstration', 'Prévention de démonstration', 'Esthétique de démonstration'],
+    whatsappMessage: 'Bonjour, je souhaite demander un rendez-vous au Centre Dentaire Oum Rabii (démonstration).',
+    foreignName: 'Family Smile',
   },
   {
     slug: 'demo-dental-clinic',
     frName: 'Lumière',
+    arName: 'لوميير',
     whatsapp: 'wa.me/212600000000',
     phone: 'tel:+212600000000',
     treatmentCount: 6,
+    palette: 'porcelain-navy',
+    primary: '#153B60',
+    whatsappMessage: 'Bonjour, je souhaite demander un rendez-vous (clinique de démonstration).',
+    foreignName: 'Oum Rabii',
   },
 ];
 
@@ -48,9 +71,22 @@ for (const client of clients) {
   check(`${client.slug}: FR switcher points to own AR page`, fr.includes(`href="/${client.slug}/ar/"`));
   check(`${client.slug}: AR switcher points to own FR page`, ar.includes(`href="/${client.slug}/"`));
   check(`${client.slug}: business name rendered`, fr.includes(client.frName));
+  check(`${client.slug}: Arabic business name rendered`, ar.includes(client.arName));
+  check(
+    `${client.slug}: selected palette applied`,
+    fr.includes(`data-palette="${client.palette}"`) && fr.includes(`--d-primary:${client.primary}`)
+  );
+  check(
+    `${client.slug}: no other clinic name rendered`,
+    !fr.includes(client.foreignName) && !ar.includes(client.foreignName)
+  );
   check(`${client.slug}: tel link uses configured phone`, fr.includes(client.phone));
   if (client.whatsapp) {
     check(`${client.slug}: WhatsApp link uses configured number`, fr.includes(client.whatsapp));
+    check(
+      `${client.slug}: WhatsApp message uses configured clinic copy`,
+      fr.includes(encodeURIComponent(client.whatsappMessage))
+    );
   } else {
     check(`${client.slug}: no WhatsApp link invented for landline`, !/wa\.me\/\d/.test(fr));
   }
@@ -82,12 +118,20 @@ for (const client of clients) {
   check(`${client.slug}: hreflang alternates present`, fr.includes('hreflang="ar"') && fr.includes('hreflang="fr"'));
   check(`${client.slug}: images have alt text`, !/<img(?![^>]*alt=)[^>]*>/.test(fr));
   check(`${client.slug}: no lorem/placeholder copy`, !/lorem ipsum/i.test(fr + ar));
+
+  if (client.slug === 'centre-dentaire-oum-rabii') {
+    check(
+      'Oum Rabii treatment selection is independent',
+      client.treatmentNames.every((name) => fr.includes(`data-treatment="${name}"`))
+    );
+  }
 }
 
 const appointmentSource = read(join(root, 'src', 'templates', 'dental', 'sections', 'Appointment.astro'));
 const familySource = read(join(root, 'src', 'data', 'businesses', 'clients', 'family-smile.ts'));
 const localizationSource = read(join(root, 'src', 'utils', 'localization.ts'));
 const dentalCssSource = read(join(root, 'src', 'templates', 'dental', 'styles', 'dental.css'));
+const palettesSource = read(join(root, 'src', 'config', 'color-palettes.ts'));
 const heroSource = read(join(root, 'src', 'templates', 'dental', 'sections', 'Hero.astro'));
 const treatmentsSource = read(join(root, 'src', 'templates', 'dental', 'sections', 'Treatments.astro'));
 check(
@@ -146,7 +190,7 @@ check(
 check(
   'treatment cards share hover and focus-visible behavior',
   dentalCssSource.includes('.dental .treatment-card:hover,\n.dental .treatment-card:focus-visible') &&
-    dentalCssSource.includes('border-color: var(--d-accent);') &&
+    dentalCssSource.includes('border-color: var(--d-focus);') &&
     dentalCssSource.includes('box-shadow: 0 10px 24px rgb(0 0 0 / 0.08);') &&
     dentalCssSource.includes('transform: translateY(-4px);') &&
     dentalCssSource.includes('200ms ease') &&
@@ -164,6 +208,12 @@ check(
     heroSource.includes('class="arrow"') &&
     dentalCssSource.includes('.dental .btn:active:not(:disabled)') &&
     dentalCssSource.includes('.dental .btn:disabled')
+);
+check(
+  'palette variables are centralized and reusable components contain no hardcoded hex colours',
+  palettesSource.includes("name: 'Ivory & Forest'") &&
+    palettesSource.includes("name: 'Slate & Platinum'") &&
+    !/#[0-9a-fA-F]{3,8}/.test(dentalCssSource)
 );
 check(
   'treatment cards are fully clickable with clear action labels',

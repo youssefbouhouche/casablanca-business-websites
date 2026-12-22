@@ -25,7 +25,7 @@
   color: inherit;
 }
 .dental :focus-visible {
-  outline: 2px solid var(--d-accent);
+  outline: 2px solid var(--d-focus);
   outline-offset: 3px;
 }
 .dental .skip-link {
@@ -34,7 +34,7 @@
   top: -4rem;
   z-index: 60;
   background: var(--d-primary);
-  color: #fff;
+  color: var(--d-on-primary);
   padding: 0.6rem 1rem;
   text-decoration: none;
 }
@@ -48,7 +48,7 @@
 }
 .dental .demo-banner {
   background: var(--d-primary-dark);
-  color: #f3efe4;
+  color: var(--d-on-primary-dark);
   text-align: center;
   font-size: 0.78rem;
   padding: 0.55rem 1rem;
@@ -220,7 +220,7 @@
 }
 .dental .btn-primary {
   background: var(--d-primary);
-  color: #fff;
+  color: var(--d-on-primary);
 }
 .dental .btn-primary:hover:not(:disabled) {
   background: var(--d-primary-dark);
@@ -234,7 +234,7 @@
   background: var(--d-secondary);
 }
 .dental .btn:focus-visible {
-  outline: 3px solid var(--d-accent);
+  outline: 3px solid var(--d-focus);
   outline-offset: 3px;
 }
 .dental .btn:active:not(:disabled) {
@@ -387,7 +387,7 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 2.2rem 1.4rem 1.1rem;
-  color: #fff;
+  color: var(--d-on-primary-dark);
   font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -482,7 +482,7 @@
 }
 .dental .treatment-card:hover,
 .dental .treatment-card:focus-visible {
-  border-color: var(--d-accent);
+  border-color: var(--d-focus);
   box-shadow: 0 10px 24px rgb(0 0 0 / 0.08);
   transform: translateY(-4px);
 }
@@ -531,7 +531,7 @@
   min-height: 44px;
   margin-top: auto;
   padding: 0.65rem 0.9rem;
-  color: #fff;
+  color: var(--d-on-primary);
   background: var(--d-primary);
   border: 1px solid var(--d-primary);
   border-radius: var(--d-button-radius);
@@ -627,7 +627,7 @@
   inset-inline: 0;
   bottom: 0;
   padding: 2rem 1.1rem 0.9rem;
-  color: #fff;
+  color: var(--d-on-primary-dark);
   font-size: 0.9rem;
   background: linear-gradient(transparent, rgb(0 0 0 / 0.5));
 }
@@ -641,11 +641,11 @@
 /* Why / testimonials */
 .dental .why {
   background: var(--d-primary);
-  color: #eef2ee;
+  color: var(--d-on-primary);
 }
 .dental .why h2,
 .dental .why h3 {
-  color: #fff;
+  color: var(--d-on-primary);
 }
 .dental .why .eyebrow {
   color: var(--d-accent);
@@ -660,7 +660,7 @@
   padding-top: 1.4rem;
 }
 .dental .why-item p {
-  color: color-mix(in srgb, #fff 78%, var(--d-primary));
+  color: color-mix(in srgb, var(--d-on-primary) 78%, var(--d-primary));
   font-size: 0.93rem;
   line-height: 1.85;
 }
@@ -738,10 +738,10 @@
   width: 100%;
 }
 .dental .field [aria-invalid='true'] {
-  border-color: #b3261e;
+  border-color: var(--d-error);
 }
 .dental .field-error {
-  color: #b3261e;
+  color: var(--d-error);
   font-size: 0.8rem;
   margin: 0;
 }
@@ -906,8 +906,8 @@
   bottom: 1.2rem;
   inset-inline-end: 1.2rem;
   z-index: 55;
-  background: #1faa55;
-  color: #fff;
+  background: var(--d-whatsapp);
+  color: var(--d-whatsapp-text);
   text-decoration: none;
   font-weight: 650;
   font-size: 0.88rem;
@@ -919,7 +919,7 @@
   align-items: center;
 }
 .dental .whatsapp-float:hover {
-  background: #178a45;
+  background: var(--d-whatsapp-dark);
 }
 
 @media (max-width: 1024px) {

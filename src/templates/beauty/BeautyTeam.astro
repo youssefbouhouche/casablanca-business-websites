@@ -1,0 +1,39 @@
+---
+import type { Lang, SectionInstance } from '~/data/businesses/factory-types';
+
+interface Props {
+  lang: Lang;
+  section: Extract<SectionInstance, { type: 'beauty-team' }>;
+}
+
+const { lang, section } = Astro.props;
+const data = section.data;
+---
+
+<section class="px-5 py-16" data-section="beauty-team">
+  <div class="mx-auto max-w-5xl">
+    <h2 class="text-3xl font-semibold">{data.title[lang]}</h2>
+    <p class="mt-3 text-stone-700">{data.intro[lang]}</p>
+    <div class="mt-8 grid gap-5 md:grid-cols-2">
+      {
+        data.members.map((member) => (
+          <article class="rounded-2xl border border-stone-200 p-6">
+            {member.photo && (
+              <img
+                src={member.photo.src}
+                alt={member.photo.alt[lang]}
+                width={member.photo.width}
+                height={member.photo.height}
+                loading="lazy"
+                class="mb-5 h-64 w-full rounded-xl object-cover"
+              />
+            )}
+            <h3 class="text-xl font-semibold">{member.name[lang]}</h3>
+            <p class="mt-1 text-sm text-rose-700">{member.title[lang]}</p>
+            <p class="mt-4 text-stone-600">{member.bio[lang]}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

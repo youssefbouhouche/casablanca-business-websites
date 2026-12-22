@@ -1,5 +1,6 @@
 import type { BusinessProfile } from '~/data/businesses/types';
 import { assertValidProfiles } from '~/utils/validation';
+import { centreDentaireOumRabii } from './clients/centre-dentaire-oum-rabii';
 import { demoDentalClinic } from './clients/demo-dental-clinic';
 import { familySmile } from './clients/family-smile';
 
@@ -7,7 +8,7 @@ import { familySmile } from './clients/family-smile';
  * Client registry. Adding a clinic = add its profile file under
  * clients/ and one line here. No template or route edits.
  */
-export const businesses: BusinessProfile[] = [familySmile, demoDentalClinic];
+export const businesses: BusinessProfile[] = [familySmile, centreDentaireOumRabii, demoDentalClinic];
 
 assertValidProfiles(businesses);
 

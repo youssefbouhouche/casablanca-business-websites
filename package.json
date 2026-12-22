@@ -8,6 +8,9 @@
     "node": ">=22.23.4"
   },
   "scripts": {
+    "admin:dev": "npm --prefix apps/admin run dev",
+    "admin:build": "npm --prefix apps/admin run build",
+    "admin:check": "npm --prefix apps/admin run check",
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro build",
@@ -20,7 +23,7 @@
     "fix": "npm run fix:eslint && npm run fix:prettier",
     "fix:eslint": "eslint --fix .",
     "fix:prettier": "prettier -w .",
-    "test": "node scripts/test-dental-sites.mjs"
+    "test": "node --experimental-strip-types scripts/test-palettes.mjs && node scripts/test-dental-sites.mjs && node --experimental-strip-types scripts/test-phase2.mjs"
   },
   "dependencies": {
     "@astro-community/astro-embed-twitter": "^0.5.11",

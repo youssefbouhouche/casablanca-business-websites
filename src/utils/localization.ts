@@ -8,6 +8,13 @@ export function clientPath(slug: string, lang: Lang): string {
   return lang === 'ar' ? `/${slug}/ar/` : `/${slug}/`;
 }
 
+/** Factory route owned by the restaurant template. */
+export function factoryPagePath(slug: string, lang: Lang, page = 'home'): string {
+  const localePath = lang === 'ar' ? '/ar' : '';
+  const pagePath = page === 'home' ? '' : `/${page}`;
+  return `/factory/${slug}${localePath}${pagePath}/`;
+}
+
 /** Template-owned interface strings, authored per language (never auto-translated). */
 export const ui = {
   fr: {

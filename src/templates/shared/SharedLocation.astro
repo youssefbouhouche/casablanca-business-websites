@@ -1,0 +1,32 @@
+---
+import type { Lang, SectionInstance, WebsiteConfig } from '~/data/businesses/factory-types';
+
+interface Props {
+  config: WebsiteConfig;
+  lang: Lang;
+  section: Extract<SectionInstance, { type: 'location' }>;
+}
+
+const { config, lang, section } = Astro.props;
+const data = section.data;
+---
+
+<section class="bg-stone-950 px-5 py-16 text-white" data-section="location">
+  <div class="mx-auto max-w-4xl">
+    <h2 class="text-3xl font-semibold">{data.title[lang]}</h2>
+    <p class="mt-5 text-lg">{config.location.address[lang]}</p>
+    <p class="text-stone-300">{config.location.city[lang]}</p>
+    {
+      data.mapsUrl && (
+        <a
+          class="mt-6 inline-block rounded-full border border-white/40 px-5 py-3"
+          href={data.mapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {data.directionsLabel[lang]}
+        </a>
+      )
+    }
+  </div>
+</section>

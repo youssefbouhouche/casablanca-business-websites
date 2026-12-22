@@ -1,4 +1,3 @@
-import { designVariants } from '~/config/design-variants';
 import type { BusinessProfile } from '~/data/businesses/types';
 
 /**
@@ -32,7 +31,10 @@ export const familySmile: BusinessProfile = {
     city: { fr: 'Casablanca', ar: 'الدار البيضاء' },
   },
   openingHours: [],
-  theme: designVariants['ivory-clinical-luxury'],
+  theme: {
+    variant: 'ivory-clinical-luxury',
+    palette: 'ivory-forest',
+  },
   seo: {
     fr: {
       title: 'Centre Dentaire Family Smile — Dentisterie à Casablanca',

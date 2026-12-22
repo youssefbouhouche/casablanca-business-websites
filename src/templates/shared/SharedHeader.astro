@@ -1,0 +1,28 @@
+---
+import type { Lang, WebsiteConfig } from '~/data/businesses/factory-types';
+
+interface Props {
+  config: WebsiteConfig;
+  lang: Lang;
+}
+
+const { config, lang } = Astro.props;
+const frHref = `/factory/${config.slug}/`;
+const arHref = `/factory/${config.slug}/ar/`;
+---
+
+<header class="border-b border-black/10 bg-white/95 px-5 py-4 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-4">
+    <a href={lang === 'ar' ? arHref : frHref} class="text-lg font-semibold">
+      {config.shortName?.[lang] ?? config.businessName[lang]}
+    </a>
+    <nav
+      aria-label={lang === 'ar' ? 'التنقل الرئيسي' : 'Navigation principale'}
+      class="flex items-center gap-4 text-sm"
+    >
+      <a href={lang === 'ar' ? arHref : frHref}>{lang === 'ar' ? 'الرئيسية' : 'Accueil'}</a>
+      <a href={lang === 'ar' ? arHref : frHref} lang="fr" hreflang="fr">FR</a>
+      <a href={arHref} lang="ar" hreflang="ar" dir="rtl">AR</a>
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,82 @@
+---
+import type { Lang, WebsiteConfig } from '~/data/businesses/factory-types';
+import { getSection } from '~/data/businesses/factory-types';
+import RestaurantPageHero from './RestaurantPageHero.astro';
+
+interface Props {
+  config: WebsiteConfig;
+  lang: Lang;
+}
+
+const { config, lang } = Astro.props;
+const isArabic = lang === 'ar';
+const gallery = getSection(config, 'gallery');
+const categorizedImages = gallery?.data.images.filter((image) => image.galleryCategory) ?? [];
+const categories = gallery
+  ? [
+      ...Array.from(
+        new Map(categorizedImages.map((image) => [image.galleryCategory!.id, image.galleryCategory!])).values()
+      ),
+      ...(gallery.data.images.some((image) => !image.galleryCategory)
+        ? [{ id: 'uncategorized', label: { fr: 'Autres', ar: 'أخرى' } }]
+        : []),
+    ]
+  : [];
+---
+
+{
+  gallery && (
+    <>
+      <RestaurantPageHero
+        eyebrow={isArabic ? 'المعرض' : 'En images'}
+        title={gallery.data.title[lang]}
+        intro={gallery.data.intro[lang]}
+        image={gallery.data.images[0]}
+        imageAlt={gallery.data.images[0]?.alt[lang]}
+      />
+
+      <section class="rf-gallery-page" data-section="gallery" aria-labelledby="gallery-page-title">
+        <div class="rf-gallery-page-heading">
+          <h2 id="gallery-page-title">{isArabic ? 'معرض الأطلس' : 'Galerie Atlas'}</h2>
+          <p>{gallery.data.intro[lang]}</p>
+        </div>
+        {categories.length > 0 && (
+          <nav class="rf-gallery-page-nav" aria-label={isArabic ? 'فئات المعرض' : 'Catégories de la galerie'}>
+            {categories.map((category) => (
+              <a href={`#gallery-${category.id}`}>{category.label[lang]}</a>
+            ))}
+          </nav>
+        )}
+
+        {categories.map((category) => (
+          <section id={`gallery-${category.id}`} class="rf-gallery-page-category">
+            <h3>{category.label[lang]}</h3>
+            <div class="rf-gallery-page-grid">
+              {gallery.data.images
+                .filter((image) =>
+                  category.id === 'uncategorized' ? !image.galleryCategory : image.galleryCategory?.id === category.id
+                )
+                .map((image) => (
+                  <button
+                    type="button"
+                    class="rf-gallery-page-item"
+                    data-gallery-image={image.src}
+                    data-gallery-alt={image.alt[lang]}
+                    aria-label={isArabic ? 'عرض الصورة' : 'Voir la photo'}
+                  >
+                    <img
+                      src={image.src}
+                      alt={image.alt[lang]}
+                      width={image.width}
+                      height={image.height}
+                      loading="lazy"
+                    />
+                  </button>
+                ))}
+            </div>
+          </section>
+        ))}
+      </section>
+    </>
+  )
+}

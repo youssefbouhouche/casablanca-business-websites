@@ -1,0 +1,51 @@
+---
+import Layout from '~/layouts/Layout.astro';
+import { resolveTheme, themeCssVariables } from '~/config/design-variants';
+import type { Lang, WebsiteConfig, WebsitePage } from '~/data/businesses/factory-types';
+import { restaurantMetadata, restaurantStructuredData } from '~/utils/seo';
+import { restaurantPageHref } from '~/utils/restaurant';
+import RestaurantFlagship from './RestaurantFlagship.astro';
+import RestaurantPage from './RestaurantPage.astro';
+import './styles/restaurant-flagship.css';
+import './styles/restaurant-pages.css';
+
+interface Props {
+  config: WebsiteConfig;
+  lang: Lang;
+  page?: WebsitePage;
+}
+
+const { config, lang, page = 'home' } = Astro.props;
+const theme = resolveTheme(config.design);
+const metadata = restaurantMetadata(config, lang, page);
+const structuredData = restaurantStructuredData(config, lang, page);
+const frHref = restaurantPageHref(config, 'fr', page);
+const arHref = restaurantPageHref(config, 'ar', page);
+---
+
+<Layout htmlLang={lang} textDirection={lang === 'ar' ? 'rtl' : 'ltr'} metadata={metadata}>
+  <Fragment slot="head">
+    <link rel="alternate" hreflang="fr" href={frHref} />
+    <link rel="alternate" hreflang="ar" href={arHref} />
+    <link rel="alternate" hreflang="x-default" href={frHref} />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  </Fragment>
+  <div
+    class="restaurant-editorial"
+    lang={lang}
+    dir={lang === 'ar' ? 'rtl' : 'ltr'}
+    style={themeCssVariables(theme)}
+    data-variant={theme.variant}
+    data-palette={theme.palette}
+    data-template={config.template.id}
+    data-category={config.category}
+  >
+    {
+      page === 'home' ? (
+        <RestaurantFlagship config={config} lang={lang} />
+      ) : (
+        <RestaurantPage config={config} lang={lang} page={page} />
+      )
+    }
+  </div>
+</Layout>

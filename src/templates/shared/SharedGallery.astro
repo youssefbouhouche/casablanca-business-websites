@@ -1,0 +1,32 @@
+---
+import type { Lang, SectionInstance } from '~/data/businesses/factory-types';
+
+interface Props {
+  lang: Lang;
+  section: Extract<SectionInstance, { type: 'gallery' }>;
+}
+
+const { lang, section } = Astro.props;
+const data = section.data;
+---
+
+<section class="bg-stone-100 px-5 py-16" data-section="gallery">
+  <div class="mx-auto max-w-6xl">
+    <h2 class="text-3xl font-semibold">{data.title[lang]}</h2>
+    <p class="mt-3 text-stone-700">{data.intro[lang]}</p>
+    <div class="mt-8 grid gap-5 md:grid-cols-2">
+      {
+        data.images.map((image) => (
+          <img
+            src={image.src}
+            alt={image.alt[lang]}
+            width={image.width}
+            height={image.height}
+            loading="lazy"
+            class="h-72 w-full rounded-2xl object-cover"
+          />
+        ))
+      }
+    </div>
+  </div>
+</section>

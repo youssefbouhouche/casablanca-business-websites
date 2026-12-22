@@ -1,4 +1,3 @@
-import { designVariants } from '~/config/design-variants';
 import type { BusinessProfile } from '~/data/businesses/types';
 
 /**
@@ -41,8 +40,8 @@ export const demoDentalClinic: BusinessProfile = {
   ],
   socialLinks: { instagram: 'https://www.instagram.com/', facebook: 'https://www.facebook.com/' },
   theme: {
-    ...designVariants['modern-clinical'],
-    colors: { ...designVariants['modern-clinical'].colors },
+    variant: 'modern-clinical',
+    palette: 'porcelain-navy',
   },
   seo: {
     fr: {

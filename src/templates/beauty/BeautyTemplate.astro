@@ -1,0 +1,67 @@
+---
+import Layout from '~/layouts/Layout.astro';
+import type { Lang, WebsiteConfig } from '~/data/businesses/factory-types';
+import SharedHeader from '../shared/SharedHeader.astro';
+import SharedHero from '../shared/SharedHero.astro';
+import SharedIntro from '../shared/SharedIntro.astro';
+import SharedGallery from '../shared/SharedGallery.astro';
+import SharedOpeningHours from '../shared/SharedOpeningHours.astro';
+import SharedLocation from '../shared/SharedLocation.astro';
+import SharedContact from '../shared/SharedContact.astro';
+import SharedSocialLinks from '../shared/SharedSocialLinks.astro';
+import SharedFooter from '../shared/SharedFooter.astro';
+import BeautyServices from './BeautyServices.astro';
+import BeautyTeam from './BeautyTeam.astro';
+import BeautyAppointment from './BeautyAppointment.astro';
+import BeautyPromotion from './BeautyPromotion.astro';
+
+interface Props {
+  config: WebsiteConfig;
+  lang: Lang;
+}
+
+const { config, lang } = Astro.props;
+const sections = config.sections.filter((section) => section.enabled).sort((a, b) => a.order - b.order);
+---
+
+<Layout
+  htmlLang={lang}
+  textDirection={lang === 'ar' ? 'rtl' : 'ltr'}
+  metadata={{
+    title: config.seo[lang].title,
+    description: config.seo[lang].description,
+    robots: { index: false, follow: false },
+  }}
+>
+  <div
+    class="min-h-screen bg-white text-stone-950"
+    lang={lang}
+    dir={lang === 'ar' ? 'rtl' : 'ltr'}
+    data-template={config.template.id}
+    data-category={config.category}
+  >
+    <main>
+      {
+        sections.map((section) => (
+          <>
+            {section.type === 'header' && <SharedHeader config={config} lang={lang} />}
+            {section.type === 'hero' && <SharedHero config={config} lang={lang} section={section} />}
+            {section.type === 'intro' && <SharedIntro lang={lang} section={section} />}
+            {section.type === 'beauty-services' && <BeautyServices lang={lang} section={section} />}
+            {section.type === 'beauty-team' && <BeautyTeam lang={lang} section={section} />}
+            {section.type === 'gallery' && <SharedGallery lang={lang} section={section} />}
+            {section.type === 'opening-hours' && <SharedOpeningHours config={config} lang={lang} section={section} />}
+            {section.type === 'location' && <SharedLocation config={config} lang={lang} section={section} />}
+            {section.type === 'promotion' && <BeautyPromotion lang={lang} section={section} />}
+            {section.type === 'beauty-appointment' && (
+              <BeautyAppointment config={config} lang={lang} section={section} />
+            )}
+            {section.type === 'contact' && <SharedContact config={config} lang={lang} section={section} />}
+            {section.type === 'social-links' && <SharedSocialLinks config={config} lang={lang} section={section} />}
+            {section.type === 'footer' && <SharedFooter config={config} lang={lang} />}
+          </>
+        ))
+      }
+    </main>
+  </div>
+</Layout>

@@ -1,0 +1,26 @@
+---
+import type { Lang, WebsiteConfig, WebsitePage } from '~/data/businesses/factory-types';
+import { getSection } from '~/data/businesses/factory-types';
+import RestaurantHeader from './RestaurantHeader.astro';
+import RestaurantFooter from './RestaurantFooter.astro';
+import RestaurantLightbox from './RestaurantLightbox.astro';
+import RestaurantMobileActions from './RestaurantMobileActions.astro';
+
+interface Props {
+  config: WebsiteConfig;
+  lang: Lang;
+  activePage: WebsitePage;
+}
+
+const { config, lang, activePage } = Astro.props;
+const header = getSection(config, 'header');
+const footer = getSection(config, 'footer');
+---
+
+<RestaurantHeader config={config} lang={lang} activePage={activePage} enabled={header?.enabled} />
+<main id="main">
+  <slot />
+</main>
+<RestaurantFooter config={config} lang={lang} activePage={activePage} enabled={footer?.enabled} />
+<RestaurantLightbox lang={lang} />
+<RestaurantMobileActions config={config} lang={lang} />

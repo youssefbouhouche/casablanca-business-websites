@@ -31,33 +31,22 @@ export interface GalleryImage extends ImageRef {
   caption?: LocalizedText;
 }
 
-export type DesignVariant = 'ivory-clinical-luxury' | 'modern-clinical' | 'family-dental-care';
-
-export interface ThemeColors {
-  background: string;
-  surface: string;
-  secondaryBackground: string;
-  primary: string;
-  primaryDark: string;
-  accent: string;
-  mutedText: string;
-  text: string;
-  border: string;
-}
+export type DesignVariant =
+  'ivory-clinical-luxury' | 'modern-clinical' | 'family-dental-care' | 'restaurant-editorial' | 'beauty-modern';
 
 export interface ThemeConfig {
   variant: DesignVariant;
-  colors: ThemeColors;
-  fonts: {
+  palette: import('~/config/color-palettes').PaletteId;
+  fonts?: {
     heading: string;
     body: string;
     arabic: string;
   };
   /** CSS length, e.g. "2px" (editorial) or "14px" (soft). */
-  radius: string;
-  buttonStyle: 'square' | 'soft' | 'pill';
-  sectionSpacing: 'compact' | 'regular' | 'spacious';
-  imageTreatment: 'natural' | 'warm' | 'cool';
+  radius?: string;
+  buttonStyle?: 'square' | 'soft' | 'pill';
+  sectionSpacing?: 'compact' | 'regular' | 'spacious';
+  imageTreatment?: 'natural' | 'warm' | 'cool';
 }
 
 export type WeekDay = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';

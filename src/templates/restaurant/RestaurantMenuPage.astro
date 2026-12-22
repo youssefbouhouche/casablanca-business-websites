@@ -1,0 +1,108 @@
+---
+import type { Lang, WebsiteConfig } from '~/data/businesses/factory-types';
+import { getSection } from '~/data/businesses/factory-types';
+import RestaurantPageHero from './RestaurantPageHero.astro';
+
+interface Props {
+  config: WebsiteConfig;
+  lang: Lang;
+}
+
+const { config, lang } = Astro.props;
+const isArabic = lang === 'ar';
+const menu = getSection(config, 'menu');
+const hero = getSection(config, 'hero');
+const shareMessage = isArabic
+  ? `قائمة ${config.businessName[lang]}: ${config.location.city[lang]}`
+  : `Menu ${config.businessName[lang]} — ${config.location.city[lang]}`;
+---
+
+{
+  menu && (
+    <>
+      <RestaurantPageHero
+        eyebrow={isArabic ? 'قائمتنا' : 'À table'}
+        title={menu.data.title[lang]}
+        intro={menu.data.intro[lang]}
+        image={hero?.data.image}
+        imageAlt={hero?.data.image.alt[lang]}
+      />
+
+      <section class="rf-menu-page" data-section="menu" aria-labelledby="menu-page-title">
+        <div class="rf-menu-page-toolbar">
+          <h2 id="menu-page-title">{isArabic ? 'قائمة المطعم' : 'La carte'}</h2>
+          <div>
+            <button type="button" class="rf-button rf-button-outline" data-print-menu>
+              {isArabic ? 'طباعة القائمة' : 'Imprimer la carte'}
+            </button>
+            <a
+              class="rf-button rf-button-primary"
+              href="https://wa.me/?text="
+              data-menu-share
+              data-share-message={shareMessage}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {isArabic ? 'شاركوا عبر واتساب' : 'Partager sur WhatsApp'}
+            </a>
+          </div>
+        </div>
+
+        <nav class="rf-menu-page-nav" aria-label={isArabic ? 'فئات القائمة' : 'Catégories du menu'}>
+          {menu.data.categories.map((category) => (
+            <a href={`#menu-${category.id}`}>{category.name[lang]}</a>
+          ))}
+        </nav>
+
+        <div class="rf-menu-page-categories">
+          {menu.data.categories.map((category) => (
+            <article id={`menu-${category.id}`} class="rf-menu-page-category">
+              <header>
+                <h3>{category.name[lang]}</h3>
+                {category.description && <p>{category.description[lang]}</p>}
+              </header>
+              <ul>
+                {menu.data.items
+                  .filter((item) => item.categoryId === category.id)
+                  .map((item) => (
+                    <li class:list={['rf-menu-page-item', item.popular && 'is-featured']}>
+                      <div>
+                        <h4>{item.name[lang]}</h4>
+                        {item.popular && <span>{isArabic ? 'الأكثر طلباً' : 'Signature'}</span>}
+                      </div>
+                      <p>{item.description[lang]}</p>
+                      {item.dietary?.[lang] && <small>{item.dietary[lang].join(' · ')}</small>}
+                      {item.allergens?.[lang] && (
+                        <small>
+                          {isArabic ? 'مسببات حساسية: ' : 'Allergènes : '}
+                          {item.allergens[lang].join(', ')}
+                        </small>
+                      )}
+                      {item.price !== undefined && (
+                        <strong>
+                          {item.price} {item.currency ?? ''}
+                        </strong>
+                      )}
+                    </li>
+                  ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </section>
+    </>
+  )
+}
+
+<script>
+  document.querySelector<HTMLButtonElement>('[data-print-menu]')?.addEventListener('click', () => {
+    window.print();
+  });
+
+  document.querySelector<HTMLAnchorElement>('[data-menu-share]')?.addEventListener('click', (event) => {
+    event.preventDefault();
+    const link = event.currentTarget as HTMLAnchorElement;
+    const message = `${link.dataset.shareMessage ?? ''}\n${window.location.href}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+  });
+</script>

@@ -1,0 +1,35 @@
+---
+import type { Lang } from '~/data/businesses/factory-types';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const isArabic = lang === 'ar';
+---
+
+<dialog class="rf-lightbox" aria-label={isArabic ? 'صورة المعرض' : 'Photo de la galerie'}>
+  <button type="button" aria-label={isArabic ? 'إغلاق' : 'Fermer'}>×</button>
+  <img alt="" />
+</dialog>
+
+<script>
+  const lightbox = document.querySelector<HTMLDialogElement>('.rf-lightbox');
+  const lightboxImage = lightbox?.querySelector<HTMLImageElement>('img');
+  const closeButton = lightbox?.querySelector<HTMLButtonElement>('button');
+
+  document.querySelectorAll<HTMLButtonElement>('[data-gallery-image]').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (!lightbox || !lightboxImage) return;
+      lightboxImage.src = button.dataset.galleryImage ?? '';
+      lightboxImage.alt = button.dataset.galleryAlt ?? '';
+      lightbox.showModal();
+    });
+  });
+
+  closeButton?.addEventListener('click', () => lightbox?.close());
+  lightbox?.addEventListener('click', (event) => {
+    if (event.target === lightbox) lightbox.close();
+  });
+</script>

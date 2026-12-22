@@ -1,23 +1,57 @@
+import { accessibleAccent, contrastingText, resolvePalette } from './color-palettes.ts';
+import type { PaletteId } from './color-palettes.ts';
 import type { DesignVariant, ThemeConfig } from '~/data/businesses/types';
 
 /**
  * Central design tokens. A client profile selects a variant and may
  * override any token; components only ever read CSS variables.
  */
-export const designVariants: Record<DesignVariant, ThemeConfig> = {
+export interface DesignVariantConfig {
+  variant: DesignVariant;
+  name: string;
+  fonts: {
+    heading: string;
+    body: string;
+    arabic: string;
+  };
+  radius: string;
+  buttonStyle: 'square' | 'soft' | 'pill';
+  sectionSpacing: 'compact' | 'regular' | 'spacious';
+  imageTreatment: 'natural' | 'warm' | 'cool';
+}
+
+export interface ResolvedTheme {
+  variant: DesignVariant;
+  palette: PaletteId;
+  colors: {
+    background: string;
+    surface: string;
+    secondaryBackground: string;
+    primary: string;
+    primaryDark: string;
+    accent: string;
+    mutedText: string;
+    text: string;
+    border: string;
+    onPrimary: '#FFFFFF' | '#111827';
+    onPrimaryDark: '#FFFFFF' | '#111827';
+    focus: string;
+  };
+  fonts: {
+    heading: string;
+    body: string;
+    arabic: string;
+  };
+  radius: string;
+  buttonStyle: 'square' | 'soft' | 'pill';
+  sectionSpacing: 'compact' | 'regular' | 'spacious';
+  imageTreatment: 'natural' | 'warm' | 'cool';
+}
+
+export const designVariants: Record<DesignVariant, DesignVariantConfig> = {
   'ivory-clinical-luxury': {
     variant: 'ivory-clinical-luxury',
-    colors: {
-      background: '#F8F7F2',
-      surface: '#FFFFFF',
-      secondaryBackground: '#DCE5DF',
-      primary: '#24483D',
-      primaryDark: '#18382F',
-      accent: '#C8AD83',
-      mutedText: '#66716B',
-      text: '#202923',
-      border: '#E7E9E4',
-    },
+    name: 'Ivoire clinique luxe',
     fonts: {
       heading: "Georgia, 'Times New Roman', serif",
       body: "var(--font-inter), 'Segoe UI', Arial, sans-serif",
@@ -31,17 +65,7 @@ export const designVariants: Record<DesignVariant, ThemeConfig> = {
   // Prepared for future use; same content model, different tokens only.
   'modern-clinical': {
     variant: 'modern-clinical',
-    colors: {
-      background: '#F7F9F8',
-      surface: '#FFFFFF',
-      secondaryBackground: '#DCE9EC',
-      primary: '#1D4E5F',
-      primaryDark: '#143845',
-      accent: '#B9975B',
-      mutedText: '#5F6F72',
-      text: '#1C2A2E',
-      border: '#E2E9EA',
-    },
+    name: 'Clinique moderne',
     fonts: {
       heading: "Georgia, 'Times New Roman', serif",
       body: "var(--font-inter), 'Segoe UI', Arial, sans-serif",
@@ -54,17 +78,7 @@ export const designVariants: Record<DesignVariant, ThemeConfig> = {
   },
   'family-dental-care': {
     variant: 'family-dental-care',
-    colors: {
-      background: '#FBF7F1',
-      surface: '#FFFFFF',
-      secondaryBackground: '#F1E4D8',
-      primary: '#7A4A2B',
-      primaryDark: '#5D3720',
-      accent: '#C08552',
-      mutedText: '#7A6A5E',
-      text: '#2B211B',
-      border: '#EDE2D6',
-    },
+    name: 'Soins dentaires familiaux',
     fonts: {
       heading: "Georgia, 'Times New Roman', serif",
       body: "var(--font-inter), 'Segoe UI', Arial, sans-serif",
@@ -75,19 +89,59 @@ export const designVariants: Record<DesignVariant, ThemeConfig> = {
     sectionSpacing: 'regular',
     imageTreatment: 'warm',
   },
+  'restaurant-editorial': {
+    variant: 'restaurant-editorial',
+    name: 'Editorial restaurant',
+    fonts: {
+      heading: "Georgia, 'Times New Roman', serif",
+      body: "var(--font-inter), 'Segoe UI', Arial, sans-serif",
+      arabic: "'Noto Naskh Arabic', 'Segoe UI', Tahoma, Arial, sans-serif",
+    },
+    radius: '8px',
+    buttonStyle: 'soft',
+    sectionSpacing: 'regular',
+    imageTreatment: 'warm',
+  },
+  'beauty-modern': {
+    variant: 'beauty-modern',
+    name: 'Beauté moderne',
+    fonts: {
+      heading: "Georgia, 'Times New Roman', serif",
+      body: "var(--font-inter), 'Segoe UI', Arial, sans-serif",
+      arabic: "'Noto Naskh Arabic', 'Segoe UI', Tahoma, Arial, sans-serif",
+    },
+    radius: '14px',
+    buttonStyle: 'soft',
+    sectionSpacing: 'regular',
+    imageTreatment: 'cool',
+  },
 };
 
-export function resolveTheme(profileTheme: ThemeConfig): ThemeConfig {
+export function resolveTheme(profileTheme: ThemeConfig): ResolvedTheme {
   const base = designVariants[profileTheme.variant];
+  const palette = resolvePalette(profileTheme.palette);
   return {
-    ...base,
-    ...profileTheme,
-    colors: { ...base.colors, ...profileTheme.colors },
+    variant: profileTheme.variant,
+    palette: profileTheme.palette,
+    colors: {
+      ...palette.colors,
+      onPrimary: contrastingText(palette.colors.primary),
+      onPrimaryDark: contrastingText(palette.colors.primaryDark),
+      focus: accessibleAccent(palette.colors.accent, [
+        palette.colors.background,
+        palette.colors.surface,
+        palette.colors.secondaryBackground,
+      ]),
+    },
     fonts: { ...base.fonts, ...profileTheme.fonts },
+    radius: profileTheme.radius ?? base.radius,
+    buttonStyle: profileTheme.buttonStyle ?? base.buttonStyle,
+    sectionSpacing: profileTheme.sectionSpacing ?? base.sectionSpacing,
+    imageTreatment: profileTheme.imageTreatment ?? base.imageTreatment,
   };
 }
 
-export function themeCssVariables(theme: ThemeConfig): string {
+export function themeCssVariables(theme: ResolvedTheme): string {
   const c = theme.colors;
   const spacing = theme.sectionSpacing === 'compact' ? '72px' : theme.sectionSpacing === 'spacious' ? '112px' : '92px';
   const buttonRadius = theme.buttonStyle === 'pill' ? '999px' : theme.buttonStyle === 'soft' ? '10px' : '2px';
@@ -101,6 +155,13 @@ export function themeCssVariables(theme: ThemeConfig): string {
     `--d-muted:${c.mutedText}`,
     `--d-text:${c.text}`,
     `--d-border:${c.border}`,
+    `--d-on-primary:${c.onPrimary}`,
+    `--d-on-primary-dark:${c.onPrimaryDark}`,
+    `--d-focus:${c.focus}`,
+    `--d-error:#B3261E`,
+    `--d-whatsapp:#1FAA55`,
+    `--d-whatsapp-dark:#178A45`,
+    `--d-whatsapp-text:#FFFFFF`,
     `--d-font-heading:${theme.fonts.heading}`,
     `--d-font-body:${theme.fonts.body}`,
     `--d-font-arabic:${theme.fonts.arabic}`,
