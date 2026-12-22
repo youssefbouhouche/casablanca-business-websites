@@ -255,9 +255,18 @@ for (const dir of templateDirs) {
   }
 }
 
-// Sitemap + robots exist after build.
-check('sitemap generated', existsSync(join(root, 'dist', 'sitemap-index.xml')));
+// Sitemap + robots policy: the default (preview) build has no published
+// clients, so no sitemap may advertise demo/concept pages and robots must
+// disallow crawling. Production sitemap behaviour is covered in docs.
+const sitemapPath = join(root, 'dist', 'sitemap-0.xml');
+const sitemap = existsSync(sitemapPath) ? readFileSync(sitemapPath, 'utf8') : '';
+check('preview sitemap advertises no demo/concept pages', !/family-smile|demo-dental|oum-rabii/.test(sitemap));
 check('robots.txt generated', existsSync(join(root, 'dist', 'robots.txt')));
+const robots = readFileSync(join(root, 'dist', 'robots.txt'), 'utf8');
+check(
+  'robots matches build environment',
+  process.env.SITE_ENV === 'production' ? !robots.includes('Disallow: /\n') : robots.includes('Disallow: /')
+);
 
 console.log(failures ? `\n${failures} check(s) FAILED` : '\nAll dental site checks passed.');
 process.exit(failures ? 1 : 0);

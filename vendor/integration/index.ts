@@ -85,10 +85,8 @@ export default ({ config: _themeConfig = 'src/config.yaml' } = {}): AstroIntegra
           // fully static build it equals `outDir`; when an adapter renders some
           // pages on demand it is `outDir/client`, so `cfg.outDir` would miss it.
           const outDir = dir;
-          const publicDir = cfg.publicDir;
           const sitemapName = 'sitemap-index.xml';
           const sitemapFile = new URL(sitemapName, outDir);
-          const robotsTxtFile = new URL('robots.txt', publicDir);
           const robotsTxtFileInOut = new URL('robots.txt', outDir);
 
           const hasIntegration =
@@ -96,22 +94,18 @@ export default ({ config: _themeConfig = 'src/config.yaml' } = {}): AstroIntegra
             cfg.integrations?.find((e) => e?.name === '@astrojs/sitemap') !== undefined;
           const sitemapExists = fs.existsSync(sitemapFile);
 
-          if (hasIntegration && sitemapExists) {
-            const robotsTxt = fs.readFileSync(robotsTxtFile, { encoding: 'utf8', flag: 'a+' });
+          // Robots policy: preview builds (default) disallow everything;
+          // production allows crawling and advertises the sitemap.
+          if (process.env.SITE_ENV === 'production') {
             const sitemapUrl = new URL(sitemapName, String(new URL(cfg.base, cfg.site)));
-            const pattern = /^Sitemap:(.*)$/m;
-
-            if (!pattern.test(robotsTxt)) {
-              fs.writeFileSync(robotsTxtFileInOut, `${robotsTxt}${os.EOL}${os.EOL}Sitemap: ${sitemapUrl}`, {
-                encoding: 'utf8',
-                flag: 'w',
-              });
-            } else {
-              fs.writeFileSync(robotsTxtFileInOut, robotsTxt.replace(pattern, `Sitemap: ${sitemapUrl}`), {
-                encoding: 'utf8',
-                flag: 'w',
-              });
-            }
+            const lines = ['User-agent: *', 'Disallow: /decapcms/'];
+            if (hasIntegration && sitemapExists) lines.push('', `Sitemap: ${sitemapUrl}`);
+            fs.writeFileSync(robotsTxtFileInOut, lines.join(os.EOL) + os.EOL, { encoding: 'utf8', flag: 'w' });
+          } else {
+            fs.writeFileSync(robotsTxtFileInOut, ['User-agent: *', 'Disallow: /', ''].join(os.EOL), {
+              encoding: 'utf8',
+              flag: 'w',
+            });
           }
         } catch (error) {
           buildLogger.warn(`Could not update robots.txt: ${error instanceof Error ? error.message : String(error)}`);

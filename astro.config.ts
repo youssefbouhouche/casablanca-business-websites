@@ -16,6 +16,22 @@ import type { AstroIntegration } from 'astro';
 import astrowind from './vendor/integration';
 
 import { readingTimeRemarkPlugin, responsiveTablesRehypePlugin } from './src/utils/frontmatter';
+import { businesses } from './src/data/businesses/index';
+import { factoryBusinesses } from './src/data/businesses/factory/index';
+
+// Sitemap policy: only published (non-demo) client pages, and only in a
+// production build (SITE_ENV=production). Preview builds and concept/demo
+// clients are noindex and must never be advertised to crawlers. AstroWind
+// demo surface is excluded by construction: it matches no published slug.
+const publishedSlugs = [...businesses, ...factoryBusinesses]
+  .filter((business) => business.status === 'published' && !business.isDemo)
+  .map((business) => business.slug);
+const isProductionBuild = process.env.SITE_ENV === 'production';
+const sitemapFilter = (page: string): boolean => {
+  if (!isProductionBuild) return false;
+  const { pathname } = new URL(page);
+  return publishedSlugs.some((slug) => pathname.startsWith(`/${slug}/`) || pathname.startsWith(`/factory/${slug}/`));
+};
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -52,7 +68,7 @@ export default defineConfig({
   ],
 
   integrations: [
-    sitemap(),
+    sitemap({ filter: sitemapFilter }),
     mdx(),
     icon({
       // Local SVG icons (used as <Icon name="file-name" />) live next to the other assets.
