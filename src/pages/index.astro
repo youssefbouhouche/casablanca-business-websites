@@ -1,134 +1,119 @@
 ---
+/**
+ * Studio preview directory: generated from the client registries.
+ * Lists every concept/demo so sales previews are reachable from one page.
+ * Always noindex; per-client production builds replace this route (A8).
+ */
 import Layout from '~/layouts/Layout.astro';
+import { activeBusinesses } from '~/data/businesses/index';
+import { activeFactoryBusinesses } from '~/data/businesses/factory/index';
+import { clientPath } from '~/utils/localization';
 
 const metadata = {
-  title: 'Family Smile — Website Concept',
-  description: 'A bilingual French and Arabic website concept for a dental clinic in Casablanca.',
+  title: 'Casablanca Business Websites — Concepts',
+  description: 'Aperçus de sites web bilingues français-arabe pour les entreprises marocaines.',
   robots: { index: false, follow: false },
   ignoreTitleTemplate: true,
 };
+
+const dental = activeBusinesses.map((business) => ({
+  name: business.businessName.fr,
+  category: 'Clinique dentaire',
+  status: business.status,
+  fr: clientPath(business.slug, 'fr'),
+  ar: clientPath(business.slug, 'ar'),
+}));
+const factory = activeFactoryBusinesses.map((business) => ({
+  name: business.businessName.fr,
+  category: business.category,
+  status: business.status,
+  fr: `/factory/${business.slug}/`,
+  ar: `/factory/${business.slug}/ar/`,
+}));
+const concepts = [...dental, ...factory];
 ---
 
-<Layout metadata={metadata} htmlLang="en" textDirection="ltr">
+<Layout metadata={metadata} htmlLang="fr" textDirection="ltr">
   <main class="directory">
     <div class="eyebrow">CASABLANCA BUSINESS WEBSITES</div>
-    <h1>Business website concepts</h1>
+    <h1>Concepts de sites web</h1>
     <p class="intro">
-      A preview studio for bilingual French and Arabic websites. Select a concept below to explore it.
+      Aperçus bilingues français-arabe. Chaque concept est une démonstration, pas le site officiel de l'entreprise.
     </p>
-    <article class="project">
-      <div class="project-copy">
-        <p class="eyebrow">DENTAL CLINIC · CONCEPT</p>
-        <h2>Centre Dentaire Family Smile</h2>
-        <p>
-          A warm, elegant dental-clinic website concept with a French version and a fully right-to-left Arabic version.
-          Photography is illustrative stock imagery, not clinic photography.
-        </p>
-        <div class="actions">
-          <a href="/family-smile/">View French website <span>→</span></a>
-          <a href="/family-smile/ar/" lang="ar" dir="rtl">عرض النسخة العربية <span>←</span></a>
-        </div>
-      </div>
-      <img
-        src="https://images.unsplash.com/photo-1606811971618-4486d14f3f99?auto=format&fit=crop&w=1100&q=85"
-        alt="Illustrative stock photograph of a modern dental clinic"
-        width="1100"
-        height="760"
-      />
-    </article>
-    <p class="footnote">Private sales preview · Demonstration content only · Not an official clinic website</p>
+    <ul class="concepts">
+      {
+        concepts.map((concept) => (
+          <li>
+            <div>
+              <span class="category">{concept.category}</span>
+              <h2>{concept.name}</h2>
+              <span class="status">{concept.status}</span>
+            </div>
+            <nav>
+              <a href={concept.fr}>Français</a>
+              <a href={concept.ar} lang="ar" dir="rtl">
+                العربية
+              </a>
+            </nav>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="footnote">Aperçu commercial privé · Contenu de démonstration uniquement</p>
   </main>
 </Layout>
 
 <style>
-  :global(body) {
-    background: #f8f7f2;
-  }
   .directory {
-    max-width: 1120px;
+    max-width: 56rem;
     margin: 0 auto;
-    padding: 8vh 28px;
-    color: #202923;
+    padding: 3rem 1.25rem;
+    font-family: var(--font-inter, system-ui, sans-serif);
   }
   .eyebrow {
-    color: #8a765b;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-  }
-  h1 {
-    font:
-      400 clamp(2.4rem, 6vw, 4.8rem)/1.05 Georgia,
-      serif;
-    color: #24483d;
-    max-width: 760px;
-    margin: 18px 0;
+    letter-spacing: 0.18em;
+    font-size: 0.75rem;
+    opacity: 0.7;
   }
   .intro {
-    color: #66716b;
-    font-size: 1.1rem;
-    max-width: 620px;
-    line-height: 1.8;
+    opacity: 0.85;
   }
-  .project {
-    margin-top: 54px;
+  .concepts {
+    list-style: none;
+    padding: 0;
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    background: white;
-    border: 1px solid #e7e9e4;
+    gap: 1rem;
   }
-  .project-copy {
-    padding: clamp(28px, 5vw, 64px);
-    align-self: center;
-  }
-  h2 {
-    color: #24483d;
-    font:
-      400 clamp(1.8rem, 3vw, 2.7rem)/1.15 Georgia,
-      serif;
-    margin: 16px 0;
-  }
-  .project-copy > p:not(.eyebrow) {
-    color: #66716b;
-    line-height: 1.8;
-  }
-  .project img {
-    width: 100%;
-    height: 100%;
-    min-height: 360px;
-    object-fit: cover;
-  }
-  .actions {
+  .concepts li {
     display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 30px;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    border: 1px solid rgb(0 0 0 / 0.12);
+    border-radius: 0.75rem;
+    padding: 1rem 1.25rem;
   }
-  .actions a {
-    background: #24483d;
-    color: white;
-    padding: 14px 18px;
-    text-decoration: none;
-    font-size: 0.9rem;
+  .category {
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    opacity: 0.65;
   }
-  .actions a:hover {
-    background: #18382f;
+  .concepts h2 {
+    margin: 0.25rem 0;
+    font-size: 1.15rem;
+  }
+  .status {
+    font-size: 0.8rem;
+    opacity: 0.7;
+  }
+  .concepts nav {
+    display: flex;
+    gap: 1rem;
+    white-space: nowrap;
   }
   .footnote {
-    color: #8a8f89;
-    font-size: 0.78rem;
-    margin-top: 24px;
-  }
-  @media (max-width: 700px) {
-    .project {
-      grid-template-columns: 1fr;
-    }
-    .project img {
-      min-height: 240px;
-      grid-row: 1;
-    }
-    .directory {
-      padding: 48px 20px;
-    }
+    opacity: 0.65;
+    font-size: 0.85rem;
   }
 </style>

@@ -3,11 +3,8 @@ import { fileURLToPath } from 'url';
 
 import { defineConfig, fontProviders } from 'astro/config';
 
-import { unified } from '@astrojs/markdown-remark';
-
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
-import mdx from '@astrojs/mdx';
 import partytown from '@astrojs/partytown';
 import icon from 'astro-icon';
 import compress from 'astro-compress';
@@ -15,7 +12,6 @@ import type { AstroIntegration } from 'astro';
 
 import astrowind from './vendor/integration';
 
-import { readingTimeRemarkPlugin, responsiveTablesRehypePlugin } from './src/utils/frontmatter';
 import { businesses } from './src/data/businesses/index';
 import { factoryBusinesses } from './src/data/businesses/factory/index';
 
@@ -69,7 +65,6 @@ export default defineConfig({
 
   integrations: [
     sitemap({ filter: sitemapFilter }),
-    mdx(),
     icon({
       // Local SVG icons (used as <Icon name="file-name" />) live next to the other assets.
       iconDir: 'src/assets/icons',
@@ -135,17 +130,6 @@ export default defineConfig({
     // src/components/common/Image.astro (local images). Utility classes on
     // each usage still win, since these styles use low-specificity selectors.
     responsiveStyles: true,
-  },
-
-  markdown: {
-    processor: unified({
-      remarkPlugins: [readingTimeRemarkPlugin],
-      rehypePlugins: [responsiveTablesRehypePlugin],
-    }),
-    shikiConfig: {
-      // Code blocks follow the site theme; see the `.astro-code` rules in tailwind.css.
-      themes: { light: 'github-light', dark: 'github-dark' },
-    },
   },
 
   vite: {
