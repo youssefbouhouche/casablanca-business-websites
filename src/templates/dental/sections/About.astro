@@ -1,0 +1,46 @@
+---
+import type { BusinessProfile, Lang } from '~/data/businesses/types';
+import { ui } from '~/utils/localization';
+
+interface Props {
+  profile: BusinessProfile;
+  lang: Lang;
+}
+const { profile, lang } = Astro.props;
+const about = profile.dental.about;
+const copy = about.copy[lang];
+---
+
+<section class="about" id="about">
+  <div class="wrap about-grid">
+    <div class="about-media">
+      <img
+        class="main-img"
+        src={about.image.src}
+        alt={about.image.alt[lang]}
+        width={about.image.width ?? 1300}
+        height={about.image.height ?? 950}
+        loading="lazy"
+      />
+      {
+        about.secondaryImage && (
+          <img
+            class="secondary-img"
+            src={about.secondaryImage.src}
+            alt={about.secondaryImage.alt[lang]}
+            width={about.secondaryImage.width ?? 900}
+            height={about.secondaryImage.height ?? 700}
+            loading="lazy"
+          />
+        )
+      }
+    </div>
+    <div class="about-copy">
+      <p class="eyebrow">{copy.kicker}</p>
+      <h2>{copy.title}</h2>
+      <p class="lead">{copy.short}</p>
+      <p>{copy.long}</p>
+      <a class="text-link" href="#appointment">{ui[lang].appointment}<span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>

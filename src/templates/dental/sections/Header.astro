@@ -1,0 +1,74 @@
+---
+import type { BusinessProfile, Lang } from '~/data/businesses/types';
+import { clientPath, ui } from '~/utils/localization';
+
+interface Props {
+  profile: BusinessProfile;
+  lang: Lang;
+}
+const { profile, lang } = Astro.props;
+const t = ui[lang];
+const nav = [
+  { href: '#top', label: t.nav.home },
+  { href: '#about', label: t.nav.about },
+  { href: '#treatments', label: t.nav.treatments },
+  { href: '#team', label: t.nav.team },
+  { href: '#gallery', label: t.nav.gallery },
+  { href: '#contact', label: t.nav.contact },
+];
+---
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href={clientPath(profile.slug, lang)} aria-label={profile.businessName[lang]}>
+      <span class="brand-mark">
+        {
+          profile.logo?.src ? (
+            <img src={profile.logo.src} alt={profile.logo.alt[lang]} width="44" height="44" />
+          ) : (
+            (profile.logo?.initials ?? profile.businessName[lang].slice(0, 2))
+          )
+        }
+      </span>
+      <span class="brand-name">{profile.businessName[lang]}<small>{profile.tagline[lang]}</small></span>
+    </a>
+
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="dental-nav" data-menu-button>
+      {t.menu}
+    </button>
+
+    <nav class="main-nav" id="dental-nav" aria-label={t.mainNav} data-main-nav>
+      {
+        nav.map((item, i) => (
+          <a href={item.href} aria-current={i === 0 ? 'page' : undefined}>
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang-switch" aria-label="FR / AR">
+        <a href={clientPath(profile.slug, 'fr')} aria-current={lang === 'fr' ? 'true' : undefined} hreflang="fr">FR</a>
+        <span aria-hidden="true">/</span>
+        <a href={clientPath(profile.slug, 'ar')} aria-current={lang === 'ar' ? 'true' : undefined} hreflang="ar">AR</a>
+      </div>
+      <a class="btn btn-primary btn-small header-cta" href="#appointment">{t.appointment}</a>
+    </div>
+  </div>
+</header>
+
+<script>
+  const button = document.querySelector('[data-menu-button]');
+  const nav = document.querySelector('[data-main-nav]');
+  button?.addEventListener('click', () => {
+    const open = nav?.classList.toggle('open') ?? false;
+    button.setAttribute('aria-expanded', String(open));
+  });
+  nav?.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).tagName === 'A') {
+      nav.classList.remove('open');
+      button?.setAttribute('aria-expanded', 'false');
+    }
+  });
+</script>
