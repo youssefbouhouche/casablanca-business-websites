@@ -24,7 +24,8 @@
     "fix:eslint": "eslint --fix .",
     "fix:prettier": "prettier -w .",
     "test": "node --experimental-strip-types scripts/test-palettes.mjs && node scripts/test-dental-sites.mjs && node --experimental-strip-types scripts/test-phase2.mjs && node scripts/test-seo-urls.mjs",
-    "check:admin": "npm --prefix apps/admin run check"
+    "check:admin": "npm --prefix apps/admin run check",
+    "test:client-build": "node scripts/test-client-build.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",

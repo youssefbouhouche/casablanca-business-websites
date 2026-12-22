@@ -74,3 +74,26 @@ Family Smile is the first dental-clinic concept. It is intentionally marked `con
 - Any other `SITE_ENV` value (the default) is a preview build: no sitemap
   is emitted and robots.txt disallows all crawling. Concept/demo clients
   are additionally `noindex` in their page metadata in every build.
+
+## Per-client deployment (A8)
+
+One codebase, one Cloudflare Pages project per client, same branch.
+Projects differ only by environment variables:
+
+- Studio preview: no `CLIENT_SLUG`, `SITE_ENV=preview` (default).
+  All concepts under slug routes, directory index, noindex.
+- Client preview: `CLIENT_SLUG=<slug>`, `SITE_URL=https://<preview-host>`.
+  Only that business, FR at `/`, AR at `/ar/`, subpages at root.
+- Client production: `CLIENT_SLUG=<slug>`, `SITE_URL=https://<client-domain>`,
+  `SITE_ENV=production`. Build fails unless the profile is
+  `status: 'published'` and `isDemo: false`.
+
+New client runbook:
+
+1. Add the typed profile/config file and one registry line.
+2. Verify facts, photos and FR/AR copy with the owner.
+3. Create the Pages project from this repo/branch, set the three env vars.
+4. Attach the client domain, check canonical/hreflang/sitemap/robots.
+5. Flip status to `published` only on owner approval, then deploy.
+
+Verify isolation before launch: `npm run test:client-build -- <slug>`.
