@@ -5,12 +5,20 @@ import { clientPath } from '~/utils/localization';
 import { restaurantPageHref } from '~/utils/restaurant';
 import { normalizePhone } from '~/utils/whatsapp';
 
+/**
+ * Absolute URL for a site path. Origin precedence: per-client seo.domain,
+ * then the build origin (Astro.site, from SITE_URL), then the preview
+ * fallback. Canonical/hreflang/OG URLs must never be relative.
+ */
+export function absoluteUrl(path: string, domain?: string, site?: URL | string): string {
+  const origin = domain || (site ? String(site) : undefined) || 'https://example.com';
+  return new URL(path, origin).href;
+}
+
 /** Per-client, per-language metadata. Demo/concept sites are noindex. */
-export function dentalMetadata(profile: BusinessProfile, lang: Lang) {
+export function dentalMetadata(profile: BusinessProfile, lang: Lang, site?: URL | string) {
   const seo = profile.seo[lang];
-  const canonical = profile.seo.domain
-    ? new URL(clientPath(profile.slug, lang), profile.seo.domain).href
-    : clientPath(profile.slug, lang);
+  const canonical = absoluteUrl(clientPath(profile.slug, lang), profile.seo.domain, site);
   const isPreview = profile.isDemo || profile.status === 'concept' || profile.status === 'demo';
   return {
     title: seo.title,
@@ -32,7 +40,7 @@ export function dentalMetadata(profile: BusinessProfile, lang: Lang) {
  * No ratings, reviews, qualifications or hours are invented: hours are
  * included only when the profile actually provides them.
  */
-export function dentalStructuredData(profile: BusinessProfile, lang: Lang) {
+export function dentalStructuredData(profile: BusinessProfile, lang: Lang, site?: URL | string) {
   const data: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'Dentist',
@@ -47,7 +55,7 @@ export function dentalStructuredData(profile: BusinessProfile, lang: Lang) {
     },
     inLanguage: lang,
   };
-  if (profile.seo.domain) data.url = new URL(clientPath(profile.slug, lang), profile.seo.domain).href;
+  data.url = absoluteUrl(clientPath(profile.slug, lang), profile.seo.domain, site);
   if (profile.contact.email) data.email = profile.contact.email;
   if (profile.location.coordinates) {
     data.geo = {
@@ -104,11 +112,9 @@ export function restaurantPageSeo(config: WebsiteConfig, lang: Lang, page: Websi
   };
 }
 
-export function restaurantMetadata(config: WebsiteConfig, lang: Lang, page: WebsitePage) {
+export function restaurantMetadata(config: WebsiteConfig, lang: Lang, page: WebsitePage, site?: URL | string) {
   const seo = restaurantPageSeo(config, lang, page);
-  const canonical = config.seo.domain
-    ? new URL(restaurantPageHref(config, lang, page), config.seo.domain).href
-    : restaurantPageHref(config, lang, page);
+  const canonical = absoluteUrl(restaurantPageHref(config, lang, page), config.seo.domain, site);
   const hero = getSection(config, 'hero');
   const isPreview = config.isDemo || config.status === 'concept' || config.status === 'demo';
 
@@ -126,7 +132,9 @@ export function restaurantMetadata(config: WebsiteConfig, lang: Lang, page: Webs
         ? {
             images: [
               {
-                url: hero.data.image.src,
+                url: hero.data.image.src.startsWith('/')
+                  ? absoluteUrl(hero.data.image.src, config.seo.domain, site)
+                  : hero.data.image.src,
                 width: hero.data.image.width,
                 height: hero.data.image.height,
               },
@@ -137,7 +145,7 @@ export function restaurantMetadata(config: WebsiteConfig, lang: Lang, page: Webs
   };
 }
 
-export function restaurantStructuredData(config: WebsiteConfig, lang: Lang, page: WebsitePage) {
+export function restaurantStructuredData(config: WebsiteConfig, lang: Lang, page: WebsitePage, site?: URL | string) {
   const data: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'Restaurant',
@@ -152,7 +160,7 @@ export function restaurantStructuredData(config: WebsiteConfig, lang: Lang, page
     },
     inLanguage: lang,
   };
-  if (config.seo.domain) data.url = new URL(restaurantPageHref(config, lang, page), config.seo.domain).href;
+  data.url = absoluteUrl(restaurantPageHref(config, lang, page), config.seo.domain, site);
   if (config.location.mapsUrl) data.hasMap = config.location.mapsUrl;
   if (config.contact.email) data.email = config.contact.email;
   const socials = Object.values(config.socialLinks ?? {}).filter(Boolean);

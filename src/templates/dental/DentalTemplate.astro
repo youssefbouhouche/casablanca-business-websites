@@ -9,7 +9,7 @@ import Layout from '~/layouts/Layout.astro';
 import { resolveTheme, themeCssVariables } from '~/config/design-variants';
 import type { BusinessProfile, Lang } from '~/data/businesses/types';
 import { clientPath, dirFor, ui } from '~/utils/localization';
-import { dentalMetadata, dentalStructuredData } from '~/utils/seo';
+import { absoluteUrl, dentalMetadata, dentalStructuredData } from '~/utils/seo';
 import { whatsappHref } from '~/utils/whatsapp';
 import Header from './sections/Header.astro';
 import Hero from './sections/Hero.astro';
@@ -27,16 +27,12 @@ interface Props {
 }
 const { profile, lang } = Astro.props;
 const theme = resolveTheme(profile.theme);
-const structuredData = dentalStructuredData(profile, lang);
-const frHref = profile.seo.domain
-  ? new URL(clientPath(profile.slug, 'fr'), profile.seo.domain).href
-  : clientPath(profile.slug, 'fr');
-const arHref = profile.seo.domain
-  ? new URL(clientPath(profile.slug, 'ar'), profile.seo.domain).href
-  : clientPath(profile.slug, 'ar');
+const structuredData = dentalStructuredData(profile, lang, Astro.site);
+const frHref = absoluteUrl(clientPath(profile.slug, 'fr'), profile.seo.domain, Astro.site);
+const arHref = absoluteUrl(clientPath(profile.slug, 'ar'), profile.seo.domain, Astro.site);
 ---
 
-<Layout htmlLang={lang} textDirection={dirFor(lang)} metadata={dentalMetadata(profile, lang)}>
+<Layout htmlLang={lang} textDirection={dirFor(lang)} metadata={dentalMetadata(profile, lang, Astro.site)}>
   <Fragment slot="head">
     <link rel="alternate" hreflang="fr" href={frHref} />
     <link rel="alternate" hreflang="ar" href={arHref} />

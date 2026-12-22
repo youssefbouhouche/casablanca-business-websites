@@ -2,7 +2,7 @@
 import Layout from '~/layouts/Layout.astro';
 import { resolveTheme, themeCssVariables } from '~/config/design-variants';
 import type { Lang, WebsiteConfig, WebsitePage } from '~/data/businesses/factory-types';
-import { restaurantMetadata, restaurantStructuredData } from '~/utils/seo';
+import { absoluteUrl, restaurantMetadata, restaurantStructuredData } from '~/utils/seo';
 import { restaurantPageHref } from '~/utils/restaurant';
 import RestaurantFlagship from './RestaurantFlagship.astro';
 import RestaurantPage from './RestaurantPage.astro';
@@ -17,10 +17,10 @@ interface Props {
 
 const { config, lang, page = 'home' } = Astro.props;
 const theme = resolveTheme(config.design);
-const metadata = restaurantMetadata(config, lang, page);
-const structuredData = restaurantStructuredData(config, lang, page);
-const frHref = restaurantPageHref(config, 'fr', page);
-const arHref = restaurantPageHref(config, 'ar', page);
+const metadata = restaurantMetadata(config, lang, page, Astro.site);
+const structuredData = restaurantStructuredData(config, lang, page, Astro.site);
+const frHref = absoluteUrl(restaurantPageHref(config, 'fr', page), config.seo.domain, Astro.site);
+const arHref = absoluteUrl(restaurantPageHref(config, 'ar', page), config.seo.domain, Astro.site);
 ---
 
 <Layout htmlLang={lang} textDirection={lang === 'ar' ? 'rtl' : 'ltr'} metadata={metadata}>

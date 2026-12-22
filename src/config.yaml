@@ -1,15 +1,15 @@
 site:
   name: Casablanca Business Websites
-  site: 'https://example.com' # Set SITE_URL and this value to the actual host before deployment
+  site: 'https://example.com' # Preview fallback only; SITE_URL env overrides this origin at build time
   base: '/'
-  trailingSlash: false
+  trailingSlash: true
 
 # Default SEO metadata
 metadata:
   title:
     default: Casablanca Business Websites
     template: '%s — Casablanca Business Websites'
-  description: "\U0001F680 Suitable for Startups, Small Business, Sass Websites, Professional Portfolios, Marketing Websites, Landing Pages & Blogs."
+  description: 'Sites web bilingues français-arabe pour les entreprises marocaines.'
   robots:
     index: false
     follow: false
@@ -26,7 +26,7 @@ metadata:
     cardType: summary_large_image
 
 i18n:
-  language: en
+  language: fr
   textDirection: ltr
 
 apps:
