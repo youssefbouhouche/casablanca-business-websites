@@ -23,9 +23,28 @@ const publishedSlugs = [...businesses, ...factoryBusinesses]
   .filter((business) => business.status === 'published' && !business.isDemo)
   .map((business) => business.slug);
 const isProductionBuild = process.env.SITE_ENV === 'production';
+
+// Per-client build target validation (A8): fail loudly, never ship a
+// demo as a client site or an empty site for a mistyped slug.
+const clientSlug = process.env.CLIENT_SLUG || undefined;
+if (clientSlug) {
+  const target = [...businesses, ...factoryBusinesses].find((business) => business.slug === clientSlug);
+  if (!target) throw new Error(`CLIENT_SLUG="${clientSlug}" matches no business in the registries.`);
+  if (isProductionBuild) {
+    if (target.status !== 'published' || target.isDemo) {
+      throw new Error(
+        `CLIENT_SLUG="${clientSlug}" is status="${target.status}" isDemo=${target.isDemo}; production builds require a published, non-demo profile.`
+      );
+    }
+    if (!process.env.SITE_URL || process.env.SITE_URL.includes('example.com')) {
+      throw new Error('Production client builds require SITE_URL set to the client origin.');
+    }
+  }
+}
 const sitemapFilter = (page: string): boolean => {
   if (!isProductionBuild) return false;
   const { pathname } = new URL(page);
+  if (clientSlug) return publishedSlugs.includes(clientSlug) && pathname !== '/404.html';
   return publishedSlugs.some((slug) => pathname.startsWith(`/${slug}/`) || pathname.startsWith(`/factory/${slug}/`));
 };
 

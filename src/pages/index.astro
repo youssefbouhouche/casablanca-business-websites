@@ -8,6 +8,12 @@ import Layout from '~/layouts/Layout.astro';
 import { activeBusinesses } from '~/data/businesses/index';
 import { activeFactoryBusinesses } from '~/data/businesses/factory/index';
 import { clientPath } from '~/utils/localization';
+import { clientSlug } from '~/utils/build-target';
+import DentalTemplate from '~/templates/dental/DentalTemplate.astro';
+import TemplateRenderer from '~/templates/TemplateRenderer.astro';
+
+const targetProfile = clientSlug ? activeBusinesses.find((business) => business.slug === clientSlug) : undefined;
+const targetConfig = clientSlug ? activeFactoryBusinesses.find((business) => business.slug === clientSlug) : undefined;
 
 const metadata = {
   title: 'Casablanca Business Websites — Concepts',
@@ -33,35 +39,41 @@ const factory = activeFactoryBusinesses.map((business) => ({
 const concepts = [...dental, ...factory];
 ---
 
-<Layout metadata={metadata} htmlLang="fr" textDirection="ltr">
-  <main class="directory">
-    <div class="eyebrow">CASABLANCA BUSINESS WEBSITES</div>
-    <h1>Concepts de sites web</h1>
-    <p class="intro">
-      Aperçus bilingues français-arabe. Chaque concept est une démonstration, pas le site officiel de l'entreprise.
-    </p>
-    <ul class="concepts">
-      {
-        concepts.map((concept) => (
-          <li>
-            <div>
-              <span class="category">{concept.category}</span>
-              <h2>{concept.name}</h2>
-              <span class="status">{concept.status}</span>
-            </div>
-            <nav>
-              <a href={concept.fr}>Français</a>
-              <a href={concept.ar} lang="ar" dir="rtl">
-                العربية
-              </a>
-            </nav>
-          </li>
-        ))
-      }
-    </ul>
-    <p class="footnote">Aperçu commercial privé · Contenu de démonstration uniquement</p>
-  </main>
-</Layout>
+{
+  targetProfile ? (
+    <DentalTemplate profile={targetProfile} lang="fr" />
+  ) : targetConfig ? (
+    <TemplateRenderer config={targetConfig} lang="fr" />
+  ) : (
+    <Layout metadata={metadata} htmlLang="fr" textDirection="ltr">
+      <main class="directory">
+        <div class="eyebrow">CASABLANCA BUSINESS WEBSITES</div>
+        <h1>Concepts de sites web</h1>
+        <p class="intro">
+          Aperçus bilingues français-arabe. Chaque concept est une démonstration, pas le site officiel de l'entreprise.
+        </p>
+        <ul class="concepts">
+          {concepts.map((concept) => (
+            <li>
+              <div>
+                <span class="category">{concept.category}</span>
+                <h2>{concept.name}</h2>
+                <span class="status">{concept.status}</span>
+              </div>
+              <nav>
+                <a href={concept.fr}>Français</a>
+                <a href={concept.ar} lang="ar" dir="rtl">
+                  العربية
+                </a>
+              </nav>
+            </li>
+          ))}
+        </ul>
+        <p class="footnote">Aperçu commercial privé · Contenu de démonstration uniquement</p>
+      </main>
+    </Layout>
+  )
+}
 
 <style>
   .directory {

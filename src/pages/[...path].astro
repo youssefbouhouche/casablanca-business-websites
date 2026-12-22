@@ -1,0 +1,54 @@
+---
+/**
+ * Per-client root routes (A8). Generated only in a client build
+ * (CLIENT_SLUG set): AR home at /ar/, restaurant subpages at /menu/,
+ * /ar/menu/ etc. FR home is served by index.astro. In the studio
+ * preview build this generates nothing.
+ */
+import DentalTemplate from '~/templates/dental/DentalTemplate.astro';
+import TemplateRenderer from '~/templates/TemplateRenderer.astro';
+import { activeBusinesses } from '~/data/businesses/index';
+import { activeFactoryBusinesses } from '~/data/businesses/factory/index';
+import { isFactoryPageEnabled } from '~/data/businesses/factory-types';
+import type { BusinessProfile, Lang } from '~/data/businesses/types';
+import type { WebsiteConfig, WebsitePage } from '~/data/businesses/factory-types';
+import { clientSlug } from '~/utils/build-target';
+
+export function getStaticPaths() {
+  if (!clientSlug) return [];
+  const paths: { params: { path: string }; props: Props }[] = [];
+  const profile = activeBusinesses.find((business) => business.slug === clientSlug);
+  if (profile) {
+    paths.push({ params: { path: 'ar' }, props: { profile, lang: 'ar' } });
+    return paths;
+  }
+  const config = activeFactoryBusinesses.find((business) => business.slug === clientSlug);
+  if (config) {
+    paths.push({ params: { path: 'ar' }, props: { config, lang: 'ar', page: 'home' } });
+    if (config.template.id === 'restaurant-cafe') {
+      for (const page of ['menu', 'story', 'gallery', 'contact'] as WebsitePage[]) {
+        if (!isFactoryPageEnabled(config, page)) continue;
+        paths.push({ params: { path: page }, props: { config, lang: 'fr', page } });
+        paths.push({ params: { path: `ar/${page}` }, props: { config, lang: 'ar', page } });
+      }
+    }
+  }
+  return paths;
+}
+
+interface Props {
+  profile?: BusinessProfile;
+  config?: WebsiteConfig;
+  lang: Lang;
+  page?: WebsitePage;
+}
+const { profile, config, lang, page = 'home' } = Astro.props;
+---
+
+{
+  profile ? (
+    <DentalTemplate profile={profile} lang={lang} />
+  ) : config ? (
+    <TemplateRenderer config={config} lang={lang} page={page} />
+  ) : null
+}

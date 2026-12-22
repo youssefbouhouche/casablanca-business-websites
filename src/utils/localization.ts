@@ -1,10 +1,12 @@
 import type { Lang, WeekDay } from '~/data/businesses/types';
+import { isBuildTarget } from '~/utils/build-target';
 
 export const dirFor = (lang: Lang): 'ltr' | 'rtl' => (lang === 'ar' ? 'rtl' : 'ltr');
 export const otherLang = (lang: Lang): Lang => (lang === 'ar' ? 'fr' : 'ar');
 
 /** Canonical client route. The slug always comes from the profile. */
 export function clientPath(slug: string, lang: Lang): string {
+  if (isBuildTarget(slug)) return lang === 'ar' ? '/ar/' : '/';
   return lang === 'ar' ? `/${slug}/ar/` : `/${slug}/`;
 }
 
@@ -12,6 +14,7 @@ export function clientPath(slug: string, lang: Lang): string {
 export function factoryPagePath(slug: string, lang: Lang, page = 'home'): string {
   const localePath = lang === 'ar' ? '/ar' : '';
   const pagePath = page === 'home' ? '' : `/${page}`;
+  if (isBuildTarget(slug)) return localePath || pagePath ? `${localePath}${pagePath}/` : '/';
   return `/factory/${slug}${localePath}${pagePath}/`;
 }
 
