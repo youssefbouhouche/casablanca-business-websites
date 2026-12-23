@@ -1,7 +1,7 @@
 import type { BusinessProfile, Lang } from '~/data/businesses/types';
 import type { WebsiteConfig, WebsitePage } from '~/data/businesses/factory-types';
-import { getSection } from '~/data/businesses/factory-types';
-import { clientPath } from '~/utils/localization';
+import { getSection, isFactoryPageEnabled } from '~/data/businesses/factory-types';
+import { clientPath, factoryPagePath } from '~/utils/localization';
 import { restaurantPageHref } from '~/utils/restaurant';
 import { normalizePhone } from '~/utils/whatsapp';
 
@@ -207,5 +207,70 @@ export function restaurantStructuredData(config: WebsiteConfig, lang: Lang, page
     }
   }
 
+  return data;
+}
+
+export function beautyPageHref(config: WebsiteConfig, lang: Lang, page: WebsitePage): string {
+  return factoryPagePath(config.slug, lang, isFactoryPageEnabled(config, page) ? page : 'home');
+}
+
+export function beautyMetadata(config: WebsiteConfig, lang: Lang, page: WebsitePage, site?: URL | string) {
+  const pageSeo = config.pages?.[page]?.seo?.[lang];
+  const canonical = absoluteUrl(beautyPageHref(config, lang, page), config.seo.domain, site);
+  const hero = getSection(config, 'hero');
+  const isPreview = config.isDemo || config.status === 'concept' || config.status === 'demo';
+  return {
+    title: pageSeo?.title ?? config.seo[lang].title,
+    ignoreTitleTemplate: true,
+    description: pageSeo?.description ?? config.seo[lang].description,
+    canonical,
+    robots: { index: !isPreview, follow: !isPreview },
+    openGraph: {
+      siteName: config.businessName[lang],
+      locale: lang === 'ar' ? 'ar_MA' : 'fr_MA',
+      type: 'website',
+      ...(hero?.data.image
+        ? {
+            images: [
+              {
+                url: hero.data.image.src.startsWith('/')
+                  ? absoluteUrl(hero.data.image.src, config.seo.domain, site)
+                  : hero.data.image.src,
+                width: hero.data.image.width,
+                height: hero.data.image.height,
+              },
+            ],
+          }
+        : {}),
+    },
+  };
+}
+
+export function beautyStructuredData(config: WebsiteConfig, lang: Lang, page: WebsitePage, site?: URL | string) {
+  const data: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'BeautySalon',
+    name: config.businessName[lang],
+    description: config.seo[lang].description,
+    telephone: `+${normalizePhone(config.contact.phone, config.contact.countryCode)}`,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: config.location.address[lang],
+      addressLocality: config.location.city[lang],
+      addressCountry: 'MA',
+    },
+    inLanguage: lang,
+    url: absoluteUrl(beautyPageHref(config, lang, page), config.seo.domain, site),
+  };
+  if (config.location.mapsUrl) data.hasMap = config.location.mapsUrl;
+  const open = config.openingHours.filter((hours) => !hours.closed && hours.opens && hours.closes);
+  if (open.length) {
+    data.openingHoursSpecification = open.map((hours) => ({
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: `https://schema.org/${hours.day[0].toUpperCase()}${hours.day.slice(1)}`,
+      opens: hours.opens,
+      closes: hours.closes,
+    }));
+  }
   return data;
 }

@@ -25,8 +25,14 @@ export function getStaticPaths() {
   const config = activeFactoryBusinesses.find((business) => business.slug === clientSlug);
   if (config) {
     paths.push({ params: { path: 'ar' }, props: { config, lang: 'ar', page: 'home' } });
-    if (config.template.id === 'restaurant-cafe') {
-      for (const page of ['menu', 'story', 'gallery', 'contact'] as WebsitePage[]) {
+    const subpages: WebsitePage[] =
+      config.template.id === 'restaurant-cafe'
+        ? ['menu', 'story', 'gallery', 'contact']
+        : config.template.id === 'beauty-salon'
+          ? ['services', 'equipe', 'galerie', 'a-propos', 'contact']
+          : [];
+    {
+      for (const page of subpages) {
         if (!isFactoryPageEnabled(config, page)) continue;
         paths.push({ params: { path: page }, props: { config, lang: 'fr', page } });
         paths.push({ params: { path: `ar/${page}` }, props: { config, lang: 'ar', page } });

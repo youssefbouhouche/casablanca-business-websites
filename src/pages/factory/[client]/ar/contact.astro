@@ -10,7 +10,7 @@ export function getStaticPaths() {
   return activeFactoryBusinesses
     .filter(
       (config) =>
-        config.template.id === 'restaurant-cafe' &&
+        config.template.id !== 'dental-clinic' &&
         config.languages.includes('ar') &&
         isFactoryPageEnabled(config, 'contact')
     )

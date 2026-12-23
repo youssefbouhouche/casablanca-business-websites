@@ -18,7 +18,7 @@ const componentKey = templateRegistry[config.template.id].componentKey;
   componentKey === 'RestaurantTemplate' ? (
     <RestaurantTemplate config={config} lang={lang} page={page} />
   ) : componentKey === 'BeautyTemplate' ? (
-    <BeautyTemplate config={config} lang={lang} />
+    <BeautyTemplate config={config} lang={lang} page={page} />
   ) : (
     <p>Template not available in the Phase 2 renderer.</p>
   )

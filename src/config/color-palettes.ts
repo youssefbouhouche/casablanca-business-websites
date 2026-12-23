@@ -7,6 +7,7 @@ export const paletteIds = [
   'burgundy-pearl',
   'slate-platinum',
   'atlas-ochre',
+  'lumiere-quiet-luxury',
 ] as const;
 
 export type PaletteId = (typeof paletteIds)[number];
@@ -148,6 +149,21 @@ export const colorPalettes: Record<PaletteId, ColorPalette> = {
       mutedText: '#6D6258',
       text: '#28231F',
       border: '#DCCBB8',
+    },
+  },
+  'lumiere-quiet-luxury': {
+    id: 'lumiere-quiet-luxury',
+    name: 'Lumière Quiet Luxury',
+    colors: {
+      background: '#FAF6F0',
+      surface: '#FFFFFF',
+      secondaryBackground: '#EDE3D6',
+      primary: '#234237',
+      primaryDark: '#183028',
+      accent: '#86603A',
+      mutedText: '#5C5347',
+      text: '#221C15',
+      border: '#E3D8C8',
     },
   },
 };

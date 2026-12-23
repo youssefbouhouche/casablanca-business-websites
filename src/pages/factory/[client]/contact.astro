@@ -8,7 +8,7 @@ import type { WebsiteConfig } from '~/data/businesses/factory-types';
 export function getStaticPaths() {
   if (isClientBuild) return []; // root routes serve the selected client (A8)
   return activeFactoryBusinesses
-    .filter((config) => config.template.id === 'restaurant-cafe' && isFactoryPageEnabled(config, 'contact'))
+    .filter((config) => config.template.id !== 'dental-clinic' && isFactoryPageEnabled(config, 'contact'))
     .map((config) => ({
       params: { client: config.slug },
       props: { config },

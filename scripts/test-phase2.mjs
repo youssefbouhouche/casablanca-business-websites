@@ -15,12 +15,12 @@ const restaurant = {
   slug: 'restaurant-atlas-demo',
   frName: 'Atlas Restaurant',
   arName: 'مطعم أطلس',
-  foreignName: 'Maison Azur',
+  foreignName: 'Lumière Beauty',
 };
 const beauty = {
   slug: 'beauty-salon-demo',
-  frName: 'Maison Azur',
-  arName: 'دار أزور',
+  frName: 'Lumière Beauty',
+  arName: 'لوميير بيوتي',
   foreignName: 'Atlas Café',
 };
 
@@ -116,8 +116,8 @@ check(
 check(
   'beauty service section renders independently',
   beautyFr.includes('data-section="beauty-services"') &&
-    beautyFr.includes('Soin signature') &&
-    beautyFr.includes('Rituel beauté')
+    beautyFr.includes('Soin visage signature') &&
+    beautyFr.includes('Massage relaxant')
 );
 check(
   'restaurant does not render beauty sections',
@@ -186,7 +186,7 @@ const templateDirs = [
   'src/templates/restaurant',
   'src/templates/beauty',
 ];
-const forbidden = ['restaurant-atlas-demo', 'Atlas Restaurant', 'beauty-salon-demo', 'Maison Azur'];
+const forbidden = ['restaurant-atlas-demo', 'Atlas Restaurant', 'beauty-salon-demo', 'Lumière Beauty'];
 const walk = (path) => {
   if (!statSync(path).isDirectory()) return [path];
   return readdirSync(path).flatMap((name) => walk(join(path, name)));

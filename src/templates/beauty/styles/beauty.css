@@ -1,0 +1,392 @@
+@font-face {
+  font-family: 'Fraunces';
+  src: url('/fonts/fraunces-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Fraunces';
+  src: url('/fonts/fraunces-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Fraunces';
+  src: url('/fonts/fraunces-latin-400-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Amiri';
+  src: url('/fonts/amiri-arabic-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Amiri';
+  src: url('/fonts/amiri-arabic-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  src: url('/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  src: url('/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  src: url('/fonts/ibm-plex-sans-arabic-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+2000-206F;
+}
+
+.lumiere {
+  background: var(--d-background, #faf6f0);
+  color: var(--d-text, #221c15);
+  font-family: var(--d-font-body);
+  line-height: 1.65;
+}
+.lumiere[dir='rtl'] {
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+  letter-spacing: 0;
+  line-height: 1.9;
+}
+.lumiere[dir='rtl'] * {
+  letter-spacing: 0;
+}
+.l-wrap {
+  max-width: 1240px;
+  margin: auto;
+  padding: 0 48px;
+}
+.l-topbar {
+  background: #234237;
+  color: #faf6f0;
+  font-size: 13px;
+  padding: 9px 16px;
+  text-align: center;
+}
+.l-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--d-border, #e3d8c8);
+}
+.l-logo {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 30px;
+}
+.lumiere[dir='rtl'] .l-logo {
+  font-family: 'Amiri', serif;
+}
+.l-logo span {
+  color: #86603a;
+  font-style: italic;
+}
+.l-nav {
+  display: flex;
+  gap: 30px;
+  font-size: 15px;
+  flex-wrap: wrap;
+}
+.l-nav a[aria-current='page'] {
+  color: #86603a;
+}
+.l-btn {
+  display: inline-block;
+  padding: 14px 28px;
+  border-radius: 4px;
+  font-size: 15px;
+  border: 1px solid transparent;
+}
+.l-btn-solid {
+  background: #234237;
+  color: #faf6f0;
+}
+.l-btn-line {
+  border-color: #221c15;
+  color: #221c15;
+}
+.l-hero {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 70px;
+  align-items: center;
+  padding: 76px 0 88px;
+}
+.l-kicker {
+  color: #86603a;
+  font-size: 15px;
+  margin-bottom: 22px;
+}
+.lumiere h1 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 400;
+  font-size: 74px;
+  line-height: 1.04;
+}
+.lumiere[dir='rtl'] h1 {
+  font-family: 'Amiri', serif;
+  line-height: 1.3;
+}
+.lumiere h1 em {
+  color: #86603a;
+}
+.l-lede {
+  font-size: 18px;
+  line-height: 1.75;
+  color: #5c5347;
+  margin: 28px 0 36px;
+  max-width: 540px;
+}
+.l-arch {
+  border-radius: 999px 999px 4px 4px;
+  overflow: hidden;
+}
+.l-arch img {
+  width: 100%;
+  height: 640px;
+  object-fit: cover;
+  display: block;
+}
+.l-demo {
+  font-size: 13px;
+  color: #86603a;
+  border: 1px solid #d9c6a8;
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 4px;
+}
+.lumiere section {
+  padding: 84px 0;
+}
+.lumiere h2 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 400;
+  font-size: 50px;
+  line-height: 1.1;
+  margin-bottom: 18px;
+}
+.lumiere[dir='rtl'] h2 {
+  font-family: 'Amiri', serif;
+}
+.l-ritual {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 70px;
+  align-items: center;
+  padding: 42px 0;
+  border-top: 1px solid var(--d-border, #e3d8c8);
+}
+.l-ritual img {
+  width: 100%;
+  height: 440px;
+  object-fit: cover;
+  border-radius: 4px;
+  display: block;
+}
+.l-svc {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 12px;
+  border-bottom: 1px solid #e7dccb;
+  border-radius: 4px;
+  color: inherit;
+  text-decoration: none;
+  min-height: 64px;
+}
+.l-svc:hover,
+.l-svc:focus-visible {
+  background: #fff;
+}
+.l-svc b {
+  font-weight: 500;
+  font-size: 18px;
+  display: block;
+}
+.l-svc small {
+  color: #6f6250;
+}
+.l-svc .l-dots {
+  flex: 1;
+  border-bottom: 1px dotted #c9b48f;
+}
+.l-price {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 21px;
+  color: #234237;
+  white-space: nowrap;
+}
+.l-arr {
+  color: #86603a;
+  font-size: 20px;
+}
+.l-team {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 36px;
+}
+.l-team img {
+  width: 100%;
+  height: 420px;
+  object-fit: cover;
+  border-radius: 999px 999px 4px 4px;
+  display: block;
+}
+.l-gal {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.l-gal img {
+  width: 100%;
+  height: 340px;
+  object-fit: cover;
+  border-radius: 4px;
+  display: block;
+}
+.l-dark {
+  background: #234237;
+  color: #faf6f0;
+}
+.l-dark .l-lede {
+  color: #d8e0d8;
+}
+.l-form-card {
+  background: #faf6f0;
+  color: #221c15;
+  padding: 38px;
+  border-radius: 4px;
+}
+.l-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.l-form label {
+  font-size: 14px;
+  display: block;
+  margin-bottom: 8px;
+}
+.l-form input,
+.l-form select {
+  width: 100%;
+  padding: 15px 16px;
+  border: 1px solid #cdbfa6;
+  border-radius: 4px;
+  background: #fff;
+  font: inherit;
+}
+.l-footer {
+  background: #221c15;
+  color: #e9e0d2;
+  padding: 66px 0 38px;
+}
+.l-sticky {
+  display: none;
+}
+.l-menu-btn {
+  display: none;
+  background: none;
+  border: 0;
+  font-size: 26px;
+  cursor: pointer;
+}
+@media (max-width: 820px) {
+  .l-wrap {
+    padding: 0 22px;
+  }
+  .l-hero,
+  .l-ritual {
+    grid-template-columns: 1fr;
+    gap: 36px;
+    padding: 48px 0;
+  }
+  .lumiere h1 {
+    font-size: 46px;
+  }
+  .lumiere h2 {
+    font-size: 36px;
+  }
+  .l-arch img {
+    height: 440px;
+  }
+  .l-team,
+  .l-gal {
+    grid-template-columns: 1fr 1fr;
+  }
+  .l-form {
+    grid-template-columns: 1fr;
+  }
+  .l-nav {
+    display: none;
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    background: #faf6f0;
+    flex-direction: column;
+    padding: 20px 22px;
+    border-bottom: 1px solid var(--d-border, #e3d8c8);
+    z-index: 20;
+  }
+  .l-nav.open {
+    display: flex;
+  }
+  .l-header {
+    position: relative;
+  }
+  .l-menu-btn {
+    display: block;
+  }
+  .l-header .l-btn {
+    display: none;
+  }
+  .lumiere {
+    padding-bottom: 76px;
+  }
+  .l-sticky {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    position: fixed;
+    bottom: 0;
+    inset-inline: 0;
+    background: #221c15;
+    color: #faf6f0;
+    text-align: center;
+    z-index: 30;
+  }
+  .l-sticky a {
+    padding: 18px 8px;
+    font-size: 15px;
+    color: #faf6f0;
+    text-decoration: none;
+  }
+  .l-sticky .l-wa {
+    background: #234237;
+  }
+}
+@media (max-width: 430px) {
+  .l-team,
+  .l-gal {
+    grid-template-columns: 1fr;
+  }
+}

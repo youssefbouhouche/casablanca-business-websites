@@ -12,7 +12,7 @@ const check = (label, test) => {
   }
 };
 
-check('all eight palette IDs are centralized', () => {
+check('all nine palette IDs are centralized', () => {
   assert.deepEqual(paletteIds, [
     'ivory-forest',
     'porcelain-navy',
@@ -22,8 +22,9 @@ check('all eight palette IDs are centralized', () => {
     'burgundy-pearl',
     'slate-platinum',
     'atlas-ochre',
+    'lumiere-quiet-luxury',
   ]);
-  assert.equal(Object.keys(colorPalettes).length, 8);
+  assert.equal(Object.keys(colorPalettes).length, 9);
 });
 
 check('palette resolution is independent of design variant', () => {

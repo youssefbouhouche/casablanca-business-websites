@@ -1,67 +1,427 @@
 ---
 import Layout from '~/layouts/Layout.astro';
-import type { Lang, WebsiteConfig } from '~/data/businesses/factory-types';
-import SharedHeader from '../shared/SharedHeader.astro';
-import SharedHero from '../shared/SharedHero.astro';
-import SharedIntro from '../shared/SharedIntro.astro';
-import SharedGallery from '../shared/SharedGallery.astro';
-import SharedOpeningHours from '../shared/SharedOpeningHours.astro';
-import SharedLocation from '../shared/SharedLocation.astro';
-import SharedContact from '../shared/SharedContact.astro';
-import SharedSocialLinks from '../shared/SharedSocialLinks.astro';
-import SharedFooter from '../shared/SharedFooter.astro';
-import BeautyServices from './BeautyServices.astro';
-import BeautyTeam from './BeautyTeam.astro';
-import BeautyAppointment from './BeautyAppointment.astro';
-import BeautyPromotion from './BeautyPromotion.astro';
+import { resolveTheme, themeCssVariables } from '~/config/design-variants';
+import { getSection } from '~/data/businesses/factory-types';
+import type { Lang, WebsiteConfig, WebsitePage } from '~/data/businesses/factory-types';
+import { absoluteUrl, beautyMetadata, beautyPageHref, beautyStructuredData } from '~/utils/seo';
+import { normalizePhone, whatsappHref } from '~/utils/whatsapp';
+import './styles/beauty.css';
 
 interface Props {
   config: WebsiteConfig;
   lang: Lang;
+  page?: WebsitePage;
 }
-
-const { config, lang } = Astro.props;
-const sections = config.sections.filter((section) => section.enabled).sort((a, b) => a.order - b.order);
+const { config, lang, page = 'home' } = Astro.props;
+const theme = resolveTheme(config.design);
+const metadata = beautyMetadata(config, lang, page, Astro.site);
+const structuredData = beautyStructuredData(config, lang, page, Astro.site);
+const frHref = absoluteUrl(beautyPageHref(config, 'fr', page), config.seo.domain, Astro.site);
+const arHref = absoluteUrl(beautyPageHref(config, 'ar', page), config.seo.domain, Astro.site);
+const ar = lang === 'ar';
+const hero = getSection(config, 'hero');
+const servicesSection = getSection(config, 'beauty-services');
+const teamSection = getSection(config, 'beauty-team');
+const gallerySection = getSection(config, 'gallery');
+const appointment = getSection(config, 'beauty-appointment');
+const services = servicesSection?.data.services ?? [];
+const categories = [...new Map(services.map((s) => [s.category?.fr ?? '', s.category])).values()].filter(Boolean);
+const waNumber = config.contact.whatsapp ? normalizePhone(config.contact.whatsapp, config.contact.countryCode) : '';
+const bookHref = (name: string) =>
+  whatsappHref(
+    config.contact.whatsapp ?? '',
+    ar
+      ? `مرحباً ${(config.shortName ?? config.businessName).ar}، أود حجز: ${name}`
+      : `Bonjour ${(config.shortName ?? config.businessName).fr}, je souhaite réserver : ${name}`,
+    config.contact.countryCode
+  );
+const nav: { page: WebsitePage; fr: string; ar: string }[] = [
+  { page: 'services', fr: 'Services', ar: 'الخدمات' },
+  { page: 'equipe', fr: 'Équipe', ar: 'الفريق' },
+  { page: 'galerie', fr: 'Galerie', ar: 'المعرض' },
+  { page: 'a-propos', fr: 'À propos', ar: 'من نحن' },
+  { page: 'contact', fr: 'Contact', ar: 'التواصل' },
+];
+const t = {
+  demo: ar ? 'صور ومعلومات تجريبية' : 'Images et informations de démonstration',
+  rituals: ar ? 'طقوسنا المميزة' : 'Rituels signature',
+  book: ar ? 'احجزي عبر واتساب' : 'Réserver sur WhatsApp',
+  discover: ar ? 'اكتشفي الخدمات' : 'Découvrir les services',
+  call: ar ? 'اتصال' : 'Appeler',
+  minutes: ar ? 'دقيقة' : 'min',
+  currency: ar ? 'درهم' : 'MAD',
+};
+const rituals = [
+  {
+    img: '/images/lumiere/treatment-hands-guasha.webp',
+    alt: ar ? 'يدان تنفذان عناية بالوجه' : 'Mains réalisant un soin du visage',
+    title: ar ? 'اللمسة الدقيقة' : 'Le geste juste',
+    copy: ar
+      ? 'يدان خبيرتان وضغط مدروس ووقت للتنفس.'
+      : 'Des mains expertes, une pression mesurée, le temps de respirer.',
+  },
+  {
+    img: '/images/lumiere/treatment-skincare-texture.webp',
+    alt: ar ? 'ملمس كريم العناية' : 'Texture de soin',
+    title: ar ? 'المادة' : 'La matière',
+    copy: ar
+      ? 'ملمس رقيق وعطور خفيفة ومنتجات مختارة للبشرة.'
+      : 'Textures fines, parfums discrets, produits choisis pour la peau.',
+  },
+  {
+    img: '/images/lumiere/salon-interior-arches.webp',
+    alt: ar ? 'داخل الصالون، أقواس وضوء طبيعي' : 'Intérieur du salon, arches et lumière naturelle',
+    title: ar ? 'المكان' : 'Le lieu',
+    copy: ar ? 'أقواس ناعمة وضوء الصباح وصمت مختار.' : 'Arches douces, lumière du matin, silence choisi.',
+  },
+];
 ---
 
-<Layout
-  htmlLang={lang}
-  textDirection={lang === 'ar' ? 'rtl' : 'ltr'}
-  metadata={{
-    title: config.seo[lang].title,
-    description: config.seo[lang].description,
-    robots: { index: false, follow: false },
-  }}
->
+<Layout htmlLang={lang} textDirection={ar ? 'rtl' : 'ltr'} metadata={metadata}>
+  <Fragment slot="head">
+    <link rel="alternate" hreflang="fr" href={frHref} />
+    <link rel="alternate" hreflang="ar" href={arHref} />
+    <link rel="alternate" hreflang="x-default" href={frHref} />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  </Fragment>
   <div
-    class="min-h-screen bg-white text-stone-950"
+    class="lumiere"
     lang={lang}
-    dir={lang === 'ar' ? 'rtl' : 'ltr'}
+    dir={ar ? 'rtl' : 'ltr'}
+    style={themeCssVariables(theme)}
     data-template={config.template.id}
-    data-category={config.category}
+    data-palette={theme.palette}
   >
+    <div class="l-topbar">{config.tagline[lang]} · {t.demo}</div>
+    <div class="l-wrap">
+      <header class="l-header">
+        <a class="l-logo" href={beautyPageHref(config, lang, 'home')}
+          >{(config.shortName ?? config.businessName)[lang]} <span>beauty</span></a
+        >
+        <button class="l-menu-btn" aria-label={ar ? 'القائمة' : 'Menu'} aria-expanded="false" data-l-menu>☰</button>
+        <nav class="l-nav" data-l-nav>
+          {
+            nav.map((item) => (
+              <a href={beautyPageHref(config, lang, item.page)} aria-current={page === item.page ? 'page' : undefined}>
+                {item[lang]}
+              </a>
+            ))
+          }
+          <a href={beautyPageHref(config, ar ? 'fr' : 'ar', page)} hreflang={ar ? 'fr' : 'ar'}
+            >{ar ? 'Français' : 'العربية'}</a
+          >
+        </nav>
+        <a class="l-btn l-btn-solid" href={`${beautyPageHref(config, lang, 'contact')}#rdv`}
+          >{ar ? 'حجز' : 'Réserver'}</a
+        >
+      </header>
+    </div>
+
     <main>
       {
-        sections.map((section) => (
+        page === 'home' && hero && (
           <>
-            {section.type === 'header' && <SharedHeader config={config} lang={lang} />}
-            {section.type === 'hero' && <SharedHero config={config} lang={lang} section={section} />}
-            {section.type === 'intro' && <SharedIntro lang={lang} section={section} />}
-            {section.type === 'beauty-services' && <BeautyServices lang={lang} section={section} />}
-            {section.type === 'beauty-team' && <BeautyTeam lang={lang} section={section} />}
-            {section.type === 'gallery' && <SharedGallery lang={lang} section={section} />}
-            {section.type === 'opening-hours' && <SharedOpeningHours config={config} lang={lang} section={section} />}
-            {section.type === 'location' && <SharedLocation config={config} lang={lang} section={section} />}
-            {section.type === 'promotion' && <BeautyPromotion lang={lang} section={section} />}
-            {section.type === 'beauty-appointment' && (
-              <BeautyAppointment config={config} lang={lang} section={section} />
-            )}
-            {section.type === 'contact' && <SharedContact config={config} lang={lang} section={section} />}
-            {section.type === 'social-links' && <SharedSocialLinks config={config} lang={lang} section={section} />}
-            {section.type === 'footer' && <SharedFooter config={config} lang={lang} />}
+            <div class="l-wrap">
+              <div class="l-hero">
+                <div>
+                  <p class="l-kicker">{hero.data.eyebrow[lang]}</p>
+                  <h1>{hero.data.headline[lang]}</h1>
+                  <p class="l-lede">{hero.data.intro[lang]}</p>
+                  <a class="l-btn l-btn-solid" href="#rdv">
+                    {hero.data.primaryCta[lang]}
+                  </a>{' '}
+                  <a class="l-btn l-btn-line" href={beautyPageHref(config, lang, 'services')}>
+                    {hero.data.secondaryCta[lang]}
+                  </a>
+                  <p style="margin-top:24px">
+                    <span class="l-demo">{t.demo}</span>
+                  </p>
+                </div>
+                <div class="l-arch">
+                  <img
+                    src={hero.data.image.src}
+                    alt={hero.data.image.alt[lang]}
+                    width={hero.data.image.width}
+                    height={hero.data.image.height}
+                    loading="eager"
+                    fetchpriority="high"
+                  />
+                </div>
+              </div>
+            </div>
+            <section>
+              <div class="l-wrap">
+                <h2>{t.rituals}</h2>
+                {rituals.map((ritual, i) => (
+                  <div class="l-ritual">
+                    {i % 2 === 0 ? <img src={ritual.img} alt={ritual.alt} loading="lazy" /> : null}
+                    <div>
+                      <h2 style="font-size:38px">{ritual.title}</h2>
+                      <p class="l-lede">{ritual.copy}</p>
+                    </div>
+                    {i % 2 === 1 ? <img src={ritual.img} alt={ritual.alt} loading="lazy" /> : null}
+                  </div>
+                ))}
+              </div>
+            </section>
           </>
-        ))
+        )
+      }
+
+      {
+        (page === 'home' || page === 'services') && servicesSection && (
+          <section style="background:#EDE3D6" data-section="beauty-services">
+            <div class="l-wrap">
+              <h2>{servicesSection.data.title[lang]}</h2>
+              <p class="l-lede">{servicesSection.data.intro[lang]}</p>
+              {categories.map((category) => (
+                <>
+                  <h3 class="serif" style="font-family:'Fraunces',Georgia,serif;font-size:30px;margin:34px 0 6px">
+                    {category?.[lang]}
+                  </h3>
+                  {services
+                    .filter((s) => s.category?.fr === category?.fr)
+                    .map((service) => (
+                      <a
+                        class="l-svc"
+                        href={bookHref(service.name[lang])}
+                        aria-label={`${t.book} — ${service.name[lang]}`}
+                      >
+                        <div>
+                          <b>{service.name[lang]}</b>
+                          <small>
+                            {service.durationMinutes} {t.minutes}
+                          </small>
+                        </div>
+                        <div class="l-dots" />
+                        <div class="l-price">
+                          {service.price} {t.currency}
+                        </div>
+                        <div class="l-arr" aria-hidden="true">
+                          {ar ? '←' : '→'}
+                        </div>
+                      </a>
+                    ))}
+                </>
+              ))}
+            </div>
+          </section>
+        )
+      }
+
+      {
+        (page === 'home' || page === 'equipe') && teamSection && (
+          <section>
+            <div class="l-wrap">
+              <>
+                <h2>{teamSection.data.title[lang]}</h2>
+                <p class="l-lede">{teamSection.data.intro[lang]}</p>
+              </>
+              <div class="l-team">
+                {teamSection.data.members.map((member) => (
+                  <div>
+                    {member.photo && (
+                      <img
+                        src={member.photo.src}
+                        alt={member.photo.alt[lang]}
+                        width={member.photo.width}
+                        height={member.photo.height}
+                        loading="lazy"
+                      />
+                    )}
+                    <h3 style="font-family:'Fraunces',Georgia,serif;font-size:26px;margin-top:14px">
+                      {member.name[lang]}
+                    </h3>
+                    <p>{member.title[lang]}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )
+      }
+
+      {
+        (page === 'home' || page === 'galerie') && gallerySection && (
+          <section>
+            <div class="l-wrap">
+              <>
+                <h2>{gallerySection.data.title[lang]}</h2>
+                <p class="l-lede">{gallerySection.data.intro[lang]}</p>
+              </>
+              <div class="l-gal">
+                {gallerySection.data.images.map((image) => (
+                  <img src={image.src} alt={image.alt[lang]} width={image.width} height={image.height} loading="lazy" />
+                ))}
+              </div>
+            </div>
+          </section>
+        )
+      }
+
+      {
+        page === 'a-propos' && (
+          <section>
+            <div class="l-wrap">
+              <h2>{ar ? 'فخامة هادئة، نور مغربي' : 'Quiet luxury, lumière marocaine'}</h2>
+              <p class="l-lede">
+                {ar
+                  ? 'دار جمال تجريبية في المعاريف: أقواس ناعمة، ضوء طبيعي، وعناية دقيقة. كل المعلومات والصور تجريبية وتُستبدل ببيانات الصالون الحقيقي قبل الإطلاق.'
+                  : 'Maison de beauté de démonstration au Maârif : arches douces, lumière naturelle, soin précis. Toutes les informations et images sont fictives et seront remplacées par celles du salon réel avant lancement.'}
+              </p>
+              <div class="l-arch">
+                <img
+                  src="/images/lumiere/salon-interior-arches.webp"
+                  alt={ar ? 'داخل الصالون (صورة تجريبية)' : 'Intérieur du salon (image de démonstration)'}
+                  loading="lazy"
+                  style="height:520px"
+                />
+              </div>
+            </div>
+          </section>
+        )
+      }
+
+      {
+        (page === 'home' || page === 'contact') && appointment && (
+          <section class="l-dark" id="rdv">
+            <div class="l-wrap">
+              <h2>{appointment.data.title[lang]}</h2>
+              <p class="l-lede">{appointment.data.intro[lang]}</p>
+              <div class="l-form-card">
+                <form
+                  class="l-form"
+                  data-l-appointment
+                  data-wa={waNumber}
+                  data-lang={lang}
+                  data-brand={(config.shortName ?? config.businessName)[lang]}
+                >
+                  <div>
+                    <label for="l-service">{ar ? 'الخدمة' : 'Service'}</label>
+                    <select id="l-service" name="service" required>
+                      {services.map((s) => (
+                        <option value={s.name[lang]}>{s.name[lang]}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label for="l-specialist">{ar ? 'الأخصائية (اختياري)' : 'Spécialiste (optionnel)'}</label>
+                    <select id="l-specialist" name="specialist">
+                      <option value="">{ar ? 'دون تفضيل' : 'Sans préférence'}</option>
+                      {teamSection?.data.members.map((m) => (
+                        <option value={m.name[lang]}>{m.name[lang]}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <>
+                      <label for="l-date">{ar ? 'التاريخ المفضل' : 'Date souhaitée'}</label>
+                      <input id="l-date" name="date" type="date" />
+                    </>
+                  </div>
+                  <div>
+                    <>
+                      <label for="l-time">{ar ? 'الوقت المفضل' : 'Heure souhaitée'}</label>
+                      <input id="l-time" name="time" type="time" />
+                    </>
+                  </div>
+                  <div>
+                    <>
+                      <label for="l-name">{ar ? 'الاسم' : 'Votre nom'}</label>
+                      <input id="l-name" name="name" required autocomplete="name" />
+                    </>
+                  </div>
+                  <div style="align-self:end">
+                    <button class="l-btn l-btn-solid" type="submit">
+                      {appointment.data.buttonLabel[lang]}
+                    </button>
+                  </div>
+                </form>
+                <p style="margin-top:16px;color:#5C5347">{appointment.data.intro[lang]}</p>
+              </div>
+              {page === 'contact' && (
+                <p class="l-lede" style="margin-top:36px">
+                  {config.location.address[lang]}, {config.location.city[lang]} ·{' '}
+                  <span dir="ltr">{config.contact.phone}</span>
+                  <br />
+                  {config.openingHours
+                    .filter((h) => !h.closed)
+                    .map((h) => `${h.day} ${h.opens}–${h.closes}`)
+                    .join(' · ')}
+                  {config.location.mapsUrl && (
+                    <>
+                      {' '}
+                      ·{' '}
+                      <a href={config.location.mapsUrl} style="text-decoration:underline">
+                        {ar ? 'الاتجاهات' : 'Itinéraire'}
+                      </a>
+                    </>
+                  )}
+                </p>
+              )}
+            </div>
+          </section>
+        )
       }
     </main>
+
+    <footer class="l-footer">
+      <div class="l-wrap">
+        <div class="l-logo" style="color:#FAF6F0">
+          {(config.shortName ?? config.businessName)[lang]}
+          <span>beauty</span>
+        </div>
+        <p style="margin-top:16px;line-height:1.9">
+          {config.location.address[lang]}, {config.location.city[lang]} · <span dir="ltr">{config.contact.phone}</span
+          ><br />{t.demo}
+        </p>
+      </div>
+    </footer>
+
+    <div class="l-sticky">
+      <a href={`tel:+${waNumber}`}>{t.call}</a>
+      <a
+        class="l-wa"
+        href={whatsappHref(
+          config.contact.whatsapp ?? '',
+          appointment?.data.whatsappMessage[lang] ?? '',
+          config.contact.countryCode
+        )}>WhatsApp · {ar ? 'حجز' : 'Réserver'}</a
+      >
+    </div>
   </div>
+  <script>
+    document.querySelector('[data-l-menu]')?.addEventListener('click', (event) => {
+      const nav = document.querySelector('[data-l-nav]');
+      const open = nav?.classList.toggle('open');
+      (event.currentTarget as HTMLElement).setAttribute('aria-expanded', String(Boolean(open)));
+    });
+    document.querySelector('[data-l-appointment]')?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const form = event.currentTarget as HTMLFormElement;
+      const data = new FormData(form);
+      const ar = form.dataset.lang === 'ar';
+      const lines = ar
+        ? [
+            `مرحباً ${form.dataset.brand}، أود طلب موعد.`,
+            `الخدمة: ${data.get('service')}`,
+            data.get('specialist') ? `الأخصائية: ${data.get('specialist')}` : '',
+            data.get('date') ? `التاريخ: ${data.get('date')}` : '',
+            data.get('time') ? `الوقت: ${data.get('time')}` : '',
+            `الاسم: ${data.get('name')}`,
+          ]
+        : [
+            `Bonjour ${form.dataset.brand}, je souhaite demander un rendez-vous.`,
+            `Service : ${data.get('service')}`,
+            data.get('specialist') ? `Spécialiste : ${data.get('specialist')}` : '',
+            data.get('date') ? `Date : ${data.get('date')}` : '',
+            data.get('time') ? `Heure : ${data.get('time')}` : '',
+            `Nom : ${data.get('name')}`,
+          ];
+      window.open(
+        `https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(lines.filter(Boolean).join('\n'))}`,
+        '_blank'
+      );
+    });
+  </script>
 </Layout>

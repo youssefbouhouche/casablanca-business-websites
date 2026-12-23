@@ -2,7 +2,8 @@ import type { DesignVariant, ThemeConfig } from './types';
 
 export type Lang = 'fr' | 'ar';
 
-export type WebsitePage = 'home' | 'menu' | 'story' | 'gallery' | 'contact';
+export type WebsitePage =
+  'home' | 'menu' | 'story' | 'gallery' | 'contact' | 'services' | 'equipe' | 'galerie' | 'a-propos';
 
 export interface Localized<T> {
   fr: T;
@@ -201,6 +202,7 @@ export interface ReservationData {
 
 export interface BeautyService {
   id: string;
+  category?: LocalizedText;
   name: LocalizedText;
   description: LocalizedText;
   durationMinutes?: number;
