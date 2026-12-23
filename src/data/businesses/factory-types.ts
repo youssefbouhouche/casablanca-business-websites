@@ -276,15 +276,7 @@ export type SectionInstance = {
 
 export type DesignVariantId = DesignVariant;
 
-export type PaletteId =
-  | 'ivory-forest'
-  | 'porcelain-navy'
-  | 'sage-champagne'
-  | 'midnight-gold'
-  | 'deep-teal-sand'
-  | 'burgundy-pearl'
-  | 'slate-platinum'
-  | 'atlas-ochre';
+export type { PaletteId } from '~/config/color-palettes';
 
 export interface WebsiteConfig {
   slug: string;
