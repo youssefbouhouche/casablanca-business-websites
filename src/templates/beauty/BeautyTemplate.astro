@@ -51,6 +51,15 @@ const t = {
   minutes: ar ? 'دقيقة' : 'min',
   currency: ar ? 'درهم' : 'MAD',
 };
+const dayNames: Record<string, { fr: string; ar: string }> = {
+  monday: { fr: 'lundi', ar: 'الاثنين' },
+  tuesday: { fr: 'mardi', ar: 'الثلاثاء' },
+  wednesday: { fr: 'mercredi', ar: 'الأربعاء' },
+  thursday: { fr: 'jeudi', ar: 'الخميس' },
+  friday: { fr: 'vendredi', ar: 'الجمعة' },
+  saturday: { fr: 'samedi', ar: 'السبت' },
+  sunday: { fr: 'dimanche', ar: 'الأحد' },
+};
 const rituals = [
   {
     img: '/images/lumiere/treatment-hands-guasha.webp',
@@ -92,6 +101,7 @@ const rituals = [
     data-template={config.template.id}
     data-palette={theme.palette}
   >
+    <a class="l-skip" href="#l-main">{ar ? 'تخطي إلى المحتوى' : 'Aller au contenu principal'}</a>
     <div class="l-topbar">{config.tagline[lang]} · {t.demo}</div>
     <div class="l-wrap">
       <header class="l-header">
@@ -117,7 +127,7 @@ const rituals = [
       </header>
     </div>
 
-    <main>
+    <main id="l-main">
       {
         page === 'home' && hero && (
           <>
@@ -250,8 +260,21 @@ const rituals = [
                 <p class="l-lede">{gallerySection.data.intro[lang]}</p>
               </>
               <div class="l-gal">
-                {gallerySection.data.images.map((image) => (
-                  <img src={image.src} alt={image.alt[lang]} width={image.width} height={image.height} loading="lazy" />
+                {gallerySection.data.images.map((image, index) => (
+                  <button
+                    type="button"
+                    class="l-gal-btn"
+                    data-l-lightbox-open={index}
+                    aria-label={`${ar ? 'تكبير الصورة' : 'Agrandir l’image'} : ${image.alt[lang]}`}
+                  >
+                    <img
+                      src={image.src}
+                      alt={image.alt[lang]}
+                      width={image.width}
+                      height={image.height}
+                      loading="lazy"
+                    />
+                  </button>
                 ))}
               </div>
             </div>
@@ -346,7 +369,7 @@ const rituals = [
                   <br />
                   {config.openingHours
                     .filter((h) => !h.closed)
-                    .map((h) => `${h.day} ${h.opens}–${h.closes}`)
+                    .map((h) => `${dayNames[h.day][lang]} ${h.opens}–${h.closes}`)
                     .join(' · ')}
                   {config.location.mapsUrl && (
                     <>
@@ -364,6 +387,31 @@ const rituals = [
         )
       }
     </main>
+    <div
+      class="l-lightbox"
+      data-l-lightbox
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-label={ar ? 'عارض الصور' : 'Visionneuse d’images'}
+    >
+      <button type="button" class="l-lb-btn l-lb-close" data-l-lightbox-close aria-label={ar ? 'إغلاق' : 'Fermer'}
+        >×</button
+      >
+      <button
+        type="button"
+        class="l-lb-btn l-lb-prev"
+        data-l-lightbox-prev
+        aria-label={ar ? 'الصورة السابقة' : 'Image précédente'}>{ar ? '›' : '‹'}</button
+      >
+      <figure><img data-l-lightbox-img alt="" /><figcaption data-l-lightbox-caption></figcaption></figure>
+      <button
+        type="button"
+        class="l-lb-btn l-lb-next"
+        data-l-lightbox-next
+        aria-label={ar ? 'الصورة التالية' : 'Image suivante'}>{ar ? '‹' : '›'}</button
+      >
+    </div>
 
     <footer class="l-footer">
       <div class="l-wrap">
@@ -395,6 +443,47 @@ const rituals = [
       const nav = document.querySelector('[data-l-nav]');
       const open = nav?.classList.toggle('open');
       (event.currentTarget as HTMLElement).setAttribute('aria-expanded', String(Boolean(open)));
+    });
+    const lb = document.querySelector('[data-l-lightbox]') as HTMLElement | null;
+    const lbImg = lb?.querySelector('[data-l-lightbox-img]') as HTMLImageElement | null;
+    const lbCaption = lb?.querySelector('[data-l-lightbox-caption]') as HTMLElement | null;
+    const lbItems = [...document.querySelectorAll('[data-l-lightbox-open]')] as HTMLElement[];
+    let lbIndex = 0;
+    let lbReturnFocus: HTMLElement | null = null;
+    const lbShow = (index: number) => {
+      lbIndex = (index + lbItems.length) % lbItems.length;
+      const img = lbItems[lbIndex].querySelector('img') as HTMLImageElement;
+      if (lbImg) {
+        lbImg.src = img.src;
+        lbImg.alt = img.alt;
+      }
+      if (lbCaption) lbCaption.textContent = img.alt;
+    };
+    const lbClose = () => {
+      if (!lb) return;
+      lb.hidden = true;
+      document.body.style.overflow = '';
+      lbReturnFocus?.focus();
+    };
+    lbItems.forEach((item, index) =>
+      item.addEventListener('click', () => {
+        if (!lb) return;
+        lbReturnFocus = item;
+        lb.hidden = false;
+        document.body.style.overflow = 'hidden';
+        lbShow(index);
+        (lb.querySelector('[data-l-lightbox-close]') as HTMLElement)?.focus();
+      })
+    );
+    lb?.querySelector('[data-l-lightbox-close]')?.addEventListener('click', lbClose);
+    lb?.querySelector('[data-l-lightbox-prev]')?.addEventListener('click', () => lbShow(lbIndex - 1));
+    lb?.querySelector('[data-l-lightbox-next]')?.addEventListener('click', () => lbShow(lbIndex + 1));
+    document.addEventListener('keydown', (event) => {
+      if (!lb || lb.hidden) return;
+      const rtl = document.documentElement.dir === 'rtl' || lb.closest('[dir]')?.getAttribute('dir') === 'rtl';
+      if (event.key === 'Escape') lbClose();
+      if (event.key === 'ArrowRight') lbShow(lbIndex + (rtl ? -1 : 1));
+      if (event.key === 'ArrowLeft') lbShow(lbIndex + (rtl ? 1 : -1));
     });
     document.querySelector('[data-l-appointment]')?.addEventListener('submit', (event) => {
       event.preventDefault();
