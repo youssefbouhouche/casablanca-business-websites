@@ -94,15 +94,17 @@ export default ({ config: _themeConfig = 'src/config.yaml' } = {}): AstroIntegra
             cfg.integrations?.find((e) => e?.name === '@astrojs/sitemap') !== undefined;
           const sitemapExists = fs.existsSync(sitemapFile);
 
-          // Robots policy: preview builds (default) disallow everything;
-          // production allows crawling and advertises the sitemap.
+          // Robots policy: preview pages carry noindex,nofollow in HTML, so
+          // robots.txt must ALLOW crawling for crawlers to read that
+          // directive; no sitemap is advertised in preview. Production
+          // allows crawling and advertises the sitemap when present.
           if (process.env.SITE_ENV === 'production') {
             const sitemapUrl = new URL(sitemapName, String(new URL(cfg.base, cfg.site)));
-            const lines = ['User-agent: *', 'Disallow: /decapcms/'];
+            const lines = ['User-agent: *', 'Allow: /'];
             if (hasIntegration && sitemapExists) lines.push('', `Sitemap: ${sitemapUrl}`);
             fs.writeFileSync(robotsTxtFileInOut, lines.join(os.EOL) + os.EOL, { encoding: 'utf8', flag: 'w' });
           } else {
-            fs.writeFileSync(robotsTxtFileInOut, ['User-agent: *', 'Disallow: /', ''].join(os.EOL), {
+            fs.writeFileSync(robotsTxtFileInOut, ['User-agent: *', 'Allow: /', ''].join(os.EOL), {
               encoding: 'utf8',
               flag: 'w',
             });

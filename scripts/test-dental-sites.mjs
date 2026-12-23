@@ -263,9 +263,14 @@ const sitemap = existsSync(sitemapPath) ? readFileSync(sitemapPath, 'utf8') : ''
 check('preview sitemap advertises no demo/concept pages', !/family-smile|demo-dental|oum-rabii/.test(sitemap));
 check('robots.txt generated', existsSync(join(root, 'dist', 'robots.txt')));
 const robots = readFileSync(join(root, 'dist', 'robots.txt'), 'utf8');
+// Preview and production both allow crawling: preview pages carry
+// noindex,nofollow in HTML, which crawlers must be able to read.
+// Preview must not advertise a sitemap.
 check(
   'robots matches build environment',
-  process.env.SITE_ENV === 'production' ? !robots.includes('Disallow: /\n') : robots.includes('Disallow: /')
+  robots.includes('Allow: /') &&
+    !robots.includes('Disallow: /') &&
+    (process.env.SITE_ENV === 'production' || !robots.includes('Sitemap:'))
 );
 
 console.log(failures ? `\n${failures} check(s) FAILED` : '\nAll dental site checks passed.');

@@ -72,8 +72,13 @@ Family Smile is the first dental-clinic concept. It is intentionally marked `con
   the sitemap lists only `published`, non-demo client pages, and
   robots.txt allows crawling and advertises the sitemap.
 - Any other `SITE_ENV` value (the default) is a preview build: no sitemap
-  is emitted and robots.txt disallows all crawling. Concept/demo clients
+  is emitted, pages carry `noindex, nofollow`, and robots.txt allows
+  crawling so crawlers can read that directive. Concept/demo clients
   are additionally `noindex` in their page metadata in every build.
+
+Node is pinned to 22.23.4 (`.nvmrc`, `.node-version`, CI). Cloudflare
+Pages ignores `.nvmrc`; set `NODE_VERSION=22.23.4` in each Pages
+project's environment variables.
 
 ## Per-client deployment (A8)
 
