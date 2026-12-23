@@ -41,6 +41,13 @@ if (clientSlug) {
     }
   }
 }
+// One accurate line describing the effective build configuration.
+// Values are non-secret build selectors only (slug, environment, origin).
+console.log(
+  `[factory] build target: ${clientSlug ? `client=${clientSlug}` : 'studio'} ` +
+    `SITE_ENV=${isProductionBuild ? 'production' : 'preview'} ` +
+    `SITE_URL=${process.env.SITE_URL || 'https://example.com (fallback)'}`
+);
 const sitemapFilter = (page: string): boolean => {
   if (!isProductionBuild) return false;
   const { pathname } = new URL(page);
