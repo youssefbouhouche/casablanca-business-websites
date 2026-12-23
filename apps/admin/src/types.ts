@@ -5,6 +5,7 @@ import type {
   LocalizedText,
   PaletteId,
   TemplateId,
+  CommercialConfig,
 } from '~/data/businesses/factory-types';
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
@@ -28,6 +29,7 @@ export interface ClientConfiguration {
     address: LocalizedText;
   };
   languages: Lang[];
+  commercial?: CommercialConfig;
 }
 
 export interface ClientRecord {

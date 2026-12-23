@@ -2,6 +2,8 @@ import { useState, type SyntheticEvent } from 'react';
 import { colorPalettes } from '~/config/color-palettes';
 import { designVariants } from '~/config/design-variants';
 import { templateRegistry, templatesForCategory } from '~/config/template-registry';
+import { featuresForNiche, packageIds, resolveEntitlements } from '~/config/features';
+import type { PackageId, SubscriptionStatus } from '~/config/features';
 import type { BusinessCategory, DesignVariantId, Lang, PaletteId, TemplateId } from '~/data/businesses/factory-types';
 import { createClientRecord, updateClientRecord } from '../lib/clients';
 import { categoryLabels, categoryOptions } from '../lib/categories';
@@ -26,6 +28,8 @@ interface FormState {
   addressFr: string;
   addressAr: string;
   languages: Lang[];
+  packageId: PackageId;
+  subscriptionStatus: SubscriptionStatus;
 }
 
 function initialForm(client: ClientRecord | null): FormState {
@@ -44,6 +48,8 @@ function initialForm(client: ClientRecord | null): FormState {
       addressFr: client.config.contact.address.fr,
       addressAr: client.config.contact.address.ar,
       languages: client.config.languages,
+      packageId: client.config.commercial?.packageId ?? 'essential',
+      subscriptionStatus: client.config.commercial?.subscriptionStatus ?? 'trial',
     };
   }
 
@@ -62,6 +68,8 @@ function initialForm(client: ClientRecord | null): FormState {
     addressFr: '',
     addressAr: '',
     languages: ['fr', 'ar'],
+    packageId: 'essential',
+    subscriptionStatus: 'trial',
   };
 }
 
@@ -173,6 +181,20 @@ export function ClientForm({ initialClient, onCancel }: ClientFormProps) {
         address: { fr: form.addressFr.trim(), ar: form.addressAr.trim() },
       },
       languages: form.languages,
+      commercial: {
+        packageId: form.packageId,
+        subscriptionStatus: form.subscriptionStatus,
+        addOns: initialClient?.config.commercial?.addOns,
+        disabled: initialClient?.config.commercial?.disabled,
+        audit: [
+          ...(initialClient?.config.commercial?.audit ?? []),
+          {
+            at: new Date().toISOString(),
+            actor: 'admin',
+            change: `package=${form.packageId} subscription=${form.subscriptionStatus}`,
+          },
+        ],
+      },
     };
 
     try {
@@ -421,6 +443,53 @@ export function ClientForm({ initialClient, onCancel }: ClientFormProps) {
             {saving ? 'Enregistrement…' : initialClient ? 'Enregistrer les modifications' : 'Créer le client'}
           </button>
         </div>
+        <fieldset>
+          <legend>Formule et fonctionnalités</legend>
+          <label>
+            Formule
+            <select
+              value={form.packageId}
+              onChange={(event) => updateField('packageId', event.target.value as PackageId)}
+            >
+              {packageIds.map((id) => (
+                <option key={id} value={id}>
+                  {id}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Abonnement
+            <select
+              value={form.subscriptionStatus}
+              onChange={(event) => updateField('subscriptionStatus', event.target.value as SubscriptionStatus)}
+            >
+              {(['trial', 'active', 'suspended', 'cancelled'] as SubscriptionStatus[]).map((status) => (
+                <option key={status} value={status}>
+                  {status}
+                </option>
+              ))}
+            </select>
+          </label>
+          <ul>
+            {featuresForNiche(form.category).map((feature) => {
+              const included = resolveEntitlements(
+                {
+                  packageId: form.packageId,
+                  subscriptionStatus: form.subscriptionStatus,
+                  addOns: initialClient?.config.commercial?.addOns,
+                  disabled: initialClient?.config.commercial?.disabled,
+                },
+                form.category
+              ).has(feature.id);
+              return (
+                <li key={feature.id}>
+                  {feature.label.fr} — {included ? 'inclus' : `formule ${feature.tier} requise`}
+                </li>
+              );
+            })}
+          </ul>
+        </fieldset>
       </form>
     </div>
   );

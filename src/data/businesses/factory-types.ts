@@ -277,6 +277,8 @@ export type SectionInstance = {
 export type DesignVariantId = DesignVariant;
 
 export type { PaletteId } from '~/config/color-palettes';
+import type { CommercialConfig } from '~/config/features';
+export type { CommercialConfig, FeatureId, PackageId, SubscriptionStatus } from '~/config/features';
 
 export interface WebsiteConfig {
   slug: string;
@@ -305,6 +307,7 @@ export interface WebsiteConfig {
     facebook?: string;
     tiktok?: string;
   };
+  commercial?: CommercialConfig;
   template: {
     id: TemplateId;
     version: string;

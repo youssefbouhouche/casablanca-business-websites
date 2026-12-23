@@ -1,6 +1,8 @@
 import { isPaletteId } from '~/config/color-palettes';
 import { designVariants } from '~/config/design-variants';
 import { templateRegistry } from '~/config/template-registry';
+import { isFeatureId, packageIds } from '~/config/features';
+import type { CommercialConfig } from '~/config/features';
 import type { BusinessCategory, DesignVariantId, Lang, TemplateId } from '~/data/businesses/factory-types';
 import { requireSupabase } from './supabase';
 import type { ClientConfiguration, ClientRecord, ClientStatus, Database, Json } from '../types';
@@ -51,6 +53,32 @@ function isCategory(value: unknown): value is BusinessCategory {
   );
 }
 
+function parseCommercial(value: unknown): CommercialConfig | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (!isObject(value)) throw new Error('Configuration commerciale invalide.');
+  const packageId = value.packageId;
+  const subscriptionStatus = value.subscriptionStatus;
+  if (typeof packageId !== 'string' || !(packageIds as readonly string[]).includes(packageId)) {
+    throw new Error('Formule commerciale invalide.');
+  }
+  if (!['trial', 'active', 'suspended', 'cancelled'].includes(String(subscriptionStatus))) {
+    throw new Error('Statut d’abonnement invalide.');
+  }
+  const featureList = (input: unknown) =>
+    Array.isArray(input)
+      ? input.filter((item): item is string => typeof item === 'string' && isFeatureId(item))
+      : undefined;
+  return {
+    packageId: packageId as CommercialConfig['packageId'],
+    subscriptionStatus: subscriptionStatus as CommercialConfig['subscriptionStatus'],
+    addOns: featureList(value.addOns) as CommercialConfig['addOns'],
+    disabled: featureList(value.disabled) as CommercialConfig['disabled'],
+    audit: Array.isArray(value.audit)
+      ? (value.audit.filter(isObject) as { at: string; actor: string; change: string }[])
+      : undefined,
+  };
+}
+
 export function parseClientConfiguration(value: Json): ClientConfiguration {
   if (!isObject(value)) throw new Error('Configuration client invalide.');
 
@@ -68,6 +96,7 @@ export function parseClientConfiguration(value: Json): ClientConfiguration {
   const whatsapp = contact ? readString(contact.whatsapp) : undefined;
   const email = contact ? readString(contact.email) : undefined;
   const languages = Array.isArray(value.languages) ? value.languages : null;
+  const commercial = parseCommercial(value.commercial);
 
   if (
     !businessName ||
@@ -95,6 +124,7 @@ export function parseClientConfiguration(value: Json): ClientConfiguration {
       address,
     },
     languages,
+    ...(commercial ? { commercial } : {}),
   };
 }
 
@@ -137,6 +167,17 @@ function serializeClientConfiguration(config: ClientConfiguration): Json {
       },
     },
     languages: config.languages,
+    ...(config.commercial
+      ? {
+          commercial: {
+            packageId: config.commercial.packageId,
+            subscriptionStatus: config.commercial.subscriptionStatus,
+            addOns: config.commercial.addOns ?? [],
+            disabled: config.commercial.disabled ?? [],
+            audit: config.commercial.audit ?? [],
+          },
+        }
+      : {}),
   };
 }
 
