@@ -102,7 +102,10 @@ for (const client of clients) {
     check(
       `${client.slug}: ${lang} has working treatment appointment links`,
       treatmentLinks.length === client.treatmentCount &&
-        treatmentLinks.every((link) => /href="#appointment"/.test(link) && /data-treatment="/.test(link))
+        treatmentLinks.every(
+          (link) =>
+            (/href="#appointment"/.test(link) || /href="[^"]*\/soins\//.test(link)) && /data-treatment="/.test(link)
+        )
     );
   }
   check(
@@ -218,7 +221,7 @@ check(
 check(
   'treatment cards are fully clickable with clear action labels',
   treatmentsSource.includes("class:list={['treatment-card', { featured: treatment.featured }]}") &&
-    treatmentsSource.includes('href="#appointment"') &&
+    treatmentsSource.includes('treatment-detail-pages') &&
     treatmentsSource.includes('data-treatment-link') &&
     treatmentsSource.includes('t.treatmentAction') &&
     localizationSource.includes("treatmentAction: 'Découvrir ce soin'") &&

@@ -9,6 +9,12 @@
 
 export type Lang = 'fr' | 'ar';
 
+import type { CommercialConfig } from '~/config/features';
+export type { CommercialConfig };
+
+/** Dental multi-page routes (M2). Treatment detail is entitlement-gated. */
+export type DentalPage = 'home' | 'a-propos' | 'soins' | 'equipe' | 'galerie' | 'infos-patient' | 'contact';
+
 export interface Localized<T> {
   fr: T;
   ar: T;
@@ -70,6 +76,11 @@ export interface Treatment {
   /** Only shown when the client supplied and approved it. */
   priceFrom?: { amount: number; currency: string };
   durationMinutes?: number;
+  /** URL slug for the detail page; defaults to id. */
+  slug?: string;
+  faq?: { question: LocalizedText; answer: LocalizedText }[];
+  relatedIds?: string[];
+  seo?: Localized<{ title: string; description: string }>;
 }
 
 export interface TeamMember {
@@ -171,6 +182,8 @@ export interface BusinessProfile {
   socialLinks?: { instagram?: string; facebook?: string; tiktok?: string; linkedin?: string };
   legalLinks?: { label: LocalizedText; href: string }[];
   theme: ThemeConfig;
+  /** Canonical commercial state (M1 registry). Absent = essential/trial. */
+  commercial?: CommercialConfig;
   seo: {
     /** Canonical origin once the client's domain exists, e.g. https://example.ma */
     domain?: string;

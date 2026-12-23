@@ -10,6 +10,14 @@ export function clientPath(slug: string, lang: Lang): string {
   return lang === 'ar' ? `/${slug}/ar/` : `/${slug}/`;
 }
 
+/** Dental multi-page route (studio slug-prefixed or client-root). */
+export function dentalPagePath(slug: string, lang: Lang, page = 'home', treatmentSlug?: string): string {
+  const localePath = lang === 'ar' ? '/ar' : '';
+  const pagePath = page === 'home' ? '' : `/${page}${treatmentSlug ? `/${treatmentSlug}` : ''}`;
+  if (isBuildTarget(slug)) return localePath || pagePath ? `${localePath}${pagePath}/` : '/';
+  return `/${slug}${localePath}${pagePath}/`;
+}
+
 /** Factory route owned by the restaurant template. */
 export function factoryPagePath(slug: string, lang: Lang, page = 'home'): string {
   const localePath = lang === 'ar' ? '/ar' : '';

@@ -1,6 +1,7 @@
 ---
 import type { BusinessProfile, Lang } from '~/data/businesses/types';
-import { ui } from '~/utils/localization';
+import { dentalPagePath, ui } from '~/utils/localization';
+import { isFeatureEnabled } from '~/config/features';
 
 interface Props {
   profile: BusinessProfile;
@@ -10,6 +11,7 @@ const { profile, lang } = Astro.props;
 const t = ui[lang];
 const intro = profile.dental.treatmentsIntro[lang];
 const treatments = [...profile.dental.treatments].sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+const detailEnabled = isFeatureEnabled(profile.commercial, 'dental-clinic', 'treatment-detail-pages');
 ---
 
 <section id="treatments">
@@ -26,7 +28,11 @@ const treatments = [...profile.dental.treatments].sort((a, b) => (a.order ?? 99)
         treatments.map((treatment, i) => (
           <a
             class:list={['treatment-card', { featured: treatment.featured }]}
-            href="#appointment"
+            href={
+              detailEnabled
+                ? dentalPagePath(profile.slug, lang, 'soins', treatment.slug ?? treatment.id)
+                : '#appointment'
+            }
             data-treatment-link
             data-treatment={treatment.name[lang]}
           >

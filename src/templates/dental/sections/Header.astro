@@ -1,20 +1,23 @@
 ---
-import type { BusinessProfile, Lang } from '~/data/businesses/types';
-import { clientPath, ui } from '~/utils/localization';
+import type { BusinessProfile, DentalPage, Lang } from '~/data/businesses/types';
+import { clientPath, dentalPagePath, ui } from '~/utils/localization';
 
 interface Props {
   profile: BusinessProfile;
   lang: Lang;
+  page?: DentalPage;
+  treatmentSlug?: string;
 }
-const { profile, lang } = Astro.props;
+const { profile, lang, page = 'home', treatmentSlug } = Astro.props;
 const t = ui[lang];
-const nav = [
-  { href: '#top', label: t.nav.home },
-  { href: '#about', label: t.nav.about },
-  { href: '#treatments', label: t.nav.treatments },
-  { href: '#team', label: t.nav.team },
-  { href: '#gallery', label: t.nav.gallery },
-  { href: '#contact', label: t.nav.contact },
+const nav: { page: DentalPage; label: string }[] = [
+  { page: 'home', label: t.nav.home },
+  { page: 'a-propos', label: t.nav.about },
+  { page: 'soins', label: t.nav.treatments },
+  { page: 'equipe', label: t.nav.team },
+  { page: 'galerie', label: t.nav.gallery },
+  { page: 'infos-patient', label: lang === 'ar' ? 'معلومات المريض' : 'Infos patient' },
+  { page: 'contact', label: t.nav.contact },
 ];
 ---
 
@@ -39,8 +42,11 @@ const nav = [
 
     <nav class="main-nav" id="dental-nav" aria-label={t.mainNav} data-main-nav>
       {
-        nav.map((item, i) => (
-          <a href={item.href} aria-current={i === 0 ? 'page' : undefined}>
+        nav.map((item) => (
+          <a
+            href={dentalPagePath(profile.slug, lang, item.page)}
+            aria-current={page === item.page || (item.page === 'soins' && treatmentSlug) ? 'page' : undefined}
+          >
             {item.label}
           </a>
         ))
@@ -49,11 +55,22 @@ const nav = [
 
     <div class="header-actions">
       <div class="lang-switch" aria-label="FR / AR">
-        <a href={clientPath(profile.slug, 'fr')} aria-current={lang === 'fr' ? 'true' : undefined} hreflang="fr">FR</a>
+        <a
+          href={dentalPagePath(profile.slug, 'fr', page, treatmentSlug)}
+          aria-current={lang === 'fr' ? 'true' : undefined}
+          hreflang="fr">FR</a
+        >
         <span aria-hidden="true">/</span>
-        <a href={clientPath(profile.slug, 'ar')} aria-current={lang === 'ar' ? 'true' : undefined} hreflang="ar">AR</a>
+        <a
+          href={dentalPagePath(profile.slug, 'ar', page, treatmentSlug)}
+          aria-current={lang === 'ar' ? 'true' : undefined}
+          hreflang="ar">AR</a
+        >
       </div>
-      <a class="btn btn-primary btn-small header-cta" href="#appointment">{t.appointment}</a>
+      <a
+        class="btn btn-primary btn-small header-cta"
+        href={`${dentalPagePath(profile.slug, lang, 'contact')}#appointment`}>{t.appointment}</a
+      >
     </div>
   </div>
 </header>

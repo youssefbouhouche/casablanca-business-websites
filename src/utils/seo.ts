@@ -1,7 +1,7 @@
 import type { BusinessProfile, Lang } from '~/data/businesses/types';
 import type { WebsiteConfig, WebsitePage } from '~/data/businesses/factory-types';
 import { getSection, isFactoryPageEnabled } from '~/data/businesses/factory-types';
-import { clientPath, factoryPagePath } from '~/utils/localization';
+import { clientPath, dentalPagePath, factoryPagePath } from '~/utils/localization';
 import { restaurantPageHref } from '~/utils/restaurant';
 import { normalizePhone } from '~/utils/whatsapp';
 
@@ -16,9 +16,23 @@ export function absoluteUrl(path: string, domain?: string, site?: URL | string):
 }
 
 /** Per-client, per-language metadata. Demo/concept sites are noindex. */
-export function dentalMetadata(profile: BusinessProfile, lang: Lang, site?: URL | string) {
-  const seo = profile.seo[lang];
-  const canonical = absoluteUrl(clientPath(profile.slug, lang), profile.seo.domain, site);
+export function dentalMetadata(
+  profile: BusinessProfile,
+  lang: Lang,
+  site?: URL | string,
+  page: { page?: string; treatmentSlug?: string; title?: string; description?: string } = {}
+) {
+  const base = profile.seo[lang];
+  const seo = {
+    ...base,
+    title: page.title ?? base.title,
+    description: page.description ?? base.description,
+  };
+  const canonical = absoluteUrl(
+    dentalPagePath(profile.slug, lang, page.page ?? 'home', page.treatmentSlug),
+    profile.seo.domain,
+    site
+  );
   const isPreview = profile.isDemo || profile.status === 'concept' || profile.status === 'demo';
   return {
     title: seo.title,

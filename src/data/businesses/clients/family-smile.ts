@@ -31,6 +31,7 @@ export const familySmile: BusinessProfile = {
     city: { fr: 'Casablanca', ar: 'الدار البيضاء' },
   },
   openingHours: [],
+  commercial: { packageId: 'business', subscriptionStatus: 'trial' },
   theme: {
     variant: 'ivory-clinical-luxury',
     palette: 'ivory-forest',
