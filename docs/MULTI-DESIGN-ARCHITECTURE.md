@@ -1221,3 +1221,22 @@ still point at the audited dead layer until the owner decides those
 items; the old Classic rendering path remains the only rendering
 path and stays selectable until §8.3 checks pass on a new
 implementation and the owner approves retirement.
+
+## 12. D1.1 verification record (2026-12-24)
+
+See `docs/D1.1-VERIFICATION.md` for the full evidence. Summary:
+screenshot regression remains NOT VERIFIED (no supported browser
+available; system Chromium policy-blocked; official Playwright
+download failed with gateway 400 and its runtime approval timed
+out). A clean-baseline rebuild corrected one D1 claim: Layout CSS
+had gained an unused `.sticky` utility from Tailwind scanning the
+new documents; excluding D1 documents/tests from Tailwind source
+detection makes Layout CSS byte-identical to the clean baseline.
+Font binaries were inspected directly (family, weight, cmap,
+copyright, OFL licence URL in every file); Inter copyright corrected
+to 2016. The Arabic font-stack rename (phantom Noto Naskh → shipped
+but unloaded-in-dental/restaurant IBM Plex Sans Arabic) is presented
+as owner Option A (restore baseline stack as documented legacy
+exception) vs Option B (load the real Arabic font, visual change) —
+neither implemented in D1.1, decision outstanding. D1 is not marked
+accepted; D2 not started.

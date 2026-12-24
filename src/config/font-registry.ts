@@ -55,7 +55,7 @@ export const fontFamilies: Record<FontFamilyId, FontFamily> = {
     id: 'inter',
     family: 'Inter',
     license: 'SIL OFL 1.1',
-    copyright: 'Copyright 2016-2020 The Inter Project Authors',
+    copyright: 'Copyright 2016 The Inter Project Authors',
     source: 'https://github.com/rsms/inter (via Fontsource / Astro fonts API)',
     scripts: ['latin'],
     files: [

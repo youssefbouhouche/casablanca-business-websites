@@ -1,5 +1,16 @@
 @import 'tailwindcss';
 
+/* The D1 architecture/audit documents and direction tests are not
+   template sources: excluding them prevents words in prose from emitting
+   unused utility rules into the shipped stylesheet. Added in D1.1
+   after the clean-baseline comparison found an unused .sticky rule
+   generated from architecture-document wording. */
+@source not "../../../docs/MULTI-DESIGN-ARCHITECTURE.md";
+@source not "../../../docs/DEAD-CODE-AUDIT-D1.md";
+@source not "../../../docs/FONT-LICENSES.md";
+@source not "../../../docs/D1.1-VERIFICATION.md";
+@source not "../../../scripts/test-design-directions.mjs";
+
 @plugin "@tailwindcss/typography";
 
 /* shadcn/ui-compatible tokens derived from the --aw-* variables. */
