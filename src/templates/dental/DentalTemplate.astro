@@ -170,8 +170,20 @@ const arHref = absoluteUrl(dentalPagePath(profile.slug, 'ar', page, treatmentSlu
           <section>
             <div class="wrap">
               <h1>{pageTitles['infos-patient'][lang]}</h1>
-              <p class="lead">{profile.dental.appointment.copy[lang].intro}</p>
-              <p>{ui[lang].form.disclaimer}</p>
+              <p class="lead">
+                {lang === 'ar'
+                  ? 'للحصول على معلومات حول الزيارة أو لطلب موعد، يرجى التواصل مع المركز مباشرة عبر الهاتف أو واتساب. طلب الموعد لا يُعد موعداً مؤكداً إلا بعد رد المركز.'
+                  : 'Pour toute information sur votre visite ou pour demander un rendez-vous, contactez directement le cabinet par téléphone ou WhatsApp. Une demande ne vaut pas rendez-vous confirmé tant que le cabinet ne l’a pas validée.'}
+              </p>
+              <p>
+                {profile.openingHours.length > 0
+                  ? `${ui[lang].hours} : ${profile.openingHours
+                      .filter((h) => !h.closed)
+                      .map((h) => `${ui[lang].days[h.day]} ${h.opens} – ${h.closes}`)
+                      .join(' · ')}`
+                  : ui[lang].hoursUnknown}
+              </p>
+              {profile.isDemo && <p>{ui[lang].demoBanner}</p>}
               <p>
                 <a class="btn btn-primary" href={`${dentalPagePath(profile.slug, lang, 'contact')}#appointment`}>
                   {ui[lang].appointment}
@@ -183,7 +195,7 @@ const arHref = absoluteUrl(dentalPagePath(profile.slug, 'ar', page, treatmentSlu
           <Appointment profile={profile} lang={lang} />
         )
       }
-      <LocationAndFooter profile={profile} lang={lang} />
+      <LocationAndFooter profile={profile} lang={lang} page={page} />
     </main>
     {
       profile.contact.whatsapp && (

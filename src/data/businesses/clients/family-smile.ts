@@ -41,34 +41,33 @@ export const familySmile: BusinessProfile = {
       title: 'Centre Dentaire Family Smile — Dentisterie à Casablanca',
       ogImage: 'https://images.unsplash.com/photo-1606811971618-4486d14f3f99?auto=format&fit=crop&w=1200&h=630&q=85',
       description:
-        'Le Centre Dentaire Family Smile, associé au Dr Oussama El Kacemi, vous accueille à Casablanca. Contactez le cabinet pour obtenir des informations et organiser votre visite.',
+        'Page de démonstration du Centre Dentaire Family Smile à Casablanca. Informations provisoires, à confirmer avec le cabinet avant publication.',
     },
     ar: {
       title: 'مركز Family Smile لطب الأسنان — الدار البيضاء',
       ogImage: 'https://images.unsplash.com/photo-1606811971618-4486d14f3f99?auto=format&fit=crop&w=1200&h=630&q=85',
       description:
-        'يستقبلكم مركز Family Smile لطب الأسنان المرتبط بالدكتور أسامة القاسمي بمدينة الدار البيضاء. اتصلوا بالمركز للحصول على المعلومات وتنظيم موعد.',
+        'صفحة تجريبية لمركز Family Smile لطب الأسنان بالدار البيضاء. معلومات مؤقتة يجب تأكيدها مع المركز قبل النشر.',
     },
   },
   dental: {
     hero: {
       fr: {
-        eyebrow: 'Votre sourire, notre priorité',
-        headline: 'Un sourire en confiance, à chaque étape.',
+        eyebrow: 'Centre dentaire · Casablanca — démonstration',
+        headline: 'Centre Dentaire Family Smile',
         intro:
-          'Le Centre Dentaire Family Smile, associé au Dr Oussama El Kacemi, vous accueille à Casablanca. Contactez le cabinet pour obtenir des informations et organiser votre visite.',
+          'Présentation de démonstration du cabinet. Les informations de cette page sont provisoires et doivent être confirmées avec le cabinet avant toute publication.',
         primaryCta: 'Prendre rendez-vous',
         secondaryCta: 'Découvrir nos soins',
-        trustNote: 'Une attention sincère. Le sens du détail.',
+        trustNote: 'Informations provisoires — à confirmer avec le cabinet.',
       },
       ar: {
-        eyebrow: 'ابتسامتكم أولويتنا',
-        headline: 'ابتسامتك تستحق عناية واهتماماً.',
-        intro:
-          'يستقبلكم مركز Family Smile لطب الأسنان المرتبط بالدكتور أسامة القاسمي بمدينة الدار البيضاء. اتصلوا بالمركز للحصول على المعلومات وتنظيم موعد.',
+        eyebrow: 'مركز طب الأسنان · الدار البيضاء — عرض تجريبي',
+        headline: 'مركز Family Smile لطب الأسنان',
+        intro: 'عرض تجريبي للمركز. معلومات هذه الصفحة مؤقتة ويجب تأكيدها مع المركز قبل أي نشر.',
         primaryCta: 'احجز موعداً',
         secondaryCta: 'اكتشف علاجاتنا',
-        trustNote: 'عناية شخصية. اهتمام بالتفاصيل.',
+        trustNote: 'معلومات مؤقتة — يجب تأكيدها مع المركز.',
       },
     },
     heroImage: {
@@ -111,13 +110,13 @@ export const familySmile: BusinessProfile = {
       copy: {
         fr: {
           kicker: 'Le cabinet',
-          title: 'Un cabinet pensé pour votre confort',
+          title: 'Présentation du cabinet',
           short: 'Une expérience de soin de qualité commence par une écoute attentive et des explications claires.',
           long: 'Contactez le cabinet pour en savoir plus sur le centre, ses services et les modalités de votre visite. Les informations de cette page de démonstration seront confirmées avec le cabinet avant publication.',
         },
         ar: {
           kicker: 'عن المركز',
-          title: 'مركز صُمم لراحتكم',
+          title: 'تقديم المركز',
           short: 'تجربة علاج جيدة تبدأ بإصغاء حقيقي وشروحات واضحة.',
           long: 'اتصلوا بالمركز لمعرفة المزيد عن خدماته وطريقة تنظيم زيارتكم. سيتم تأكيد معلومات هذه الصفحة التجريبية مع المركز قبل النشر.',
         },
@@ -193,7 +192,7 @@ export const familySmile: BusinessProfile = {
       {
         id: 'dr-el-kacemi',
         order: 1,
-        name: { fr: 'Dr Oussama El Kacemi', ar: 'الدكتور أسامة القاسمي' },
+        name: { fr: 'Dr Oussama El Kacemi (à confirmer)', ar: 'الدكتور أسامة القاسمي (يجب التأكيد)' },
         title: { fr: 'Praticien associé au centre', ar: 'طبيب مرتبط بالمركز' },
         bio: {
           fr: 'Informations de démonstration — le parcours, les spécialités et les disponibilités seront confirmés avec le cabinet avant publication.',
@@ -211,10 +210,10 @@ export const familySmile: BusinessProfile = {
     galleryIntro: {
       fr: {
         kicker: 'L’univers du centre',
-        title: 'La confiance se ressent avant le premier rendez-vous',
-        intro: 'Une atmosphère lumineuse et une attention portée à chaque détail.',
+        title: 'Photographies de démonstration',
+        intro: 'Images de démonstration, à remplacer par les photographies réelles du cabinet.',
       },
-      ar: { kicker: 'أجواء المركز', title: 'كل تفصيل يصنع فرقاً', intro: 'بيئة مشرقة واهتمام بالتفاصيل.' },
+      ar: { kicker: 'أجواء المركز', title: 'صور تجريبية', intro: 'صور تجريبية تُستبدل بصور المركز الحقيقية.' },
     },
     gallery: [
       {
@@ -250,8 +249,8 @@ export const familySmile: BusinessProfile = {
     ],
     whyChooseUs: {
       copy: {
-        fr: { kicker: 'Notre approche', title: 'Pourquoi nous choisir' },
-        ar: { kicker: 'مقاربتنا', title: 'لماذا تختاروننا' },
+        fr: { kicker: 'Notre approche', title: 'Informations sur le cabinet' },
+        ar: { kicker: 'مقاربتنا', title: 'معلومات عن المركز' },
       },
       items: [
         {

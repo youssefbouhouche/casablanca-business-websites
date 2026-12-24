@@ -1,11 +1,12 @@
 ---
-import type { BusinessProfile, Lang } from '~/data/businesses/types';
-import { clientPath, ui } from '~/utils/localization';
+import type { BusinessProfile, DentalPage, Lang } from '~/data/businesses/types';
+import { clientPath, dentalPagePath, ui } from '~/utils/localization';
 import { telHref, whatsappHref } from '~/utils/whatsapp';
 
 interface Props {
   profile: BusinessProfile;
   lang: Lang;
+  page?: DentalPage;
 }
 const { profile, lang } = Astro.props;
 const t = ui[lang];
@@ -102,11 +103,16 @@ const socials = Object.entries(profile.socialLinks ?? {}).filter(([, href]) => h
       <nav aria-label={t.mainNav}>
         <span class="detail-label">{t.nav.home}</span>
         <ul class="footer-links">
-          <li><a href="#about">{t.nav.about}</a></li>
-          <li><a href="#treatments">{t.nav.treatments}</a></li>
-          <li><a href="#team">{t.nav.team}</a></li>
-          <li><a href="#gallery">{t.nav.gallery}</a></li>
-          <li><a href="#appointment">{t.appointment}</a></li>
+          <li><a href={dentalPagePath(profile.slug, lang, 'a-propos')}>{t.nav.about}</a></li>
+          <li><a href={dentalPagePath(profile.slug, lang, 'soins')}>{t.nav.treatments}</a></li>
+          <li><a href={dentalPagePath(profile.slug, lang, 'equipe')}>{t.nav.team}</a></li>
+          <li><a href={dentalPagePath(profile.slug, lang, 'galerie')}>{t.nav.gallery}</a></li>
+          <li>
+            <a href={dentalPagePath(profile.slug, lang, 'infos-patient')}
+              >{lang === 'ar' ? 'معلومات المريض' : 'Infos patient'}</a
+            >
+          </li>
+          <li><a href={`${dentalPagePath(profile.slug, lang, 'contact')}#appointment`}>{t.appointment}</a></li>
         </ul>
       </nav>
       <div>
@@ -146,7 +152,7 @@ const socials = Object.entries(profile.socialLinks ?? {}).filter(([, href]) => h
     </div>
     <div class="footer-bottom">
       <span>© {year} {profile.businessName[lang]}. {t.rights}</span>
-      <a href="#top">{t.backToTop} ↑</a>
+      <a href={dentalPagePath(profile.slug, lang)}>{t.backToTop} ↑</a>
     </div>
   </div>
 </footer>

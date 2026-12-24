@@ -1,5 +1,6 @@
 ---
 import type { BusinessProfile, Lang } from '~/data/businesses/types';
+import { isFeatureEnabled } from '~/config/features';
 
 interface Props {
   profile: BusinessProfile;
@@ -7,7 +8,10 @@ interface Props {
 }
 const { profile, lang } = Astro.props;
 const why = profile.dental.whyChooseUs;
-const testimonials = profile.dental.testimonials ?? [];
+const testimonials =
+  !profile.isDemo && isFeatureEnabled(profile.commercial, 'dental-clinic', 'reviews-integration')
+    ? (profile.dental.testimonials ?? [])
+    : [];
 const tIntro = profile.dental.testimonialsIntro?.[lang];
 ---
 
