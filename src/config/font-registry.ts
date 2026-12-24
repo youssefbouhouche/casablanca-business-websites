@@ -288,11 +288,13 @@ export const fontPairings: Record<FontPairingId, FontPairing> = {
     status: 'legacy',
     notes:
       "Today's dental/restaurant stacks: Georgia headings, Inter body, system Arabic. " +
-      "The previous stack named 'Noto Naskh Arabic', which was never shipped or loaded (phantom reference); " +
-      'D1 replaces that name with the shipped IBM Plex Sans Arabic family name in the stack without adding ' +
-      'any @font-face loading to dental/restaurant, so Arabic continues to render in the same system fallback ' +
-      'as before (screenshot-verified). Actually loading an Arabic font in those templates changes typography ' +
-      'and belongs to the direction milestones (D2+), with owner review.',
+      "The stack names 'Noto Naskh Arabic', which is not shipped or loaded anywhere in the project " +
+      '(phantom family name; Arabic renders in Segoe UI/Tahoma/Arial system fallback). ' +
+      'Owner-approved Option A (D1.1, 2026-12-24): this exact baseline stack is preserved as a ' +
+      'temporary Classic compatibility exception for zero-regression. It is not an approved or ' +
+      'verified pairing and must not be selected for new directions. Replacement with a real ' +
+      'loaded Arabic font (e.g. the shipped IBM Plex Sans Arabic files) belongs to a separately ' +
+      'approved design-direction milestone with screenshot review of the typography change.',
   },
 };
 

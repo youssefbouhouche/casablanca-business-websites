@@ -1240,3 +1240,12 @@ as owner Option A (restore baseline stack as documented legacy
 exception) vs Option B (load the real Arabic font, visual change) —
 neither implemented in D1.1, decision outstanding. D1 is not marked
 accepted; D2 not started.
+
+Owner decision recorded: Option A approved and implemented in the
+D1.1 final verification commit — exact baseline Arabic stack
+restored in the four dental/restaurant legacy variants as a
+documented temporary compatibility exception, not an approved
+pairing; real loaded Arabic font deferred to a separately approved
+direction milestone. Authorized Playwright retry failed again
+(gateway HTTP 400, exit 1); screenshot regression remains NOT
+VERIFIED. See `docs/D1.1-VERIFICATION.md` final update.

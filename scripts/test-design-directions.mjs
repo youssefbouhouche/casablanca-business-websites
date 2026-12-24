@@ -77,10 +77,22 @@ check('legacy token presets preserved (dental variants still differ)', () => {
   for (const id of LEGACY) assert.equal(designDirections[id].tokenPreset, id);
 });
 
-check('no phantom font references in variant stacks', () => {
-  for (const variant of Object.values(designVariants)) {
-    assert.ok(!variant.fonts.arabic.includes('Noto Naskh'), variant.variant);
-    assert.ok(variant.fonts.arabic.includes('IBM Plex Sans Arabic'), variant.variant);
+check('Option A: exact baseline Arabic stack restored, legacy exception only', () => {
+  // Owner-approved D1.1 Option A: the four dental/restaurant legacy
+  // variants keep the exact baseline stack (phantom 'Noto Naskh
+  // Arabic' name, system-fallback rendering) as a documented
+  // temporary Classic compatibility exception. Beauty keeps its
+  // loaded IBM Plex Sans Arabic stack.
+  const baselineStack = "'Noto Naskh Arabic', 'Segoe UI', Tahoma, Arial, sans-serif";
+  for (const id of ['ivory-clinical-luxury', 'modern-clinical', 'family-dental-care', 'restaurant-editorial']) {
+    assert.equal(designVariants[id].fonts.arabic, baselineStack, id);
+  }
+  assert.equal(designVariants['beauty-modern'].fonts.arabic, "'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif");
+  // The legacy stack is not an approved/verified pairing.
+  assert.equal(fontPairings['legacy-system'].status, 'legacy');
+  assert.equal(fontPairings['legacy-system'].arabic, 'system');
+  for (const pairing of Object.values(fontPairings)) {
+    if (pairing.status === 'approved') assert.notEqual(pairing.arabic, 'system', pairing.id);
   }
 });
 

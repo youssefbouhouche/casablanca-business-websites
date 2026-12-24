@@ -51,13 +51,22 @@ export interface ResolvedTheme {
 }
 
 export const designVariants: Record<DesignVariant, DesignVariantConfig> = {
+  // Legacy Arabic stacks below name 'Noto Naskh Arabic', which is not
+  // shipped or loaded by this project: Arabic renders in system
+  // fallback. This is the owner-approved Option A temporary Classic
+  // compatibility exception (D1.1, 2026-12-24), preserved for
+  // zero-regression. It is NOT an approved font pairing (see
+  // font-registry.ts 'legacy-system'); replacement with a real loaded
+  // Arabic font belongs to a separately approved direction milestone.
+  // Beauty ('beauty-modern') is unaffected: it loads IBM Plex Sans
+  // Arabic via @font-face in beauty.css.
   'ivory-clinical-luxury': {
     variant: 'ivory-clinical-luxury',
     name: 'Ivoire clinique luxe',
     fonts: {
       heading: "Georgia, 'Times New Roman', serif",
       body: "var(--font-inter), 'Segoe UI', Arial, sans-serif",
-      arabic: "'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif",
+      arabic: "'Noto Naskh Arabic', 'Segoe UI', Tahoma, Arial, sans-serif",
     },
     radius: '2px',
     buttonStyle: 'square',
@@ -71,7 +80,7 @@ export const designVariants: Record<DesignVariant, DesignVariantConfig> = {
     fonts: {
       heading: "Georgia, 'Times New Roman', serif",
       body: "var(--font-inter), 'Segoe UI', Arial, sans-serif",
-      arabic: "'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif",
+      arabic: "'Noto Naskh Arabic', 'Segoe UI', Tahoma, Arial, sans-serif",
     },
     radius: '10px',
     buttonStyle: 'soft',
@@ -84,7 +93,7 @@ export const designVariants: Record<DesignVariant, DesignVariantConfig> = {
     fonts: {
       heading: "Georgia, 'Times New Roman', serif",
       body: "var(--font-inter), 'Segoe UI', Arial, sans-serif",
-      arabic: "'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif",
+      arabic: "'Noto Naskh Arabic', 'Segoe UI', Tahoma, Arial, sans-serif",
     },
     radius: '16px',
     buttonStyle: 'pill',
@@ -97,7 +106,7 @@ export const designVariants: Record<DesignVariant, DesignVariantConfig> = {
     fonts: {
       heading: "Georgia, 'Times New Roman', serif",
       body: "var(--font-inter), 'Segoe UI', Arial, sans-serif",
-      arabic: "'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif",
+      arabic: "'Noto Naskh Arabic', 'Segoe UI', Tahoma, Arial, sans-serif",
     },
     radius: '8px',
     buttonStyle: 'soft',
