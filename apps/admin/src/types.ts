@@ -1,5 +1,6 @@
 import type {
   BusinessCategory,
+  DesignDirectionId,
   DesignVariantId,
   Lang,
   LocalizedText,
@@ -21,6 +22,15 @@ export interface ClientConfiguration {
   design: {
     variant: DesignVariantId;
     palette: PaletteId;
+    /** D1: recorded direction choice. Recording a direction here does
+     *  not publish it — the public site does not read the CMS (D-7). */
+    direction?: DesignDirectionId;
+    /** Token overrides, preserved round-trip (previously dropped). */
+    fonts?: { heading: string; body: string; arabic: string };
+    radius?: string;
+    buttonStyle?: 'square' | 'soft' | 'pill';
+    sectionSpacing?: 'compact' | 'regular' | 'spacious';
+    imageTreatment?: 'natural' | 'warm' | 'cool';
   };
   contact: {
     phone: string;

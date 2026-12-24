@@ -1,4 +1,6 @@
+import { validateDesignConfig } from '~/config/design-variants';
 import { sectionRegistry } from '~/config/section-registry';
+import { isClientBuild } from '~/utils/build-target';
 import { templateRegistry } from '~/config/template-registry';
 import type { WebsiteConfig } from '~/data/businesses/factory-types';
 
@@ -23,6 +25,12 @@ export function validateFactoryConfig(config: WebsiteConfig): string[] {
   }
   if (!template.supportedCategories.includes(config.category)) {
     errors.push(at(`template "${config.template.id}" does not support category "${config.category}"`));
+  }
+
+  // Design compatibility (D1/D-4/D-5). Prefixed so assertFactoryConfigs
+  // can apply studio-fail vs client-fallback-with-warning semantics.
+  for (const designError of validateDesignConfig(config.template.id, config.design)) {
+    errors.push(at(`design: ${designError}`));
   }
 
   const seen = new Set<string>();
@@ -51,5 +59,18 @@ export function assertFactoryConfigs(configs: WebsiteConfig[]): void {
     slugs.add(config.slug);
     errors.push(...validateFactoryConfig(config));
   }
-  if (errors.length) throw new Error(`Invalid factory configuration(s):\n- ${errors.join('\n- ')}`);
+  // D-5: design errors fail studio builds; in a client build they are
+  // reported as visible warnings and resolveDesign() applies the
+  // explicit template-default fallback at render time. All other
+  // configuration errors fail every build, as before.
+  const designErrors = errors.filter((error) => error.includes(': design: '));
+  const fatalErrors = errors.filter((error) => !error.includes(': design: '));
+  if (isClientBuild && designErrors.length > 0) {
+    console.warn(
+      `[design] WARNING: invalid design configuration in client build:\n- ${designErrors.join('\n- ')}\n` +
+        'The explicit template-default fallback will be used (see resolveDesign).'
+    );
+  }
+  const toThrow = isClientBuild ? fatalErrors : errors;
+  if (toThrow.length) throw new Error(`Invalid factory configuration(s):\n- ${toThrow.join('\n- ')}`);
 }

@@ -9,6 +9,13 @@ export interface SectionDefinition {
   optionalFields: string[];
   editorKind: 'single' | 'list';
   componentKey: string;
+  /**
+   * Layout ids a design direction may select for this section
+   * (D1 foundation; declarative metadata — templates do not consume
+   * layouts until the direction milestones D2+). The first layout is
+   * the current/legacy composition where one exists.
+   */
+  layouts: string[];
 }
 
 export const sectionRegistry: Record<SectionId, SectionDefinition> = {
@@ -21,6 +28,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     optionalFields: ['logo', 'navigation'],
     editorKind: 'single',
     componentKey: 'SharedHeader',
+    layouts: ['standard', 'minimal', 'centred', 'compact'],
   },
   hero: {
     id: 'hero',
@@ -31,6 +39,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     optionalFields: ['eyebrow', 'secondaryCta'],
     editorKind: 'single',
     componentKey: 'SharedHero',
+    layouts: ['split', 'typographic', 'full-bleed', 'framed-arch', 'collage'],
   },
   intro: {
     id: 'intro',
@@ -41,6 +50,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     optionalFields: ['kicker', 'image'],
     editorKind: 'single',
     componentKey: 'SharedIntro',
+    layouts: ['split', 'editorial', 'stacked'],
   },
   experiences: {
     id: 'experiences',
@@ -51,6 +61,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     optionalFields: ['kicker', 'intro', 'image'],
     editorKind: 'list',
     componentKey: 'RestaurantExperiences',
+    layouts: ['grid', 'editorial-rows'],
   },
   'signature-dishes': {
     id: 'signature-dishes',
@@ -61,16 +72,18 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     optionalFields: ['kicker', 'intro', 'menuCta', 'popular'],
     editorKind: 'list',
     componentKey: 'RestaurantSignatureDishes',
+    layouts: ['cards', 'editorial-rows', 'framed-cards'],
   },
   gallery: {
     id: 'gallery',
     name: 'Gallery',
     scope: 'common',
-    supportedTemplates: ['restaurant-cafe', 'beauty-salon'],
+    supportedTemplates: ['dental-clinic', 'restaurant-cafe', 'beauty-salon'],
     requiredFields: ['title', 'images'],
     optionalFields: ['intro'],
     editorKind: 'list',
     componentKey: 'SharedGallery',
+    layouts: ['grid', 'masonry', 'sequence', 'arch-grid'],
   },
   testimonials: {
     id: 'testimonials',
@@ -81,6 +94,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     optionalFields: ['kicker', 'intro', 'disclaimer', 'rating', 'source'],
     editorKind: 'list',
     componentKey: 'RestaurantTestimonials',
+    layouts: ['cards', 'strip'],
   },
   'opening-hours': {
     id: 'opening-hours',
@@ -91,6 +105,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     optionalFields: ['unknownText'],
     editorKind: 'list',
     componentKey: 'SharedOpeningHours',
+    layouts: ['list', 'panel'],
   },
   location: {
     id: 'location',
@@ -101,6 +116,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     optionalFields: ['mapsUrl', 'coordinates'],
     editorKind: 'single',
     componentKey: 'SharedLocation',
+    layouts: ['split', 'panel'],
   },
   contact: {
     id: 'contact',
@@ -111,6 +127,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     optionalFields: ['email', 'whatsapp', 'whatsappMessage'],
     editorKind: 'single',
     componentKey: 'SharedContact',
+    layouts: ['split', 'panel', 'minimal'],
   },
   'social-links': {
     id: 'social-links',
@@ -121,6 +138,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     optionalFields: ['title'],
     editorKind: 'list',
     componentKey: 'SharedSocialLinks',
+    layouts: ['row', 'prominent'],
   },
   menu: {
     id: 'menu',
@@ -131,6 +149,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     optionalFields: ['intro', 'price', 'popular'],
     editorKind: 'list',
     componentKey: 'RestaurantMenu',
+    layouts: ['list', 'cards', 'framed-panels'],
   },
   reservation: {
     id: 'reservation',
@@ -141,6 +160,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     optionalFields: ['intro'],
     editorKind: 'single',
     componentKey: 'RestaurantReservation',
+    layouts: ['panel', 'split'],
   },
   'beauty-services': {
     id: 'beauty-services',
@@ -151,6 +171,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     optionalFields: ['intro', 'price', 'durationMinutes'],
     editorKind: 'list',
     componentKey: 'BeautyServices',
+    layouts: ['price-list', 'cards', 'ritual-groups'],
   },
   'beauty-team': {
     id: 'beauty-team',
@@ -161,6 +182,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     optionalFields: ['intro', 'photo'],
     editorKind: 'list',
     componentKey: 'BeautyTeam',
+    layouts: ['cards', 'portraits', 'profiles'],
   },
   'beauty-appointment': {
     id: 'beauty-appointment',
@@ -171,6 +193,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     optionalFields: ['intro'],
     editorKind: 'single',
     componentKey: 'BeautyAppointment',
+    layouts: ['panel', 'split'],
   },
   promotion: {
     id: 'promotion',
@@ -181,6 +204,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     optionalFields: [],
     editorKind: 'single',
     componentKey: 'BeautyPromotion',
+    layouts: ['band', 'panel'],
   },
   footer: {
     id: 'footer',
@@ -191,6 +215,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     optionalFields: ['legalLinks', 'socialLinks'],
     editorKind: 'single',
     componentKey: 'SharedFooter',
+    layouts: ['columns', 'minimal', 'centred', 'pattern-band'],
   },
 };
 

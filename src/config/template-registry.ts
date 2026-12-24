@@ -1,5 +1,11 @@
 import type { PaletteId } from './color-palettes';
-import type { BusinessCategory, DesignVariantId, SectionId, TemplateId } from '~/data/businesses/factory-types';
+import type {
+  BusinessCategory,
+  DesignDirectionId,
+  DesignVariantId,
+  SectionId,
+  TemplateId,
+} from '~/data/businesses/factory-types';
 
 export interface TemplateDefinition {
   id: TemplateId;
@@ -14,7 +20,12 @@ export interface TemplateDefinition {
   optionalData: string[];
   supportedLanguages: Array<'fr' | 'ar'>;
   designCapabilities: {
+    /** Legacy token variants valid for this template (compatibility). */
     variants: DesignVariantId[];
+    /** Design directions bound to this template, incl. legacy aliases (D1). */
+    directions: DesignDirectionId[];
+    /** Palettes offered for this template; per-direction curated lists
+     *  in design-variants.ts are the validation authority (D-4). */
     palettes: PaletteId[];
   };
   preview: {
@@ -47,8 +58,16 @@ export const templateRegistry: Record<TemplateId, TemplateDefinition> = {
     optionalData: ['team', 'testimonials', 'opening-hours'],
     supportedLanguages: ['fr', 'ar'],
     designCapabilities: {
-      variants: ['ivory-clinical-luxury'],
-      palettes: ['ivory-forest', 'porcelain-navy', 'sage-champagne'],
+      variants: ['ivory-clinical-luxury', 'modern-clinical', 'family-dental-care'],
+      directions: [
+        'dental-classic-professional',
+        'dental-modern-minimal',
+        'dental-premium-editorial',
+        'ivory-clinical-luxury',
+        'modern-clinical',
+        'family-dental-care',
+      ],
+      palettes: ['ivory-forest', 'porcelain-navy', 'sage-champagne', 'slate-platinum'],
     },
     preview: {},
     componentKey: 'DentalTemplate',
@@ -104,7 +123,15 @@ export const templateRegistry: Record<TemplateId, TemplateDefinition> = {
     supportedLanguages: ['fr', 'ar'],
     designCapabilities: {
       variants: ['restaurant-editorial'],
-      palettes: ['ivory-forest', 'deep-teal-sand', 'burgundy-pearl'],
+      directions: [
+        'restaurant-fine-dining',
+        'restaurant-modern-casual',
+        'restaurant-moroccan-heritage',
+        'restaurant-editorial',
+      ],
+      // atlas-ochre is Atlas's production palette; it was missing here,
+      // which made the flagship configuration invalid in the admin.
+      palettes: ['atlas-ochre', 'ivory-forest', 'deep-teal-sand', 'burgundy-pearl', 'midnight-gold'],
     },
     preview: {},
     componentKey: 'RestaurantTemplate',
@@ -149,7 +176,10 @@ export const templateRegistry: Record<TemplateId, TemplateDefinition> = {
     supportedLanguages: ['fr', 'ar'],
     designCapabilities: {
       variants: ['beauty-modern'],
-      palettes: ['porcelain-navy', 'burgundy-pearl', 'slate-platinum'],
+      directions: ['beauty-quiet-luxury', 'beauty-contemporary-studio', 'beauty-moroccan-ritual', 'beauty-modern'],
+      // lumiere-quiet-luxury is Lumière's production palette; it was
+      // missing here, which made the flagship configuration invalid.
+      palettes: ['lumiere-quiet-luxury', 'porcelain-navy', 'burgundy-pearl', 'slate-platinum', 'sage-champagne'],
     },
     preview: {},
     componentKey: 'BeautyTemplate',

@@ -173,7 +173,23 @@ export function ClientForm({ initialClient, onCancel }: ClientFormProps) {
     const configuration: ClientConfiguration = {
       businessName: { fr: form.businessNameFr.trim(), ar: form.businessNameAr.trim() },
       template: { id: form.templateId, version: templateRegistry[form.templateId].version },
-      design: { variant: form.variant, palette: form.palette },
+      // Preserve recorded direction/token overrides on save (D1
+      // round-trip fix). No direction selector in D1; recording a
+      // direction never implies a live site changed (D-7).
+      design: {
+        variant: form.variant,
+        palette: form.palette,
+        ...(initialClient?.config.design.direction ? { direction: initialClient.config.design.direction } : {}),
+        ...(initialClient?.config.design.fonts ? { fonts: initialClient.config.design.fonts } : {}),
+        ...(initialClient?.config.design.radius ? { radius: initialClient.config.design.radius } : {}),
+        ...(initialClient?.config.design.buttonStyle ? { buttonStyle: initialClient.config.design.buttonStyle } : {}),
+        ...(initialClient?.config.design.sectionSpacing
+          ? { sectionSpacing: initialClient.config.design.sectionSpacing }
+          : {}),
+        ...(initialClient?.config.design.imageTreatment
+          ? { imageTreatment: initialClient.config.design.imageTreatment }
+          : {}),
+      },
       contact: {
         phone: form.phone.trim(),
         ...(form.whatsapp.trim() ? { whatsapp: form.whatsapp.trim() } : {}),

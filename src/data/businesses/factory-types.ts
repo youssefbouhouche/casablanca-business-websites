@@ -1,4 +1,4 @@
-import type { DesignVariant, ThemeConfig } from './types';
+import type { DesignDirectionId, DesignVariant, ThemeConfig } from './types';
 
 export type Lang = 'fr' | 'ar';
 
@@ -275,6 +275,7 @@ export type SectionInstance = {
 }[SectionId];
 
 export type DesignVariantId = DesignVariant;
+export type { DesignDirectionId };
 
 export type { PaletteId } from '~/config/color-palettes';
 import type { CommercialConfig } from '~/config/features';

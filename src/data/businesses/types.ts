@@ -40,7 +40,34 @@ export interface GalleryImage extends ImageRef {
 export type DesignVariant =
   'ivory-clinical-luxury' | 'modern-clinical' | 'family-dental-care' | 'restaurant-editorial' | 'beauty-modern';
 
+/**
+ * Design directions (D1 foundation, decisions D-1/D-3).
+ * Nine niche-specific directions plus the five legacy variant ids,
+ * retained as compatibility aliases. Existing profiles keep their
+ * legacy `variant` assignment; `direction` is optional and takes
+ * precedence when present. See src/config/design-variants.ts.
+ */
+export type DesignDirectionId =
+  | 'dental-classic-professional'
+  | 'dental-modern-minimal'
+  | 'dental-premium-editorial'
+  | 'restaurant-fine-dining'
+  | 'restaurant-modern-casual'
+  | 'restaurant-moroccan-heritage'
+  | 'beauty-quiet-luxury'
+  | 'beauty-contemporary-studio'
+  | 'beauty-moroccan-ritual'
+  | DesignVariant;
+
 export interface ThemeConfig {
+  /**
+   * Design direction (D1+). Optional: absent means the legacy
+   * `variant` below resolves through the legacy mapping.
+   * Directions whose layouts are not yet implemented are rejected by
+   * validation (studio) / fall back explicitly (client build) — they
+   * never silently render as another design.
+   */
+  direction?: DesignDirectionId;
   variant: DesignVariant;
   palette: import('~/config/color-palettes').PaletteId;
   fonts?: {

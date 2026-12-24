@@ -1,6 +1,7 @@
 ---
 import Layout from '~/layouts/Layout.astro';
-import { resolveTheme, themeCssVariables } from '~/config/design-variants';
+import { resolveDesign, themeCssVariables } from '~/config/design-variants';
+import { isClientBuild } from '~/utils/build-target';
 import { getSection } from '~/data/businesses/factory-types';
 import type { Lang, WebsiteConfig, WebsitePage } from '~/data/businesses/factory-types';
 import { absoluteUrl, beautyMetadata, beautyPageHref, beautyStructuredData } from '~/utils/seo';
@@ -13,7 +14,10 @@ interface Props {
   page?: WebsitePage;
 }
 const { config, lang, page = 'home' } = Astro.props;
-const theme = resolveTheme(config.design);
+// D1: direction resolution is metadata + validation only; theme tokens
+// and the existing rendering path below are unchanged.
+const design = resolveDesign(config.template.id, config.design, { clientBuild: isClientBuild });
+const theme = design.theme;
 const metadata = beautyMetadata(config, lang, page, Astro.site);
 const structuredData = beautyStructuredData(config, lang, page, Astro.site);
 const frHref = absoluteUrl(beautyPageHref(config, 'fr', page), config.seo.domain, Astro.site);
@@ -99,6 +103,7 @@ const rituals = [
     dir={ar ? 'rtl' : 'ltr'}
     style={themeCssVariables(theme)}
     data-template={config.template.id}
+    data-direction={design.direction.id}
     data-palette={theme.palette}
   >
     <a class="l-skip" href="#l-main">{ar ? 'تخطي إلى المحتوى' : 'Aller au contenu principal'}</a>

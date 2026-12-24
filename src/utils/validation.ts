@@ -1,6 +1,7 @@
 import type { BusinessProfile, Lang } from '~/data/businesses/types';
 import { isPaletteId } from '~/config/color-palettes';
-import { designVariants } from '~/config/design-variants';
+import { designVariants, validateDesignConfig } from '~/config/design-variants';
+import { isClientBuild } from '~/utils/build-target';
 import { isPlausiblePhone } from '~/utils/whatsapp';
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -39,6 +40,17 @@ export function validateProfile(profile: BusinessProfile): string[] {
   }
   if (!profile.theme?.palette || !isPaletteId(profile.theme.palette)) {
     errors.push(at('theme.palette must reference a configured colour palette'));
+  }
+  // Design direction compatibility (D1/D-4/D-5), prefixed for
+  // studio-fail vs client-fallback handling in assertValidProfiles.
+  if (profile.theme) {
+    for (const designError of validateDesignConfig('dental-clinic', profile.theme)) {
+      // variant/palette existence is already reported above in the
+      // established wording; avoid duplicate errors for those two.
+      if (designError.startsWith('unknown design variant') || designError.startsWith('unknown colour palette'))
+        continue;
+      errors.push(at(`design: ${designError}`));
+    }
   }
 
   for (const lang of ['fr', 'ar'] as Lang[]) {
@@ -95,7 +107,19 @@ export function assertValidProfiles(profiles: BusinessProfile[]): void {
     slugs.add(p.slug);
     errors.push(...validateProfile(p));
   }
-  if (errors.length) {
-    throw new Error(`Invalid business profile(s):\n- ${errors.join('\n- ')}`);
+  // D-5: design errors fail studio builds; in a client build they are
+  // visible warnings and resolveDesign() applies the explicit
+  // template-default fallback at render time.
+  const designErrors = errors.filter((error) => error.includes(': design: '));
+  const fatalErrors = errors.filter((error) => !error.includes(': design: '));
+  if (isClientBuild && designErrors.length > 0) {
+    console.warn(
+      `[design] WARNING: invalid design configuration in client build:\n- ${designErrors.join('\n- ')}\n` +
+        'The explicit template-default fallback will be used (see resolveDesign).'
+    );
+  }
+  const toThrow = isClientBuild ? fatalErrors : errors;
+  if (toThrow.length) {
+    throw new Error(`Invalid business profile(s):\n- ${toThrow.join('\n- ')}`);
   }
 }

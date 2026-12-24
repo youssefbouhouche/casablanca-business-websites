@@ -6,7 +6,8 @@
  */
 import '~/templates/dental/styles/dental.css';
 import Layout from '~/layouts/Layout.astro';
-import { resolveTheme, themeCssVariables } from '~/config/design-variants';
+import { resolveDesign, themeCssVariables } from '~/config/design-variants';
+import { isClientBuild } from '~/utils/build-target';
 import type { BusinessProfile, DentalPage, Lang } from '~/data/businesses/types';
 import { dentalPagePath, dirFor, ui } from '~/utils/localization';
 import { isFeatureEnabled } from '~/config/features';
@@ -47,7 +48,10 @@ const metaTitle = treatment
     ? `${pageTitles[page][lang]} — ${profile.businessName[lang]}`
     : undefined;
 const metaDescription = treatment ? (treatment.seo?.[lang].description ?? treatment.description[lang]) : undefined;
-const theme = resolveTheme(profile.theme);
+// D1: direction resolution is metadata + validation only; theme tokens
+// and the Classic rendering path below are unchanged.
+const design = resolveDesign('dental-clinic', profile.theme, { clientBuild: isClientBuild });
+const theme = design.theme;
 const structuredData = dentalStructuredData(profile, lang, Astro.site);
 const frHref = absoluteUrl(dentalPagePath(profile.slug, 'fr', page, treatmentSlug), profile.seo.domain, Astro.site);
 const arHref = absoluteUrl(dentalPagePath(profile.slug, 'ar', page, treatmentSlug), profile.seo.domain, Astro.site);
@@ -75,6 +79,7 @@ const arHref = absoluteUrl(dentalPagePath(profile.slug, 'ar', page, treatmentSlu
     lang={lang}
     dir={dirFor(lang)}
     style={themeCssVariables(theme)}
+    data-direction={design.direction.id}
     data-variant={theme.variant}
     data-palette={theme.palette}
     data-client={profile.slug}

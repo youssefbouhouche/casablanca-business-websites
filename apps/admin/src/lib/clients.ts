@@ -1,9 +1,15 @@
 import { isPaletteId } from '~/config/color-palettes';
-import { designVariants } from '~/config/design-variants';
+import { designDirections, designVariants } from '~/config/design-variants';
 import { templateRegistry } from '~/config/template-registry';
 import { isFeatureId, packageIds } from '~/config/features';
 import type { CommercialConfig } from '~/config/features';
-import type { BusinessCategory, DesignVariantId, Lang, TemplateId } from '~/data/businesses/factory-types';
+import type {
+  BusinessCategory,
+  DesignDirectionId,
+  DesignVariantId,
+  Lang,
+  TemplateId,
+} from '~/data/businesses/factory-types';
 import { requireSupabase } from './supabase';
 import type { ClientConfiguration, ClientRecord, ClientStatus, Database, Json } from '../types';
 
@@ -36,6 +42,41 @@ function isTemplateId(value: unknown): value is TemplateId {
 
 function isDesignVariantId(value: unknown): value is DesignVariantId {
   return typeof value === 'string' && value in designVariants;
+}
+
+function isDesignDirectionId(value: unknown): value is DesignDirectionId {
+  return typeof value === 'string' && value in designDirections;
+}
+
+const oneOf = <T extends string>(value: unknown, allowed: readonly T[]): T | undefined =>
+  typeof value === 'string' && (allowed as readonly string[]).includes(value) ? (value as T) : undefined;
+
+/**
+ * Preserve design fields beyond variant/palette (D1 round-trip fix).
+ * Previously saving a client in the admin silently dropped direction
+ * and token overrides. Unknown/invalid values are ignored here;
+ * compatibility validation lives in the factory (validateDesignConfig).
+ */
+function parseDesignExtras(design: Record<string, unknown> | null) {
+  if (!design) return {};
+  const fonts = isObject(design.fonts) ? design.fonts : null;
+  const heading = fonts ? readString(fonts.heading) : undefined;
+  const body = fonts ? readString(fonts.body) : undefined;
+  const arabic = fonts ? readString(fonts.arabic) : undefined;
+  return {
+    ...(isDesignDirectionId(design.direction) ? { direction: design.direction } : {}),
+    ...(heading && body && arabic ? { fonts: { heading, body, arabic } } : {}),
+    ...(readString(design.radius) ? { radius: readString(design.radius) } : {}),
+    ...(oneOf(design.buttonStyle, ['square', 'soft', 'pill'] as const)
+      ? { buttonStyle: oneOf(design.buttonStyle, ['square', 'soft', 'pill'] as const) }
+      : {}),
+    ...(oneOf(design.sectionSpacing, ['compact', 'regular', 'spacious'] as const)
+      ? { sectionSpacing: oneOf(design.sectionSpacing, ['compact', 'regular', 'spacious'] as const) }
+      : {}),
+    ...(oneOf(design.imageTreatment, ['natural', 'warm', 'cool'] as const)
+      ? { imageTreatment: oneOf(design.imageTreatment, ['natural', 'warm', 'cool'] as const) }
+      : {}),
+  };
 }
 
 function isLang(value: unknown): value is Lang {
@@ -116,7 +157,7 @@ export function parseClientConfiguration(value: Json): ClientConfiguration {
   return {
     businessName,
     template: { id: templateId, version: templateVersion },
-    design: { variant, palette },
+    design: { variant, palette, ...parseDesignExtras(design) },
     contact: {
       phone,
       ...(whatsapp ? { whatsapp } : {}),
@@ -156,6 +197,12 @@ function serializeClientConfiguration(config: ClientConfiguration): Json {
     design: {
       variant: config.design.variant,
       palette: config.design.palette,
+      ...(config.design.direction ? { direction: config.design.direction } : {}),
+      ...(config.design.fonts ? { fonts: config.design.fonts } : {}),
+      ...(config.design.radius ? { radius: config.design.radius } : {}),
+      ...(config.design.buttonStyle ? { buttonStyle: config.design.buttonStyle } : {}),
+      ...(config.design.sectionSpacing ? { sectionSpacing: config.design.sectionSpacing } : {}),
+      ...(config.design.imageTreatment ? { imageTreatment: config.design.imageTreatment } : {}),
     },
     contact: {
       phone: config.contact.phone,
