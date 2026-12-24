@@ -1,0 +1,403 @@
+import type { WebsiteConfig } from '~/data/businesses/factory-types';
+
+/**
+ * Lumière Beauty — fictional demo profile for the beauty flagship.
+ * Every price, profile, address and image is demo content and must be
+ * replaced with the real salon's facts and photography before launch.
+ */
+export const beautySalonDemo: WebsiteConfig = {
+  slug: 'beauty-salon-demo',
+  category: 'beauty-salon',
+  status: 'demo',
+  isDemo: true,
+  languages: ['fr', 'ar'],
+  businessName: { fr: 'Lumière Beauty (démo fictive)', ar: 'لوميير بيوتي (عرض افتراضي)' },
+  shortName: { fr: 'Lumière', ar: 'لوميير' },
+  tagline: {
+    fr: 'Maison de beauté · Maârif, Casablanca (démo)',
+    ar: 'دار الجمال · المعاريف، الدار البيضاء (تجريبي)',
+  },
+  contact: {
+    phone: '+212 6 00 00 00 00',
+    whatsapp: '+212 6 00 00 00 00',
+    email: 'contact@example.ma',
+    countryCode: '212',
+  },
+  location: {
+    address: { fr: 'Adresse fictive, Maârif', ar: 'عنوان افتراضي، المعاريف' },
+    city: { fr: 'Casablanca', ar: 'الدار البيضاء' },
+    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Maarif%2C+Casablanca%2C+Morocco',
+  },
+  openingHours: [
+    { day: 'monday', opens: '09:00', closes: '20:00' },
+    { day: 'tuesday', opens: '09:00', closes: '20:00' },
+    { day: 'wednesday', opens: '09:00', closes: '20:00' },
+    { day: 'thursday', opens: '09:00', closes: '20:00' },
+    { day: 'friday', opens: '09:00', closes: '20:00' },
+    { day: 'saturday', opens: '09:00', closes: '20:00' },
+    { day: 'sunday', closed: true },
+  ],
+  socialLinks: { instagram: 'https://www.instagram.com/' },
+  template: { id: 'beauty-salon', version: '1.0.0' },
+  design: { variant: 'beauty-modern', palette: 'lumiere-quiet-luxury' },
+  pages: {
+    services: {
+      seo: {
+        fr: {
+          title: 'Services et tarifs — Lumière Beauty (démo)',
+          description: 'Soins du visage, corps, cheveux et ongles — prix de démonstration.',
+        },
+        ar: {
+          title: 'الخدمات والأسعار — لوميير بيوتي (تجريبي)',
+          description: 'عناية بالوجه والجسم والشعر والأظافر — أسعار تجريبية.',
+        },
+      },
+    },
+    equipe: {
+      seo: {
+        fr: { title: 'Équipe — Lumière Beauty (démo)', description: 'Profils fictifs de démonstration.' },
+        ar: { title: 'الفريق — لوميير بيوتي (تجريبي)', description: 'ملفات افتراضية للعرض.' },
+      },
+    },
+    galerie: {
+      seo: {
+        fr: { title: 'Galerie — Lumière Beauty (démo)', description: 'Images de démonstration.' },
+        ar: { title: 'المعرض — لوميير بيوتي (تجريبي)', description: 'صور تجريبية.' },
+      },
+    },
+    'a-propos': {
+      seo: {
+        fr: {
+          title: 'À propos — Lumière Beauty (démo)',
+          description: 'Quiet luxury, lumière marocaine — démonstration.',
+        },
+        ar: { title: 'من نحن — لوميير بيوتي (تجريبي)', description: 'فخامة هادئة ونور مغربي — عرض تجريبي.' },
+      },
+    },
+    contact: {
+      seo: {
+        fr: { title: 'Contact — Lumière Beauty (démo)', description: 'Coordonnées fictives de démonstration.' },
+        ar: { title: 'التواصل — لوميير بيوتي (تجريبي)', description: 'بيانات افتراضية للعرض.' },
+      },
+    },
+  },
+  sections: [
+    { id: 'beauty-header', type: 'header', enabled: true, order: 10, data: {} },
+    {
+      id: 'beauty-hero',
+      type: 'hero',
+      enabled: true,
+      order: 20,
+      data: {
+        eyebrow: { fr: 'Maison de beauté à Casablanca', ar: 'دار الجمال في الدار البيضاء' },
+        headline: { fr: 'La lumière, comme un rituel.', ar: 'النور، كطقسٍ يومي.' },
+        intro: {
+          fr: 'Soins du visage, massages et coiffure dans un écrin calme au cœur du Maârif. Contenu de démonstration.',
+          ar: 'عناية بالبشرة وتدليك وتصفيف شعر في فضاء هادئ بقلب المعاريف. محتوى تجريبي.',
+        },
+        primaryCta: { fr: 'Réserver sur WhatsApp', ar: 'احجزي عبر واتساب' },
+        secondaryCta: { fr: 'Découvrir les services', ar: 'اكتشفي الخدمات' },
+        image: {
+          id: 'lumiere-hero',
+          version: 'v1',
+          src: '/images/lumiere/hero-facial-ritual.webp',
+          alt: {
+            fr: 'Soin du visage apaisant, lumière naturelle (image de démonstration)',
+            ar: 'عناية هادئة بالوجه في ضوء طبيعي (صورة تجريبية)',
+          },
+          width: 1152,
+          height: 2048,
+          isDemo: true,
+        },
+      },
+    },
+    {
+      id: 'beauty-services',
+      type: 'beauty-services',
+      enabled: true,
+      order: 40,
+      data: {
+        title: { fr: 'Services et tarifs', ar: 'الخدمات والأسعار' },
+        intro: {
+          fr: 'Prix de démonstration. Touchez un service pour le réserver par WhatsApp.',
+          ar: 'أسعار تجريبية. اضغطي على خدمة لحجزها عبر واتساب.',
+        },
+        services: [
+          {
+            id: 'soin-visage-signature',
+            category: { fr: 'Visage', ar: 'الوجه' },
+            name: { fr: 'Soin visage signature', ar: 'عناية الوجه المميزة' },
+            description: { fr: 'Nettoyage profond, modelage et éclat.', ar: 'تنظيف عميق وتدليك وإشراق.' },
+            durationMinutes: 75,
+            price: 520,
+            currency: 'MAD',
+          },
+          {
+            id: 'hydrafacial',
+            category: { fr: 'Visage', ar: 'الوجه' },
+            name: { fr: 'Hydrafacial éclat', ar: 'هيدرافيشل للإشراق' },
+            description: { fr: 'Hydratation intense et teint lumineux.', ar: 'ترطيب مكثف وبشرة مشرقة.' },
+            durationMinutes: 60,
+            price: 650,
+            currency: 'MAD',
+          },
+          {
+            id: 'peeling',
+            category: { fr: 'Visage', ar: 'الوجه' },
+            name: { fr: 'Peeling doux', ar: 'تقشير لطيف' },
+            description: { fr: 'Renouvellement en douceur.', ar: 'تجديد لطيف للبشرة.' },
+            durationMinutes: 45,
+            price: 450,
+            currency: 'MAD',
+          },
+          {
+            id: 'massage',
+            category: { fr: 'Corps', ar: 'الجسم' },
+            name: { fr: 'Massage relaxant', ar: 'تدليك مسترخٍ' },
+            description: { fr: 'Huiles chaudes, gestes lents.', ar: 'زيوت دافئة وحركات بطيئة.' },
+            durationMinutes: 60,
+            price: 380,
+            currency: 'MAD',
+          },
+          {
+            id: 'gommage',
+            category: { fr: 'Corps', ar: 'الجسم' },
+            name: { fr: 'Gommage au savon noir', ar: 'تقشير بالصابون الأسود' },
+            description: { fr: 'Rituel marocain traditionnel.', ar: 'طقس مغربي تقليدي.' },
+            durationMinutes: 45,
+            price: 300,
+            currency: 'MAD',
+          },
+          {
+            id: 'enveloppement',
+            category: { fr: 'Corps', ar: 'الجسم' },
+            name: { fr: 'Enveloppement nourrissant', ar: 'لف مغذٍّ' },
+            description: { fr: 'Nutrition et douceur.', ar: 'تغذية ونعومة.' },
+            durationMinutes: 60,
+            price: 420,
+            currency: 'MAD',
+          },
+          {
+            id: 'brushing',
+            category: { fr: 'Cheveux et ongles', ar: 'الشعر والأظافر' },
+            name: { fr: 'Brushing et coiffage', ar: 'تصفيف الشعر' },
+            description: { fr: 'Silhouette et mouvement.', ar: 'حركة وانسيابية.' },
+            durationMinutes: 45,
+            price: 180,
+            currency: 'MAD',
+          },
+          {
+            id: 'coloration',
+            category: { fr: 'Cheveux et ongles', ar: 'الشعر والأظافر' },
+            name: { fr: 'Coloration', ar: 'صباغة الشعر' },
+            description: { fr: 'Couleur sur mesure.', ar: 'لون حسب الطلب.' },
+            durationMinutes: 120,
+            price: 700,
+            currency: 'MAD',
+          },
+          {
+            id: 'manucure',
+            category: { fr: 'Cheveux et ongles', ar: 'الشعر والأظافر' },
+            name: { fr: 'Manucure complète', ar: 'عناية كاملة بالأظافر' },
+            description: { fr: 'Soin, forme et vernis.', ar: 'عناية وشكل وطلاء.' },
+            durationMinutes: 60,
+            price: 220,
+            currency: 'MAD',
+          },
+        ],
+      },
+    },
+    {
+      id: 'beauty-team',
+      type: 'beauty-team',
+      enabled: true,
+      order: 50,
+      data: {
+        title: { fr: 'Nos spécialistes', ar: 'أخصائياتنا' },
+        intro: {
+          fr: 'Profils fictifs de démonstration, à remplacer par la vraie équipe.',
+          ar: 'ملفات افتراضية للعرض، تُستبدل بالفريق الحقيقي.',
+        },
+        members: [
+          {
+            id: 'salma',
+            name: { fr: 'Salma B. (fictif)', ar: 'سلمى ب. (افتراضي)' },
+            title: { fr: 'Visage et éclat', ar: 'الوجه والإشراق' },
+            bio: { fr: 'Profil de démonstration.', ar: 'ملف تجريبي.' },
+            photo: {
+              id: 'staff-salma',
+              version: 'v1',
+              src: '/images/lumiere/staff-salma-demo.webp',
+              alt: { fr: 'Portrait généré de démonstration', ar: 'صورة تجريبية مولّدة' },
+              width: 1152,
+              height: 2048,
+              isDemo: true,
+            },
+          },
+          {
+            id: 'yasmine',
+            name: { fr: 'Yasmine K. (fictif)', ar: 'ياسمين ك. (افتراضي)' },
+            title: { fr: 'Coiffure', ar: 'تصفيف الشعر' },
+            bio: { fr: 'Profil de démonstration.', ar: 'ملف تجريبي.' },
+            photo: {
+              id: 'staff-yasmine',
+              version: 'v1',
+              src: '/images/lumiere/staff-yasmine-demo.webp',
+              alt: { fr: 'Portrait généré de démonstration', ar: 'صورة تجريبية مولّدة' },
+              width: 1152,
+              height: 2048,
+              isDemo: true,
+            },
+          },
+          {
+            id: 'nora',
+            name: { fr: 'Nora E. (fictif)', ar: 'نورا إ. (افتراضي)' },
+            title: { fr: 'Corps et massage', ar: 'الجسم والتدليك' },
+            bio: { fr: 'Profil de démonstration.', ar: 'ملف تجريبي.' },
+            photo: {
+              id: 'staff-nora',
+              version: 'v1',
+              src: '/images/lumiere/staff-nora-demo.webp',
+              alt: { fr: 'Portrait généré de démonstration', ar: 'صورة تجريبية مولّدة' },
+              width: 1152,
+              height: 2048,
+              isDemo: true,
+            },
+          },
+        ],
+      },
+    },
+    {
+      id: 'beauty-gallery',
+      type: 'gallery',
+      enabled: true,
+      order: 60,
+      data: {
+        title: { fr: 'Galerie', ar: 'المعرض' },
+        intro: { fr: 'Images de démonstration.', ar: 'صور تجريبية.' },
+        images: [
+          {
+            id: 'g1',
+            version: 'v1',
+            src: '/images/lumiere/gallery-ritual-detail.jpg',
+            alt: { fr: 'Détail de rituel de soin (démo)', ar: 'تفصيل من طقوس العناية (تجريبي)' },
+            width: 1400,
+            height: 1400,
+            isDemo: true,
+          },
+          {
+            id: 'g2',
+            version: 'v1',
+            src: '/images/lumiere/gallery-makeup-detail.jpg',
+            alt: { fr: 'Détail maquillage (démo)', ar: 'تفصيل مكياج (تجريبي)' },
+            width: 1400,
+            height: 933,
+            isDemo: true,
+          },
+          {
+            id: 'g3',
+            version: 'v1',
+            src: '/images/lumiere/treatment-towels-steam.jpg',
+            alt: { fr: 'Serviettes et vapeur (démo)', ar: 'مناشف وبخار (تجريبي)' },
+            width: 1400,
+            height: 933,
+            isDemo: true,
+          },
+          {
+            id: 'g4',
+            version: 'v1',
+            src: '/images/lumiere/gallery-hair-detail.jpg',
+            alt: { fr: 'Détail coiffure (démo)', ar: 'تفصيل تصفيف الشعر (تجريبي)' },
+            width: 1400,
+            height: 1050,
+            isDemo: true,
+          },
+          {
+            id: 'g5',
+            version: 'v1',
+            src: '/images/lumiere/gallery-products.jpg',
+            alt: { fr: 'Produits de soin (démo)', ar: 'منتجات العناية (تجريبي)' },
+            width: 1400,
+            height: 1867,
+            isDemo: true,
+          },
+          {
+            id: 'g6',
+            version: 'v1',
+            src: '/images/lumiere/salon-interior-arches.webp',
+            alt: { fr: 'Intérieur du salon (image générée, démo)', ar: 'داخل الصالون (صورة مولّدة، تجريبي)' },
+            width: 1408,
+            height: 1760,
+            isDemo: true,
+          },
+        ],
+      },
+    },
+    {
+      id: 'beauty-hours',
+      type: 'opening-hours',
+      enabled: true,
+      order: 70,
+      data: {
+        title: { fr: 'Horaires', ar: 'ساعات العمل' },
+        unknownText: { fr: 'Horaires fictifs de démonstration.', ar: 'ساعات افتراضية للعرض.' },
+      },
+    },
+    {
+      id: 'beauty-location',
+      type: 'location',
+      enabled: true,
+      order: 80,
+      data: {
+        title: { fr: 'Nous trouver', ar: 'موقعنا' },
+        directionsLabel: { fr: 'Voir l’itinéraire', ar: 'عرض الاتجاهات' },
+        mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Maarif%2C+Casablanca%2C+Morocco',
+      },
+    },
+    {
+      id: 'beauty-appointment',
+      type: 'beauty-appointment',
+      enabled: true,
+      order: 90,
+      data: {
+        title: { fr: 'Réserver votre moment', ar: 'احجزي موعدك' },
+        intro: {
+          fr: 'Votre demande est transmise par WhatsApp. Le rendez-vous n’est confirmé qu’après la réponse du salon.',
+          ar: 'يُرسَل طلبك عبر واتساب، ولا يُؤكَّد الموعد إلا بعد رد الصالون.',
+        },
+        buttonLabel: { fr: 'Envoyer via WhatsApp', ar: 'إرسال عبر واتساب' },
+        whatsappMessage: {
+          fr: 'Bonjour Lumière, je souhaite demander un rendez-vous.',
+          ar: 'مرحباً لوميير، أود طلب موعد.',
+        },
+      },
+    },
+    {
+      id: 'beauty-contact',
+      type: 'contact',
+      enabled: true,
+      order: 100,
+      data: {
+        title: { fr: 'Contact', ar: 'التواصل' },
+        intro: { fr: 'Coordonnées fictives de démonstration.', ar: 'بيانات افتراضية للعرض.' },
+        whatsappMessage: {
+          fr: 'Bonjour Lumière, je souhaite obtenir des informations.',
+          ar: 'مرحباً لوميير، أود الحصول على معلومات.',
+        },
+        callLabel: { fr: 'Appeler', ar: 'اتصال' },
+        whatsappLabel: { fr: 'Écrire sur WhatsApp', ar: 'راسلوا عبر واتساب' },
+      },
+    },
+    { id: 'beauty-footer', type: 'footer', enabled: true, order: 120, data: {} },
+  ],
+  seo: {
+    fr: {
+      title: 'Lumière Beauty (démo) — Maison de beauté à Casablanca',
+      description: 'Maison de beauté de démonstration au Maârif, Casablanca — soins, tarifs et rendez-vous WhatsApp.',
+    },
+    ar: {
+      title: 'لوميير بيوتي (تجريبي) — دار الجمال في الدار البيضاء',
+      description: 'دار جمال تجريبية في المعاريف، الدار البيضاء — خدمات وأسعار وحجز عبر واتساب.',
+    },
+  },
+};

@@ -1,0 +1,23 @@
+---
+import type { Lang, WebsiteConfig } from '~/data/businesses/factory-types';
+
+interface Props {
+  config: WebsiteConfig;
+  lang: Lang;
+}
+
+const { config, lang } = Astro.props;
+---
+
+<footer class="border-t border-black/10 px-5 py-8" data-section="footer">
+  <div class="mx-auto max-w-6xl text-sm text-stone-600">
+    <p>{config.businessName[lang]}</p>
+    <p class="mt-2">
+      {
+        lang === 'ar'
+          ? 'موقع تجريبي — لا يعرض معلومات تجارية حقيقية.'
+          : 'Site de démonstration — aucune information commerciale réelle.'
+      }
+    </p>
+  </div>
+</footer>

@@ -1,0 +1,25 @@
+---
+import type { Lang, WebsiteConfig, WebsitePage } from '~/data/businesses/factory-types';
+import { templateRegistry } from '~/config/template-registry';
+import RestaurantTemplate from './restaurant/RestaurantTemplate.astro';
+import BeautyTemplate from './beauty/BeautyTemplate.astro';
+
+interface Props {
+  config: WebsiteConfig;
+  lang: Lang;
+  page?: WebsitePage;
+}
+
+const { config, lang, page = 'home' } = Astro.props;
+const componentKey = templateRegistry[config.template.id].componentKey;
+---
+
+{
+  componentKey === 'RestaurantTemplate' ? (
+    <RestaurantTemplate config={config} lang={lang} page={page} />
+  ) : componentKey === 'BeautyTemplate' ? (
+    <BeautyTemplate config={config} lang={lang} page={page} />
+  ) : (
+    <p>Template not available in the Phase 2 renderer.</p>
+  )
+}

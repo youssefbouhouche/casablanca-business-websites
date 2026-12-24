@@ -3,11 +3,8 @@ import { fileURLToPath } from 'url';
 
 import { defineConfig, fontProviders } from 'astro/config';
 
-import { unified } from '@astrojs/markdown-remark';
-
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
-import mdx from '@astrojs/mdx';
 import partytown from '@astrojs/partytown';
 import icon from 'astro-icon';
 import compress from 'astro-compress';
@@ -15,7 +12,48 @@ import type { AstroIntegration } from 'astro';
 
 import astrowind from './vendor/integration';
 
-import { readingTimeRemarkPlugin, responsiveTablesRehypePlugin } from './src/utils/frontmatter';
+import { businesses } from './src/data/businesses/index';
+import { factoryBusinesses } from './src/data/businesses/factory/index';
+
+// Sitemap policy: only published (non-demo) client pages, and only in a
+// production build (SITE_ENV=production). Preview builds and concept/demo
+// clients are noindex and must never be advertised to crawlers. AstroWind
+// demo surface is excluded by construction: it matches no published slug.
+const publishedSlugs = [...businesses, ...factoryBusinesses]
+  .filter((business) => business.status === 'published' && !business.isDemo)
+  .map((business) => business.slug);
+const isProductionBuild = process.env.SITE_ENV === 'production';
+
+// Per-client build target validation (A8): fail loudly, never ship a
+// demo as a client site or an empty site for a mistyped slug.
+const clientSlug = process.env.CLIENT_SLUG || undefined;
+if (clientSlug) {
+  const target = [...businesses, ...factoryBusinesses].find((business) => business.slug === clientSlug);
+  if (!target) throw new Error(`CLIENT_SLUG="${clientSlug}" matches no business in the registries.`);
+  if (isProductionBuild) {
+    if (target.status !== 'published' || target.isDemo) {
+      throw new Error(
+        `CLIENT_SLUG="${clientSlug}" is status="${target.status}" isDemo=${target.isDemo}; production builds require a published, non-demo profile.`
+      );
+    }
+    if (!process.env.SITE_URL || process.env.SITE_URL.includes('example.com')) {
+      throw new Error('Production client builds require SITE_URL set to the client origin.');
+    }
+  }
+}
+// One accurate line describing the effective build configuration.
+// Values are non-secret build selectors only (slug, environment, origin).
+console.log(
+  `[factory] build target: ${clientSlug ? `client=${clientSlug}` : 'studio'} ` +
+    `SITE_ENV=${isProductionBuild ? 'production' : 'preview'} ` +
+    `SITE_URL=${process.env.SITE_URL || 'https://example.com (fallback)'}`
+);
+const sitemapFilter = (page: string): boolean => {
+  if (!isProductionBuild) return false;
+  const { pathname } = new URL(page);
+  if (clientSlug) return publishedSlugs.includes(clientSlug) && pathname !== '/404.html';
+  return publishedSlugs.some((slug) => pathname.startsWith(`/${slug}/`) || pathname.startsWith(`/factory/${slug}/`));
+};
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -24,6 +62,9 @@ const whenExternalScripts = (items: (() => AstroIntegration) | (() => AstroInteg
   hasExternalScripts ? (Array.isArray(items) ? items.map((item) => item()) : [items()]) : [];
 
 export default defineConfig({
+  // Set SITE_URL to the actual preview/production origin when deploying.
+  // example.com is a safe non-production fallback for local previews.
+  site: process.env.SITE_URL || 'https://example.com',
   output: 'static',
 
   // Prefetch links as they enter the viewport for snappier navigations
@@ -49,8 +90,7 @@ export default defineConfig({
   ],
 
   integrations: [
-    sitemap(),
-    mdx(),
+    sitemap({ filter: sitemapFilter }),
     icon({
       // Local SVG icons (used as <Icon name="file-name" />) live next to the other assets.
       iconDir: 'src/assets/icons',
@@ -116,17 +156,6 @@ export default defineConfig({
     // src/components/common/Image.astro (local images). Utility classes on
     // each usage still win, since these styles use low-specificity selectors.
     responsiveStyles: true,
-  },
-
-  markdown: {
-    processor: unified({
-      remarkPlugins: [readingTimeRemarkPlugin],
-      rehypePlugins: [responsiveTablesRehypePlugin],
-    }),
-    shikiConfig: {
-      // Code blocks follow the site theme; see the `.astro-code` rules in tailwind.css.
-      themes: { light: 'github-light', dark: 'github-dark' },
-    },
   },
 
   vite: {

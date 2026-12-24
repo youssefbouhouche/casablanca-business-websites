@@ -1,0 +1,66 @@
+---
+import type { BusinessProfile, Lang } from '~/data/businesses/types';
+import { ui } from '~/utils/localization';
+
+interface Props {
+  profile: BusinessProfile;
+  lang: Lang;
+}
+const { profile, lang } = Astro.props;
+const hero = profile.dental.hero[lang];
+const image = profile.dental.heroImage;
+---
+
+<section class="hero" id="top" aria-label={profile.businessName[lang]}>
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">{hero.eyebrow}</p>
+      <h1>{hero.headline}</h1>
+      <p class="lead">{hero.intro}</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#appointment"
+          >{hero.primaryCta}<span class="arrow" aria-hidden="true">→</span></a
+        >
+        <a class="btn btn-outline" href="#treatments"
+          >{hero.secondaryCta}<span class="arrow" aria-hidden="true">↓</span></a
+        >
+      </div>
+      {hero.trustNote && <p class="hero-trust">{hero.trustNote}</p>}
+    </div>
+    <div class="hero-media">
+      <img
+        src={image.src}
+        alt={image.alt[lang]}
+        width={image.width ?? 1500}
+        height={image.height ?? 1100}
+        loading="eager"
+        fetchpriority="high"
+      />
+      {
+        image.isDemo && (
+          <div class="hero-caption">
+            <>
+              <span>{profile.shortName?.[lang] ?? profile.businessName[lang]}</span>
+              <span>{ui[lang].demoImage}</span>
+            </>
+          </div>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+{
+  profile.dental.trustIndicators.length > 0 && (
+    <section class="trust" aria-label={hero.eyebrow}>
+      <div class="wrap trust-grid">
+        {profile.dental.trustIndicators.slice(0, 4).map((item) => (
+          <div class="trust-item">
+            <h3>{item.title[lang]}</h3>
+            <p>{item.description[lang]}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}

@@ -1,0 +1,229 @@
+---
+import type { BusinessProfile, Lang } from '~/data/businesses/types';
+import { ui } from '~/utils/localization';
+import { normalizePhone, telHref, whatsappHref } from '~/utils/whatsapp';
+
+interface Props {
+  profile: BusinessProfile;
+  lang: Lang;
+}
+const { profile, lang } = Astro.props;
+const t = ui[lang];
+const copy = profile.dental.appointment.copy[lang];
+const treatments = [...profile.dental.treatments].sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+const whatsapp = profile.contact.whatsapp;
+const formConfig = {
+  direction: lang === 'ar' ? 'rtl' : 'ltr',
+  whatsappNumber: whatsapp ? normalizePhone(whatsapp, profile.contact.countryCode) : '',
+  phoneHref: telHref(profile.contact.phone, profile.contact.countryCode),
+  phoneDisplay: profile.contact.phone,
+  prefix: profile.dental.appointment.whatsappMessage[lang],
+  labels: {
+    name: t.form.name,
+    phone: t.form.phone,
+    service: t.form.service,
+    date: t.form.date,
+    time: t.form.time,
+    message: t.form.message,
+    prepared: t.form.prepared,
+  },
+  errors: { name: t.form.errName, phone: t.form.errPhone, service: t.form.errService, consent: t.form.errConsent },
+};
+---
+
+<section class="appointment" id="appointment">
+  <div class="wrap appointment-grid">
+    <div>
+      <p class="eyebrow">{copy.kicker}</p>
+      <h2>{copy.title}</h2>
+      <p class="lead">{copy.intro}</p>
+      <div class="appointment-contact">
+        <a class="btn btn-outline" href={telHref(profile.contact.phone, profile.contact.countryCode)}
+          >{t.call} · <span dir="ltr">{profile.contact.phone}</span></a
+        >
+        {
+          whatsapp && (
+            <a
+              class="btn btn-primary"
+              href={whatsappHref(
+                whatsapp,
+                profile.dental.appointment.whatsappMessage[lang],
+                profile.contact.countryCode
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t.whatsapp}
+            >
+              {t.whatsapp}
+            </a>
+          )
+        }
+      </div>
+    </div>
+
+    <form class="appointment-form" novalidate data-appointment-form data-config={JSON.stringify(formConfig)}>
+      <div class="form-grid">
+        <div class="field">
+          <label for="appt-name">{t.form.name} *</label>
+          <input
+            id="appt-name"
+            name="name"
+            type="text"
+            autocomplete="name"
+            placeholder={t.form.namePlaceholder}
+            required
+          />
+          <p class="field-error" data-error="name" hidden></p>
+        </div>
+        <div class="field">
+          <label for="appt-phone">{t.form.phone} *</label>
+          <input
+            id="appt-phone"
+            name="phone"
+            type="tel"
+            autocomplete="tel"
+            inputmode="tel"
+            placeholder={t.form.phonePlaceholder}
+            required
+          />
+          <p class="field-error" data-error="phone" hidden></p>
+        </div>
+        <div class="field full">
+          <label for="appt-service">{t.form.service} *</label>
+          <select id="appt-service" name="service" required>
+            <option value="">{t.form.servicePlaceholder}</option>
+            {treatments.map((treatment) => <option value={treatment.name[lang]}>{treatment.name[lang]}</option>)}
+          </select>
+          <p class="field-error" data-error="service" hidden></p>
+        </div>
+        <div class="field">
+          <label for="appt-date">{t.form.date}</label>
+          <input id="appt-date" name="date" type="date" />
+        </div>
+        <div class="field">
+          <label for="appt-time">{t.form.time}</label>
+          <input id="appt-time" name="time" type="time" />
+        </div>
+        <div class="field full">
+          <label for="appt-message">{t.form.message}</label>
+          <textarea id="appt-message" name="message" rows="3" placeholder={t.form.messagePlaceholder}></textarea>
+        </div>
+      </div>
+
+      <label class="consent">
+        <input type="checkbox" name="consent" required />
+        <span>{t.form.consent} *</span>
+      </label>
+      <p class="field-error" data-error="consent" hidden></p>
+
+      <div class="form-prepared" data-prepared hidden></div>
+      <div class="form-actions">
+        {
+          whatsapp && (
+            <button class="btn btn-primary" type="submit" data-submit>
+              {t.form.submitWhatsapp}
+            </button>
+          )
+        }
+        <a class="btn btn-outline" href={formConfig.phoneHref}>{t.call}</a>
+      </div>
+      <p class="form-disclaimer">{t.form.disclaimer}</p>
+    </form>
+  </div>
+</section>
+
+<script>
+  const form = document.querySelector('[data-appointment-form]') as HTMLFormElement | null;
+  if (form) {
+    const config = JSON.parse(form.dataset.config || '{}');
+    let submitting = false;
+    const setError = (field: string, message: string) => {
+      const el = form.querySelector(`[data-error="${field}"]`) as HTMLElement | null;
+      const input = form.elements.namedItem(field) as HTMLElement | null;
+      if (el) {
+        el.textContent = message;
+        el.hidden = !message;
+      }
+      input?.setAttribute('aria-invalid', message ? 'true' : 'false');
+      return !message;
+    };
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (submitting) return;
+      const data = new FormData(form);
+      const name = String(data.get('name') || '').trim();
+      const phone = String(data.get('phone') || '').trim();
+      const service = String(data.get('service') || '').trim();
+      const date = String(data.get('date') || '').trim();
+      const time = String(data.get('time') || '').trim();
+      const message = String(data.get('message') || '').trim();
+      const consent = data.get('consent') === 'on';
+      const phoneDigits = phone.replace(/\D/g, '');
+      const valid = [
+        setError('name', name ? '' : config.errors.name),
+        setError('phone', phoneDigits.length >= 9 && phoneDigits.length <= 15 ? '' : config.errors.phone),
+        setError('service', service ? '' : config.errors.service),
+        setError('consent', consent ? '' : config.errors.consent),
+      ].every(Boolean);
+      if (!valid) {
+        (form.querySelector('[aria-invalid="true"]') as HTMLElement | null)?.focus();
+        return;
+      }
+      const lines = [
+        config.prefix,
+        `${config.labels.name}: ${name}`,
+        `${config.labels.phone}: ${phone}`,
+        `${config.labels.service}: ${service}`,
+        ...(date ? [`${config.labels.date}: ${date}`] : []),
+        ...(time ? [`${config.labels.time}: ${time}`] : []),
+        ...(message ? [`${config.labels.message}: ${message}`] : []),
+      ];
+      submitting = true;
+      const button = form.querySelector('[data-submit]') as HTMLButtonElement | null;
+      if (button) button.disabled = true;
+      const prepared = form.querySelector('[data-prepared]') as HTMLElement | null;
+      if (prepared) {
+        prepared.hidden = false;
+        prepared.dir = config.direction;
+        prepared.innerHTML = '';
+        const title = document.createElement('p');
+        title.textContent = config.labels.prepared;
+        const summary = document.createElement('dl');
+        const summaryValues: [string, string, boolean][] = [
+          [config.labels.name, name, false],
+          [config.labels.phone, phone, true],
+          [config.labels.service, service, false],
+          ...(date ? [[config.labels.date, date, true] as [string, string, boolean]] : []),
+          ...(time ? [[config.labels.time, time, true] as [string, string, boolean]] : []),
+          ...(message ? [[config.labels.message, message, false] as [string, string, boolean]] : []),
+        ];
+        for (const [label, value, forceLtr] of summaryValues) {
+          const row = document.createElement('div');
+          row.className = 'summary-row';
+          const term = document.createElement('dt');
+          term.textContent = label;
+          const definition = document.createElement('dd');
+          const isolatedValue = document.createElement('bdi');
+          const hasLatinText = /[A-Za-z]/.test(value);
+          isolatedValue.dir = forceLtr || (config.direction === 'rtl' && hasLatinText) ? 'ltr' : 'auto';
+          isolatedValue.textContent = value;
+          definition.append(isolatedValue);
+          row.append(term, definition);
+          summary.append(row);
+        }
+        prepared.append(title, summary);
+      }
+      if (config.whatsappNumber) {
+        window.open(
+          `https://wa.me/${config.whatsappNumber}?text=${encodeURIComponent(lines.join('\n'))}`,
+          '_blank',
+          'noopener'
+        );
+      }
+      window.setTimeout(() => {
+        submitting = false;
+        if (button) button.disabled = false;
+      }, 1500);
+    });
+  }
+</script>

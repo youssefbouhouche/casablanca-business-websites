@@ -1,0 +1,32 @@
+---
+import type { Lang, SectionInstance, WebsiteConfig } from '~/data/businesses/factory-types';
+import { whatsappHref } from '~/utils/whatsapp';
+
+interface Props {
+  config: WebsiteConfig;
+  lang: Lang;
+  section: Extract<SectionInstance, { type: 'beauty-appointment' }>;
+}
+
+const { config, lang, section } = Astro.props;
+const data = section.data;
+---
+
+<section class="bg-rose-900 px-5 py-16 text-white" data-section="beauty-appointment">
+  <div class="mx-auto max-w-4xl">
+    <h2 class="text-3xl font-semibold">{data.title[lang]}</h2>
+    <p class="mt-4 text-lg text-rose-100">{data.intro[lang]}</p>
+    {
+      config.contact.whatsapp && (
+        <a
+          class="mt-7 inline-block rounded-full bg-white px-5 py-3 font-semibold text-rose-900"
+          href={whatsappHref(config.contact.whatsapp, data.whatsappMessage[lang], config.contact.countryCode)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {data.buttonLabel[lang]}
+        </a>
+      )
+    }
+  </div>
+</section>

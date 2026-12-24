@@ -1,0 +1,25 @@
+---
+import { isClientBuild } from '~/utils/build-target';
+import TemplateRenderer from '~/templates/TemplateRenderer.astro';
+import { activeFactoryBusinesses } from '~/data/businesses/factory';
+import { isFactoryPageEnabled } from '~/data/businesses/factory-types';
+import type { WebsiteConfig } from '~/data/businesses/factory-types';
+
+export function getStaticPaths() {
+  if (isClientBuild) return []; // root routes serve the selected client (A8)
+  return activeFactoryBusinesses
+    .filter((config) => config.template.id === 'beauty-salon' && isFactoryPageEnabled(config, 'a-propos'))
+    .map((config) => ({
+      params: { client: config.slug },
+      props: { config },
+    }));
+}
+
+interface Props {
+  config: WebsiteConfig;
+}
+
+const { config } = Astro.props;
+---
+
+<TemplateRenderer config={config} lang="fr" page="a-propos" />

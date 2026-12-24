@@ -1,0 +1,121 @@
+---
+import type { Lang, WebsiteConfig, WebsitePage } from '~/data/businesses/factory-types';
+import { getSection, isFactoryPageEnabled } from '~/data/businesses/factory-types';
+import { restaurantPageHref } from '~/utils/restaurant';
+
+interface Props {
+  config: WebsiteConfig;
+  lang: Lang;
+  activePage: WebsitePage;
+  enabled?: boolean;
+}
+
+const { config, lang, activePage, enabled = true } = Astro.props;
+const isArabic = lang === 'ar';
+const initial = config.shortName?.[lang]?.trim().charAt(0) || config.businessName[lang].trim().charAt(0);
+const phoneHref = `tel:${config.contact.phone}`;
+const social = getSection(config, 'social-links');
+const dayLabels: Record<string, { fr: string; ar: string }> = {
+  monday: { fr: 'Lundi', ar: 'الاثنين' },
+  tuesday: { fr: 'Mardi', ar: 'الثلاثاء' },
+  wednesday: { fr: 'Mercredi', ar: 'الأربعاء' },
+  thursday: { fr: 'Jeudi', ar: 'الخميس' },
+  friday: { fr: 'Vendredi', ar: 'الجمعة' },
+  saturday: { fr: 'Samedi', ar: 'السبت' },
+  sunday: { fr: 'Dimanche', ar: 'الأحد' },
+};
+const navItems: Array<{ page: WebsitePage; fr: string; ar: string }> = [
+  { page: 'home', fr: 'Accueil', ar: 'الرئيسية' },
+  { page: 'menu', fr: 'Menu', ar: 'القائمة' },
+  { page: 'story', fr: 'Notre histoire', ar: 'قصتنا' },
+  { page: 'gallery', fr: 'Galerie', ar: 'المعرض' },
+  { page: 'contact', fr: 'Contact', ar: 'التواصل' },
+];
+const navLinks = navItems
+  .filter((item) => isFactoryPageEnabled(config, item.page))
+  .map((item) => ({
+    page: item.page,
+    href: restaurantPageHref(config, lang, item.page),
+    label: item[lang],
+  }));
+---
+
+{
+  enabled && (
+    <footer class="rf-footer" data-section="footer">
+      <div class="rf-footer-brand">
+        <span class="rf-brand-mark">{initial}</span>
+        <div>
+          <strong>{config.businessName[lang]}</strong>
+          <p>{config.tagline[lang]}</p>
+        </div>
+      </div>
+      <div>
+        <p class="rf-footer-label">{isArabic ? 'التنقل' : 'Navigation'}</p>
+        {navLinks.map((link) => (
+          <a href={link.href} aria-current={activePage === link.page ? 'page' : undefined}>
+            {link.label}
+          </a>
+        ))}
+      </div>
+      <div>
+        <p class="rf-footer-label">{isArabic ? 'التواصل' : 'Contact'}</p>
+        <a href={phoneHref}>{config.contact.phone}</a>
+        {config.contact.email && <a href={`mailto:${config.contact.email}`}>{config.contact.email}</a>}
+        <address>
+          {config.location.address[lang]} · {config.location.city[lang]}
+        </address>
+        {social && (
+          <div class="rf-social">
+            {config.socialLinks?.instagram && (
+              <a href={config.socialLinks.instagram} target="_blank" rel="noopener noreferrer">
+                Instagram
+              </a>
+            )}
+            {config.socialLinks?.facebook && (
+              <a href={config.socialLinks.facebook} target="_blank" rel="noopener noreferrer">
+                Facebook
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+      {config.openingHours.length > 0 && (
+        <div class="rf-footer-hours">
+          <p class="rf-footer-label">{isArabic ? 'ساعات العمل' : 'Horaires'}</p>
+          <dl>
+            {config.openingHours.map((hours) => (
+              <div>
+                <dt>{dayLabels[hours.day][lang]}</dt>
+                <dd>{hours.closed ? (isArabic ? 'مغلق' : 'Fermé') : `${hours.opens ?? ''} — ${hours.closes ?? ''}`}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+      {config.photoCredits && config.photoCredits.length > 0 && (
+        <details class="rf-photo-credits">
+          <summary>{isArabic ? 'اعتمادات الصور' : 'Crédits photographiques'}</summary>
+          <ul>
+            {config.photoCredits.map((credit) => (
+              <li>
+                <span>{credit.title[lang]}</span>
+                <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer">
+                  {credit.author} · {credit.license}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      <div class="rf-footer-bottom">
+        <span>{config.businessName[lang]}</span>
+        <span>
+          {isArabic
+            ? 'موقع تجريبي — جميع المعلومات والصور افتراضية.'
+            : 'Site de démonstration — toutes les informations et images sont fictives.'}
+        </span>
+      </div>
+    </footer>
+  )
+}

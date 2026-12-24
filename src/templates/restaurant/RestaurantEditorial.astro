@@ -1,0 +1,384 @@
+---
+import type { Lang, WebsiteConfig } from '~/data/businesses/factory-types';
+import { getSection } from '~/data/businesses/factory-types';
+import { whatsappHref } from '~/utils/whatsapp';
+
+interface Props {
+  config: WebsiteConfig;
+  lang: Lang;
+}
+
+const { config, lang } = Astro.props;
+const isArabic = lang === 'ar';
+const frHref = `/factory/${config.slug}/`;
+const arHref = `/factory/${config.slug}/ar/`;
+const hero = getSection(config, 'hero');
+const intro = getSection(config, 'intro');
+const menu = getSection(config, 'menu');
+const gallery = getSection(config, 'gallery');
+const openingHours = getSection(config, 'opening-hours');
+const location = getSection(config, 'location');
+const reservation = getSection(config, 'reservation');
+const contact = getSection(config, 'contact');
+const social = getSection(config, 'social-links');
+const aboutImage = intro?.data.image ?? gallery?.data.images[0];
+const firstGalleryImage = gallery?.data.images[0];
+const remainingGalleryImages = gallery?.data.images.slice(1) ?? [];
+const dayLabels: Record<string, { fr: string; ar: string }> = {
+  monday: { fr: 'Lundi', ar: 'الاثنين' },
+  tuesday: { fr: 'Mardi', ar: 'الثلاثاء' },
+  wednesday: { fr: 'Mercredi', ar: 'الأربعاء' },
+  thursday: { fr: 'Jeudi', ar: 'الخميس' },
+  friday: { fr: 'Vendredi', ar: 'الجمعة' },
+  saturday: { fr: 'Samedi', ar: 'السبت' },
+  sunday: { fr: 'Dimanche', ar: 'الأحد' },
+};
+const navLinks = [
+  { href: '#about', label: isArabic ? 'عن أطلس' : 'À propos' },
+  { href: '#menu', label: isArabic ? 'القائمة' : 'Menu' },
+  { href: '#gallery', label: isArabic ? 'المعرض' : 'Galerie' },
+  { href: '#location', label: isArabic ? 'الموقع' : 'Nous trouver' },
+];
+const phoneHref = `tel:${config.contact.phone}`;
+const reservationHref =
+  reservation && config.contact.whatsapp
+    ? whatsappHref(config.contact.whatsapp, reservation.data.whatsappMessage[lang], config.contact.countryCode)
+    : undefined;
+const contactHref =
+  contact && config.contact.whatsapp
+    ? whatsappHref(config.contact.whatsapp, contact.data.whatsappMessage[lang], config.contact.countryCode)
+    : undefined;
+---
+
+<a class="re-skip" href="#main">{isArabic ? 'انتقلوا إلى المحتوى' : 'Aller au contenu'}</a>
+
+<header class="re-header" data-section="header">
+  <div class="re-header-inner">
+    <a class="re-brand" href={isArabic ? arHref : frHref} aria-label={config.businessName[lang]}>
+      <span class="re-brand-mark">A</span>
+      <span>
+        <strong>{config.shortName?.[lang] ?? config.businessName[lang]}</strong>
+        <small>{config.tagline[lang]}</small>
+      </span>
+    </a>
+
+    <nav class="re-desktop-nav" aria-label={isArabic ? 'التنقل الرئيسي' : 'Navigation principale'}>
+      {navLinks.map((link) => <a href={link.href}>{link.label}</a>)}
+    </nav>
+
+    <div class="re-header-actions">
+      <div class="re-language" aria-label="FR / AR">
+        <a href={frHref} lang="fr" hreflang="fr" aria-current={!isArabic ? 'true' : undefined}>FR</a>
+        <span aria-hidden="true">/</span>
+        <a href={arHref} lang="ar" hreflang="ar" dir="rtl" aria-current={isArabic ? 'true' : undefined}>AR</a>
+      </div>
+      <a class="re-button re-button-dark re-header-cta" href="#reservation">
+        {isArabic ? 'احجزوا طاولة' : 'Réserver'}
+      </a>
+    </div>
+
+    <details class="re-mobile-menu">
+      <summary aria-label={isArabic ? 'فتح القائمة' : 'Ouvrir le menu'}>
+        <span></span><span></span>
+      </summary>
+      <nav aria-label={isArabic ? 'التنقل الرئيسي' : 'Navigation principale'}>
+        {navLinks.map((link) => <a href={link.href}>{link.label}</a>)}
+        <a href="#reservation">{isArabic ? 'احجزوا طاولة' : 'Réserver une table'}</a>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<main id="main">
+  {
+    hero && (
+      <section class="re-hero" data-section="hero" aria-labelledby="hero-title">
+        <div class="re-hero-copy">
+          <p class="re-eyebrow">{hero.data.eyebrow[lang]}</p>
+          <h1 id="hero-title">{hero.data.headline[lang]}</h1>
+          <p class="re-hero-intro">{hero.data.intro[lang]}</p>
+          <div class="re-hero-actions">
+            <a class="re-button re-button-primary" href="#menu">
+              {hero.data.primaryCta[lang]}
+            </a>
+            <a class="re-text-link" href="#reservation">
+              {hero.data.secondaryCta[lang]} <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+          {config.isDemo && (
+            <p class="re-demo-note">
+              {isArabic ? 'عرض تجريبي — المحتوى والصور افتراضية.' : 'Démonstration — contenu et images fictifs.'}
+            </p>
+          )}
+        </div>
+        <figure class="re-hero-media">
+          <img
+            src={hero.data.image.src}
+            alt={hero.data.image.alt[lang]}
+            width={hero.data.image.width}
+            height={hero.data.image.height}
+            fetchpriority="high"
+          />
+          <figcaption>
+            <span>{config.shortName?.[lang] ?? config.businessName[lang]}</span>
+            <span>{isArabic ? 'صورة تجريبية' : 'Image de démonstration'}</span>
+          </figcaption>
+        </figure>
+      </section>
+    )
+  }
+
+  {
+    menu && (
+      <section class="re-menu" id="menu" data-section="menu" aria-labelledby="menu-title">
+        <header class="re-section-heading">
+          <div>
+            <p class="re-eyebrow">{isArabic ? 'قائمتنا' : 'À table'}</p>
+            <h2 id="menu-title">{menu.data.title[lang]}</h2>
+          </div>
+          <p>{menu.data.intro[lang]}</p>
+        </header>
+
+        <div class="re-menu-categories">
+          {menu.data.categories.map((category) => (
+            <article class="re-menu-category">
+              <header>
+                <h3>{category.name[lang]}</h3>
+                {category.description && <p>{category.description[lang]}</p>}
+              </header>
+              <ul>
+                {menu.data.items
+                  .filter((item) => item.categoryId === category.id)
+                  .map((item) => (
+                    <li>
+                      <div class="re-menu-item-name">
+                        <h4>{item.name[lang]}</h4>
+                        {item.popular && <span>{isArabic ? 'الأكثر طلباً' : 'Populaire'}</span>}
+                      </div>
+                      <p>{item.description[lang]}</p>
+                      {item.price !== undefined && (
+                        <strong>
+                          {item.price} {item.currency ?? ''}
+                        </strong>
+                      )}
+                    </li>
+                  ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    intro && (
+      <section class="re-about" id="about" data-section="intro" aria-labelledby="about-title">
+        <div class="re-about-copy">
+          <p class="re-eyebrow">{intro.data.kicker[lang]}</p>
+          <h2 id="about-title">{intro.data.title[lang]}</h2>
+          <p class="re-about-lead">{intro.data.copy[lang]}</p>
+          <a class="re-text-link" href="#gallery">
+            {isArabic ? 'اكتشفوا أجواء أطلس' : 'Découvrir l’atmosphère'} <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+        {aboutImage && (
+          <figure class="re-about-media">
+            <img
+              src={aboutImage.src}
+              alt={aboutImage.alt[lang]}
+              width={aboutImage.width}
+              height={aboutImage.height}
+              loading="lazy"
+            />
+            <figcaption>{isArabic ? 'أجواء تجريبية' : 'Ambiance de démonstration'}</figcaption>
+          </figure>
+        )}
+      </section>
+    )
+  }
+
+  {
+    gallery && (
+      <section class="re-gallery" id="gallery" data-section="gallery" aria-labelledby="gallery-title">
+        <header class="re-gallery-heading">
+          <p class="re-eyebrow">{isArabic ? 'المعرض' : 'En images'}</p>
+          <h2 id="gallery-title">{gallery.data.title[lang]}</h2>
+          <p>{gallery.data.intro[lang]}</p>
+        </header>
+        {firstGalleryImage && (
+          <div class="re-gallery-grid">
+            <figure class="re-gallery-main">
+              <img
+                src={firstGalleryImage.src}
+                alt={firstGalleryImage.alt[lang]}
+                width={firstGalleryImage.width}
+                height={firstGalleryImage.height}
+                loading="lazy"
+              />
+              <figcaption>{isArabic ? 'صورة تجريبية' : 'Image de démonstration'}</figcaption>
+            </figure>
+            {remainingGalleryImages.length > 0 && (
+              <div class="re-gallery-secondary">
+                {remainingGalleryImages.map((image) => (
+                  <figure>
+                    <img
+                      src={image.src}
+                      alt={image.alt[lang]}
+                      width={image.width}
+                      height={image.height}
+                      loading="lazy"
+                    />
+                    <figcaption>{isArabic ? 'صورة تجريبية' : 'Image de démonstration'}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </section>
+    )
+  }
+
+  {
+    openingHours && (
+      <section class="re-hours" id="hours" data-section="opening-hours" aria-labelledby="hours-title">
+        <div class="re-hours-copy">
+          <p class="re-eyebrow">{isArabic ? 'ساعات العمل' : 'Horaires'}</p>
+          <h2 id="hours-title">{openingHours.data.title[lang]}</h2>
+          <p>{openingHours.data.unknownText[lang]}</p>
+        </div>
+        <dl class="re-hours-list">
+          {config.openingHours.map((hours) => (
+            <div>
+              <dt>{dayLabels[hours.day][lang]}</dt>
+              <dd>{hours.closed ? (isArabic ? 'مغلق' : 'Fermé') : `${hours.opens ?? ''} — ${hours.closes ?? ''}`}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    )
+  }
+
+  {
+    location && (
+      <section class="re-location" id="location" data-section="location" aria-labelledby="location-title">
+        <div class="re-location-copy">
+          <p class="re-eyebrow">{isArabic ? 'الموقع' : 'Nous trouver'}</p>
+          <h2 id="location-title">{location.data.title[lang]}</h2>
+          <address>
+            <span>{config.location.address[lang]}</span>
+            <span>{config.location.city[lang]}</span>
+          </address>
+          {location.data.mapsUrl && (
+            <a
+              class="re-button re-button-outline"
+              href={location.data.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {location.data.directionsLabel[lang]} <span aria-hidden="true">↗</span>
+            </a>
+          )}
+        </div>
+        <div class="re-location-visual" aria-hidden="true">
+          <span>{isArabic ? 'الدار البيضاء' : 'Casablanca'}</span>
+          <span class="re-location-pin" />
+        </div>
+      </section>
+    )
+  }
+
+  {
+    reservation && (
+      <section class="re-reservation" id="reservation" data-section="reservation" aria-labelledby="reservation-title">
+        <div>
+          <p class="re-eyebrow">{isArabic ? 'احجزوا طاولة' : 'Votre table'}</p>
+          <h2 id="reservation-title">{reservation.data.title[lang]}</h2>
+        </div>
+        <div class="re-reservation-copy">
+          <p>{reservation.data.intro[lang]}</p>
+          <div class="re-reservation-actions">
+            {reservationHref && (
+              <a class="re-button re-button-dark" href={reservationHref} target="_blank" rel="noopener noreferrer">
+                {reservation.data.buttonLabel[lang]}
+              </a>
+            )}
+            <a class="re-text-link" href={phoneHref}>
+              {isArabic ? 'اتصلوا بالمطعم' : 'Appeler le restaurant'} <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    contact && (
+      <section class="re-contact" id="contact" data-section="contact" aria-labelledby="contact-title">
+        <p class="re-eyebrow">{isArabic ? 'التواصل' : 'Contact'}</p>
+        <h2 id="contact-title">{contact.data.title[lang]}</h2>
+        <p>{contact.data.intro[lang]}</p>
+        <div>
+          <a href={phoneHref}>
+            {contact.data.callLabel[lang]} · {config.contact.phone}
+          </a>
+          {contactHref && (
+            <a href={contactHref} target="_blank" rel="noopener noreferrer">
+              {contact.data.whatsappLabel[lang]}
+            </a>
+          )}
+        </div>
+      </section>
+    )
+  }
+</main>
+
+<footer class="re-footer" data-section="footer">
+  <div class="re-footer-brand">
+    <span class="re-brand-mark">A</span>
+    <div>
+      <strong>{config.businessName[lang]}</strong>
+      <p>{config.tagline[lang]}</p>
+    </div>
+  </div>
+  <div>
+    <p class="re-footer-label">{isArabic ? 'التنقل' : 'Navigation'}</p>
+    {navLinks.map((link) => <a href={link.href}>{link.label}</a>)}
+  </div>
+  <div>
+    <p class="re-footer-label">{isArabic ? 'التواصل' : 'Contact'}</p>
+    <a href={phoneHref}>{config.contact.phone}</a>
+    {config.contact.email && <a href={`mailto:${config.contact.email}`}>{config.contact.email}</a>}
+    {
+      social && (
+        <div class="re-social">
+          {config.socialLinks?.instagram && (
+            <a href={config.socialLinks.instagram} target="_blank" rel="noopener noreferrer">
+              Instagram
+            </a>
+          )}
+          {config.socialLinks?.facebook && (
+            <a href={config.socialLinks.facebook} target="_blank" rel="noopener noreferrer">
+              Facebook
+            </a>
+          )}
+        </div>
+      )
+    }
+  </div>
+  <div class="re-footer-bottom">
+    <span>{config.businessName[lang]}</span>
+    <span>
+      {
+        isArabic
+          ? 'موقع تجريبي — جميع المعلومات والصور افتراضية.'
+          : 'Site de démonstration — toutes les informations et images sont fictives.'
+      }
+    </span>
+  </div>
+</footer>
+
+<a class="re-floating-reservation" href="#reservation">
+  {isArabic ? 'احجزوا' : 'Réserver'}
+</a>

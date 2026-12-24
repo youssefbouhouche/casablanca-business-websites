@@ -1,0 +1,82 @@
+---
+/**
+ * Per-client root routes (A8). Generated only in a client build
+ * (CLIENT_SLUG set): AR home at /ar/, restaurant subpages at /menu/,
+ * /ar/menu/ etc. FR home is served by index.astro. In the studio
+ * preview build this generates nothing.
+ */
+import DentalTemplate from '~/templates/dental/DentalTemplate.astro';
+import TemplateRenderer from '~/templates/TemplateRenderer.astro';
+import { activeBusinesses } from '~/data/businesses/index';
+import { activeFactoryBusinesses } from '~/data/businesses/factory/index';
+import { isFactoryPageEnabled } from '~/data/businesses/factory-types';
+import type { BusinessProfile, Lang } from '~/data/businesses/types';
+import type { WebsiteConfig, WebsitePage } from '~/data/businesses/factory-types';
+import { clientSlug } from '~/utils/build-target';
+import { isFeatureEnabled } from '~/config/features';
+import type { DentalPage } from '~/data/businesses/types';
+
+export function getStaticPaths() {
+  if (!clientSlug) return [];
+  const paths: { params: { path: string }; props: Props }[] = [];
+  const profile = activeBusinesses.find((business) => business.slug === clientSlug);
+  if (profile) {
+    paths.push({ params: { path: 'ar' }, props: { profile, lang: 'ar' } });
+    const dentalPages: DentalPage[] = ['a-propos', 'soins', 'equipe', 'galerie', 'infos-patient', 'contact'];
+    for (const dentalPage of dentalPages) {
+      paths.push({ params: { path: dentalPage }, props: { profile, lang: 'fr', dentalPage } });
+      paths.push({ params: { path: `ar/${dentalPage}` }, props: { profile, lang: 'ar', dentalPage } });
+    }
+    if (isFeatureEnabled(profile.commercial, 'dental-clinic', 'treatment-detail-pages')) {
+      for (const treatment of profile.dental.treatments) {
+        const treatmentSlug = treatment.slug ?? treatment.id;
+        paths.push({
+          params: { path: `soins/${treatmentSlug}` },
+          props: { profile, lang: 'fr', dentalPage: 'soins', treatmentSlug },
+        });
+        paths.push({
+          params: { path: `ar/soins/${treatmentSlug}` },
+          props: { profile, lang: 'ar', dentalPage: 'soins', treatmentSlug },
+        });
+      }
+    }
+    return paths;
+  }
+  const config = activeFactoryBusinesses.find((business) => business.slug === clientSlug);
+  if (config) {
+    paths.push({ params: { path: 'ar' }, props: { config, lang: 'ar', page: 'home' } });
+    const subpages: WebsitePage[] =
+      config.template.id === 'restaurant-cafe'
+        ? ['menu', 'story', 'gallery', 'contact']
+        : config.template.id === 'beauty-salon'
+          ? ['services', 'equipe', 'galerie', 'a-propos', 'contact']
+          : [];
+    {
+      for (const page of subpages) {
+        if (!isFactoryPageEnabled(config, page)) continue;
+        paths.push({ params: { path: page }, props: { config, lang: 'fr', page } });
+        paths.push({ params: { path: `ar/${page}` }, props: { config, lang: 'ar', page } });
+      }
+    }
+  }
+  return paths;
+}
+
+interface Props {
+  profile?: BusinessProfile;
+  config?: WebsiteConfig;
+  lang: Lang;
+  page?: WebsitePage;
+  dentalPage?: DentalPage;
+  treatmentSlug?: string;
+}
+const { profile, config, lang, page = 'home', dentalPage = 'home', treatmentSlug } = Astro.props;
+---
+
+{
+  profile ? (
+    <DentalTemplate profile={profile} lang={lang} page={dentalPage} treatmentSlug={treatmentSlug} />
+  ) : config ? (
+    <TemplateRenderer config={config} lang={lang} page={page} />
+  ) : null
+}

@@ -1,0 +1,20 @@
+---
+import { isClientBuild } from '~/utils/build-target';
+import DentalTemplate from '~/templates/dental/DentalTemplate.astro';
+import { activeBusinesses } from '~/data/businesses';
+import type { BusinessProfile } from '~/data/businesses/types';
+
+export function getStaticPaths() {
+  if (isClientBuild) return [];
+  return activeBusinesses
+    .filter((b) => b.category === 'dental-clinic' && b.languages.includes('fr'))
+    .map((profile) => ({ params: { client: profile.slug }, props: { profile } }));
+}
+
+interface Props {
+  profile: BusinessProfile;
+}
+const { profile } = Astro.props;
+---
+
+<DentalTemplate profile={profile} lang="fr" page="a-propos" />

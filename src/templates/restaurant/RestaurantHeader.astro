@@ -1,0 +1,98 @@
+---
+import type { Lang, WebsiteConfig, WebsitePage } from '~/data/businesses/factory-types';
+import { isFactoryPageEnabled } from '~/data/businesses/factory-types';
+import { restaurantPageHref } from '~/utils/restaurant';
+
+interface Props {
+  config: WebsiteConfig;
+  lang: Lang;
+  activePage: WebsitePage;
+  enabled?: boolean;
+}
+
+const { config, lang, activePage, enabled = true } = Astro.props;
+const isArabic = lang === 'ar';
+const initial = config.shortName?.[lang]?.trim().charAt(0) || config.businessName[lang].trim().charAt(0);
+const navItems: Array<{ page: WebsitePage; fr: string; ar: string }> = [
+  { page: 'home', fr: 'Accueil', ar: 'الرئيسية' },
+  { page: 'menu', fr: 'Menu', ar: 'القائمة' },
+  { page: 'story', fr: 'Notre histoire', ar: 'قصتنا' },
+  { page: 'gallery', fr: 'Galerie', ar: 'المعرض' },
+  { page: 'contact', fr: 'Contact', ar: 'التواصل' },
+];
+const navLinks = navItems
+  .filter((item) => isFactoryPageEnabled(config, item.page))
+  .map((item) => ({
+    page: item.page,
+    href: restaurantPageHref(config, lang, item.page),
+    label: item[lang],
+  }));
+const frHref = restaurantPageHref(config, 'fr', activePage);
+const arHref = restaurantPageHref(config, 'ar', activePage);
+const reservationHref = restaurantPageHref(config, lang, 'contact');
+---
+
+<a class="rf-skip" href="#main">{isArabic ? 'انتقلوا إلى المحتوى' : 'Aller au contenu'}</a>
+
+{
+  enabled && (
+    <header class="rf-header" data-section="header">
+      <div class="rf-header-inner">
+        <a class="rf-brand" href={restaurantPageHref(config, lang, 'home')} aria-label={config.businessName[lang]}>
+          <span class="rf-brand-mark">{initial}</span>
+          <span>
+            <strong>{config.shortName?.[lang] ?? config.businessName[lang]}</strong>
+            <small>{config.tagline[lang]}</small>
+          </span>
+        </a>
+
+        <nav class="rf-desktop-nav" aria-label={isArabic ? 'التنقل الرئيسي' : 'Navigation principale'}>
+          {navLinks.map((link) => (
+            <a href={link.href} aria-current={activePage === link.page ? 'page' : undefined}>
+              {link.label}
+            </a>
+          ))}
+        </nav>
+
+        <div class="rf-header-actions">
+          <div class="rf-language" aria-label="FR / AR">
+            <a href={frHref} lang="fr" hreflang="fr" aria-current={!isArabic ? 'true' : undefined}>
+              FR
+            </a>
+            <span aria-hidden="true">/</span>
+            <a href={arHref} lang="ar" hreflang="ar" dir="rtl" aria-current={isArabic ? 'true' : undefined}>
+              AR
+            </a>
+          </div>
+          <a class="rf-button rf-button-primary" href={reservationHref}>
+            {isArabic ? 'احجزوا طاولة' : 'Réserver'}
+          </a>
+        </div>
+
+        <div class="rf-mobile-language" aria-label="FR / AR">
+          <a href={frHref} lang="fr" hreflang="fr" aria-current={!isArabic ? 'true' : undefined}>
+            FR
+          </a>
+          <a href={arHref} lang="ar" hreflang="ar" dir="rtl" aria-current={isArabic ? 'true' : undefined}>
+            AR
+          </a>
+        </div>
+
+        <details class="rf-mobile-menu">
+          <summary aria-label={isArabic ? 'فتح القائمة' : 'Ouvrir le menu'}>
+            <span />
+            <span />
+          </summary>
+          <nav aria-label={isArabic ? 'التنقل الرئيسي' : 'Navigation principale'}>
+            {navLinks.map((link) => (
+              <a href={link.href} aria-current={activePage === link.page ? 'page' : undefined}>
+                {link.label}
+              </a>
+            ))}
+            <a href={reservationHref}>{isArabic ? 'احجزوا طاولة' : 'Réserver une table'}</a>
+          </nav>
+        </details>
+      </div>
+    </header>
+  )
+}

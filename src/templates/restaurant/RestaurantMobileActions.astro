@@ -1,0 +1,37 @@
+---
+import type { Lang, WebsiteConfig } from '~/data/businesses/factory-types';
+import { getSection } from '~/data/businesses/factory-types';
+import { restaurantPageHref } from '~/utils/restaurant';
+import { whatsappHref } from '~/utils/whatsapp';
+
+interface Props {
+  config: WebsiteConfig;
+  lang: Lang;
+}
+
+const { config, lang } = Astro.props;
+const isArabic = lang === 'ar';
+const reservation = getSection(config, 'reservation');
+const reservationHref =
+  reservation && config.contact.whatsapp
+    ? whatsappHref(config.contact.whatsapp, reservation.data.whatsappMessage[lang], config.contact.countryCode)
+    : restaurantPageHref(config, lang, 'contact');
+---
+
+{
+  reservation && (
+    <div class="rf-mobile-actions" aria-label={isArabic ? 'إجراءات الاتصال والحجز' : 'Actions contact et réservation'}>
+      <a class="rf-mobile-call" href={`tel:${config.contact.phone}`}>
+        {isArabic ? 'اتصلوا' : 'Appeler'}
+      </a>
+      <a
+        class="rf-mobile-reservation"
+        href={reservationHref}
+        target={config.contact.whatsapp ? '_blank' : undefined}
+        rel={config.contact.whatsapp ? 'noopener noreferrer' : undefined}
+      >
+        {isArabic ? 'احجزوا عبر واتساب' : 'Réserver sur WhatsApp'}
+      </a>
+    </div>
+  )
+}

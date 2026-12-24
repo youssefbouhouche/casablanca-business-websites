@@ -1,0 +1,23 @@
+---
+import type { Lang, WebsiteConfig, WebsitePage } from '~/data/businesses/factory-types';
+import RestaurantPageShell from './RestaurantPageShell.astro';
+import RestaurantMenuPage from './RestaurantMenuPage.astro';
+import RestaurantStoryPage from './RestaurantStoryPage.astro';
+import RestaurantGalleryPage from './RestaurantGalleryPage.astro';
+import RestaurantContactPage from './RestaurantContactPage.astro';
+
+interface Props {
+  config: WebsiteConfig;
+  lang: Lang;
+  page: Exclude<WebsitePage, 'home'>;
+}
+
+const { config, lang, page } = Astro.props;
+---
+
+<RestaurantPageShell config={config} lang={lang} activePage={page}>
+  {page === 'menu' && <RestaurantMenuPage config={config} lang={lang} />}
+  {page === 'story' && <RestaurantStoryPage config={config} lang={lang} />}
+  {page === 'gallery' && <RestaurantGalleryPage config={config} lang={lang} />}
+  {page === 'contact' && <RestaurantContactPage config={config} lang={lang} />}
+</RestaurantPageShell>

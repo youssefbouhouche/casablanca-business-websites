@@ -1,0 +1,32 @@
+---
+import { isClientBuild } from '~/utils/build-target';
+import DentalTemplate from '~/templates/dental/DentalTemplate.astro';
+import { activeBusinesses } from '~/data/businesses';
+import { isFeatureEnabled } from '~/config/features';
+import type { BusinessProfile } from '~/data/businesses/types';
+
+export function getStaticPaths() {
+  if (isClientBuild) return [];
+  return activeBusinesses
+    .filter(
+      (b) =>
+        b.category === 'dental-clinic' &&
+        b.languages.includes('fr') &&
+        isFeatureEnabled(b.commercial, 'dental-clinic', 'treatment-detail-pages')
+    )
+    .flatMap((profile) =>
+      profile.dental.treatments.map((treatment) => ({
+        params: { client: profile.slug, treatment: treatment.slug ?? treatment.id },
+        props: { profile, treatmentSlug: treatment.slug ?? treatment.id },
+      }))
+    );
+}
+
+interface Props {
+  profile: BusinessProfile;
+  treatmentSlug: string;
+}
+const { profile, treatmentSlug } = Astro.props;
+---
+
+<DentalTemplate profile={profile} lang="fr" page="soins" treatmentSlug={treatmentSlug} />

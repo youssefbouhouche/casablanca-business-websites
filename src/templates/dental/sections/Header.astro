@@ -1,0 +1,91 @@
+---
+import type { BusinessProfile, DentalPage, Lang } from '~/data/businesses/types';
+import { clientPath, dentalPagePath, ui } from '~/utils/localization';
+
+interface Props {
+  profile: BusinessProfile;
+  lang: Lang;
+  page?: DentalPage;
+  treatmentSlug?: string;
+}
+const { profile, lang, page = 'home', treatmentSlug } = Astro.props;
+const t = ui[lang];
+const nav: { page: DentalPage; label: string }[] = [
+  { page: 'home', label: t.nav.home },
+  { page: 'a-propos', label: t.nav.about },
+  { page: 'soins', label: t.nav.treatments },
+  { page: 'equipe', label: t.nav.team },
+  { page: 'galerie', label: t.nav.gallery },
+  { page: 'infos-patient', label: lang === 'ar' ? 'معلومات المريض' : 'Infos patient' },
+  { page: 'contact', label: t.nav.contact },
+];
+---
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href={clientPath(profile.slug, lang)} aria-label={profile.businessName[lang]}>
+      <span class="brand-mark">
+        {
+          profile.logo?.src ? (
+            <img src={profile.logo.src} alt={profile.logo.alt[lang]} width="44" height="44" />
+          ) : (
+            (profile.logo?.initials ?? profile.businessName[lang].slice(0, 2))
+          )
+        }
+      </span>
+      <span class="brand-name">{profile.businessName[lang]}<small>{profile.tagline[lang]}</small></span>
+    </a>
+
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="dental-nav" data-menu-button>
+      {t.menu}
+    </button>
+
+    <nav class="main-nav" id="dental-nav" aria-label={t.mainNav} data-main-nav>
+      {
+        nav.map((item) => (
+          <a
+            href={dentalPagePath(profile.slug, lang, item.page)}
+            aria-current={page === item.page || (item.page === 'soins' && treatmentSlug) ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang-switch" aria-label="FR / AR">
+        <a
+          href={dentalPagePath(profile.slug, 'fr', page, treatmentSlug)}
+          aria-current={lang === 'fr' ? 'true' : undefined}
+          hreflang="fr">FR</a
+        >
+        <span aria-hidden="true">/</span>
+        <a
+          href={dentalPagePath(profile.slug, 'ar', page, treatmentSlug)}
+          aria-current={lang === 'ar' ? 'true' : undefined}
+          hreflang="ar">AR</a
+        >
+      </div>
+      <a
+        class="btn btn-primary btn-small header-cta"
+        href={`${dentalPagePath(profile.slug, lang, 'contact')}#appointment`}>{t.appointment}</a
+      >
+    </div>
+  </div>
+</header>
+
+<script>
+  const button = document.querySelector('[data-menu-button]');
+  const nav = document.querySelector('[data-main-nav]');
+  button?.addEventListener('click', () => {
+    const open = nav?.classList.toggle('open') ?? false;
+    button.setAttribute('aria-expanded', String(open));
+  });
+  nav?.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).tagName === 'A') {
+      nav.classList.remove('open');
+      button?.setAttribute('aria-expanded', 'false');
+    }
+  });
+</script>

@@ -1,0 +1,22 @@
+---
+import { isClientBuild } from '~/utils/build-target';
+import TemplateRenderer from '~/templates/TemplateRenderer.astro';
+import { activeFactoryBusinesses } from '~/data/businesses/factory';
+import type { WebsiteConfig } from '~/data/businesses/factory-types';
+
+export function getStaticPaths() {
+  if (isClientBuild) return []; // root routes serve the selected client (A8)
+  return activeFactoryBusinesses.map((config) => ({
+    params: { client: config.slug },
+    props: { config },
+  }));
+}
+
+interface Props {
+  config: WebsiteConfig;
+}
+
+const { config } = Astro.props;
+---
+
+<TemplateRenderer config={config} lang="fr" />

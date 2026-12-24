@@ -1,0 +1,80 @@
+---
+import type { Lang, WebsiteConfig } from '~/data/businesses/factory-types';
+import { getSection } from '~/data/businesses/factory-types';
+import RestaurantPageHero from './RestaurantPageHero.astro';
+
+interface Props {
+  config: WebsiteConfig;
+  lang: Lang;
+}
+
+const { config, lang } = Astro.props;
+const isArabic = lang === 'ar';
+const intro = getSection(config, 'intro');
+const experiences = getSection(config, 'experiences');
+---
+
+{
+  intro && (
+    <>
+      <RestaurantPageHero
+        eyebrow={intro.data.kicker[lang]}
+        title={intro.data.title[lang]}
+        intro={intro.data.copy[lang]}
+        image={intro.data.image}
+        imageAlt={intro.data.image?.alt[lang]}
+      />
+
+      <section class="rf-story-page" data-section="intro" aria-labelledby="story-page-title">
+        <div class="rf-story-page-copy">
+          <p class="rf-eyebrow">{isArabic ? 'فلسفة البيت' : 'La philosophie de la maison'}</p>
+          <h2 id="story-page-title">{intro.data.title[lang]}</h2>
+          <p>{intro.data.copy[lang]}</p>
+          <p class="rf-story-page-note">
+            {isArabic
+              ? 'هذه الصفحة تستخدم محتوى العرض الافتراضي الموجود في بيانات المطعم.'
+              : 'Cette page reprend le contenu de démonstration déjà fourni dans les données du restaurant.'}
+          </p>
+        </div>
+        {intro.data.image && (
+          <figure class="rf-story-page-media">
+            <img
+              src={intro.data.image.src}
+              alt={intro.data.image.alt[lang]}
+              width={intro.data.image.width}
+              height={intro.data.image.height}
+              loading="lazy"
+            />
+          </figure>
+        )}
+      </section>
+
+      {experiences && (
+        <section class="rf-story-page-experiences" data-section="experiences">
+          <header>
+            <p class="rf-eyebrow">{experiences.data.kicker[lang]}</p>
+            <h2>{experiences.data.title[lang]}</h2>
+            <p>{experiences.data.intro[lang]}</p>
+          </header>
+          <div>
+            {experiences.data.experiences.map((experience) => (
+              <article>
+                {experience.image && (
+                  <img
+                    src={experience.image.src}
+                    alt={experience.image.alt[lang]}
+                    width={experience.image.width}
+                    height={experience.image.height}
+                    loading="lazy"
+                  />
+                )}
+                <h3>{experience.title[lang]}</h3>
+                <p>{experience.description[lang]}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+    </>
+  )
+}

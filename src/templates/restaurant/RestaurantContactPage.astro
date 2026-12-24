@@ -1,0 +1,143 @@
+---
+import type { Lang, WebsiteConfig } from '~/data/businesses/factory-types';
+import { getSection } from '~/data/businesses/factory-types';
+import RestaurantPageHero from './RestaurantPageHero.astro';
+import { whatsappHref } from '~/utils/whatsapp';
+
+interface Props {
+  config: WebsiteConfig;
+  lang: Lang;
+}
+
+const { config, lang } = Astro.props;
+const isArabic = lang === 'ar';
+const contact = getSection(config, 'contact');
+const location = getSection(config, 'location');
+const hours = getSection(config, 'opening-hours');
+const reservation = getSection(config, 'reservation');
+const reservationHref =
+  reservation && config.contact.whatsapp
+    ? whatsappHref(config.contact.whatsapp, reservation.data.whatsappMessage[lang], config.contact.countryCode)
+    : undefined;
+const contactHref =
+  contact && config.contact.whatsapp
+    ? whatsappHref(config.contact.whatsapp, contact.data.whatsappMessage[lang], config.contact.countryCode)
+    : undefined;
+const mapEmbedUrl =
+  location?.type === 'location'
+    ? (location.data.embedUrl ??
+      `https://www.google.com/maps?q=${encodeURIComponent(`${config.location.address[lang]}, ${config.location.city[lang]}`)}&output=embed`)
+    : undefined;
+const dayLabels: Record<string, { fr: string; ar: string }> = {
+  monday: { fr: 'Lundi', ar: 'الاثنين' },
+  tuesday: { fr: 'Mardi', ar: 'الثلاثاء' },
+  wednesday: { fr: 'Mercredi', ar: 'الأربعاء' },
+  thursday: { fr: 'Jeudi', ar: 'الخميس' },
+  friday: { fr: 'Vendredi', ar: 'الجمعة' },
+  saturday: { fr: 'Samedi', ar: 'السبت' },
+  sunday: { fr: 'Dimanche', ar: 'الأحد' },
+};
+---
+
+{
+  contact && (
+    <>
+      <RestaurantPageHero
+        eyebrow={isArabic ? 'التواصل والحجز' : 'Contact & réservations'}
+        title={contact.data.title[lang]}
+        intro={contact.data.intro[lang]}
+        image={reservation?.data.image}
+        imageAlt={reservation?.data.image?.alt[lang]}
+      />
+
+      <section class="rf-contact-page" data-section="contact" aria-labelledby="contact-page-title">
+        <div class="rf-contact-page-grid">
+          <div class="rf-contact-page-details">
+            <p class="rf-eyebrow">{isArabic ? 'معلومات التواصل' : 'Informations'}</p>
+            <h2 id="contact-page-title">{contact.data.title[lang]}</h2>
+            <address>
+              <span>{config.location.address[lang]}</span>
+              <span>{config.location.city[lang]}</span>
+            </address>
+            <a href={`tel:${config.contact.phone}`}>
+              {contact.data.callLabel[lang]} · {config.contact.phone}
+            </a>
+            {contactHref && (
+              <a href={contactHref} target="_blank" rel="noopener noreferrer">
+                {contact.data.whatsappLabel[lang]}
+              </a>
+            )}
+            {config.contact.email && <a href={`mailto:${config.contact.email}`}>{config.contact.email}</a>}
+          </div>
+
+          {location && (
+            <div class="rf-contact-page-map">
+              {mapEmbedUrl && (
+                <iframe
+                  src={mapEmbedUrl}
+                  title={isArabic ? 'خريطة موقع المطعم' : 'Carte de localisation du restaurant'}
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                  allowfullscreen
+                />
+              )}
+              {(location.data.mapsUrl ?? config.location.mapsUrl) && (
+                <a href={location.data.mapsUrl ?? config.location.mapsUrl} target="_blank" rel="noopener noreferrer">
+                  {location.data.directionsLabel[lang]} <span aria-hidden="true">↗</span>
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div class="rf-contact-page-bottom">
+          {hours && (
+            <div class="rf-contact-page-hours">
+              <p class="rf-eyebrow">{isArabic ? 'ساعات العمل' : 'Horaires'}</p>
+              <h2>{hours.data.title[lang]}</h2>
+              <p>{hours.data.unknownText[lang]}</p>
+              <dl>
+                {config.openingHours.map((item) => (
+                  <div>
+                    <dt>{dayLabels[item.day][lang]}</dt>
+                    <dd>
+                      {item.closed ? (isArabic ? 'مغلق' : 'Fermé') : `${item.opens ?? ''} — ${item.closes ?? ''}`}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
+
+          {reservation && (
+            <div class="rf-contact-page-reservation">
+              <p class="rf-eyebrow">{isArabic ? 'الحجز' : 'Réservation'}</p>
+              <h2>{reservation.data.title[lang]}</h2>
+              <p>{reservation.data.intro[lang]}</p>
+              <p class="rf-contact-page-note">
+                {isArabic
+                  ? 'الحجز يتم عبر واتساب أو الهاتف. لا يوجد نموذج حجز آلي.'
+                  : 'Les réservations sont organisées via WhatsApp ou téléphone. Aucun formulaire automatique n’est utilisé.'}
+              </p>
+              <div>
+                {reservationHref && (
+                  <a
+                    class="rf-button rf-button-primary"
+                    href={reservationHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {reservation.data.buttonLabel[lang]}
+                  </a>
+                )}
+                <a class="rf-button rf-button-outline" href={`tel:${config.contact.phone}`}>
+                  {reservation.data.phoneLabel?.[lang] ?? (isArabic ? 'اتصلوا بالمطعم' : 'Appeler le restaurant')}
+                </a>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+    </>
+  )
+}

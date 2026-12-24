@@ -21,10 +21,13 @@ import type { MetaData as MetaDataType } from '~/types';
 
 export interface Props {
   metadata?: MetaDataType;
+  htmlLang?: string;
+  textDirection?: 'ltr' | 'rtl';
 }
 
-const { metadata = {} } = Astro.props;
-const { language, textDirection } = I18N;
+const { metadata = {}, htmlLang, textDirection: direction } = Astro.props;
+const language = htmlLang ?? I18N.language;
+const textDirection = direction ?? I18N.textDirection;
 ---
 
 <!doctype html>

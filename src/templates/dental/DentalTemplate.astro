@@ -1,0 +1,218 @@
+---
+/**
+ * DENTAL — IVORY CLINICAL LUXURY (template v1)
+ * Renders any dental BusinessProfile in French (LTR) or Arabic (RTL).
+ * No client slug, name, colour, image or fact is hardcoded here.
+ */
+import '~/templates/dental/styles/dental.css';
+import Layout from '~/layouts/Layout.astro';
+import { resolveTheme, themeCssVariables } from '~/config/design-variants';
+import type { BusinessProfile, DentalPage, Lang } from '~/data/businesses/types';
+import { dentalPagePath, dirFor, ui } from '~/utils/localization';
+import { isFeatureEnabled } from '~/config/features';
+import { absoluteUrl, dentalMetadata, dentalStructuredData } from '~/utils/seo';
+import { whatsappHref } from '~/utils/whatsapp';
+import Header from './sections/Header.astro';
+import Hero from './sections/Hero.astro';
+import About from './sections/About.astro';
+import Treatments from './sections/Treatments.astro';
+import Team from './sections/Team.astro';
+import Gallery from './sections/Gallery.astro';
+import WhyAndTestimonials from './sections/WhyAndTestimonials.astro';
+import Appointment from './sections/Appointment.astro';
+import LocationAndFooter from './sections/LocationAndFooter.astro';
+
+interface Props {
+  profile: BusinessProfile;
+  lang: Lang;
+  page?: DentalPage;
+  treatmentSlug?: string;
+}
+const { profile, lang, page = 'home', treatmentSlug } = Astro.props;
+const treatment = treatmentSlug
+  ? profile.dental.treatments.find((item) => (item.slug ?? item.id) === treatmentSlug)
+  : undefined;
+const detailEnabled = isFeatureEnabled(profile.commercial, 'dental-clinic', 'treatment-detail-pages');
+const pageTitles: Record<string, { fr: string; ar: string }> = {
+  'a-propos': { fr: 'Le cabinet', ar: 'العيادة' },
+  soins: { fr: 'Nos soins', ar: 'علاجاتنا' },
+  equipe: { fr: 'Notre équipe', ar: 'فريقنا' },
+  galerie: { fr: 'Galerie', ar: 'المعرض' },
+  'infos-patient': { fr: 'Informations patient', ar: 'معلومات المريض' },
+  contact: { fr: 'Contact et rendez-vous', ar: 'التواصل والمواعيد' },
+};
+const metaTitle = treatment
+  ? (treatment.seo?.[lang].title ?? `${treatment.name[lang]} — ${profile.businessName[lang]}`)
+  : page !== 'home'
+    ? `${pageTitles[page][lang]} — ${profile.businessName[lang]}`
+    : undefined;
+const metaDescription = treatment ? (treatment.seo?.[lang].description ?? treatment.description[lang]) : undefined;
+const theme = resolveTheme(profile.theme);
+const structuredData = dentalStructuredData(profile, lang, Astro.site);
+const frHref = absoluteUrl(dentalPagePath(profile.slug, 'fr', page, treatmentSlug), profile.seo.domain, Astro.site);
+const arHref = absoluteUrl(dentalPagePath(profile.slug, 'ar', page, treatmentSlug), profile.seo.domain, Astro.site);
+---
+
+<Layout
+  htmlLang={lang}
+  textDirection={dirFor(lang)}
+  metadata={dentalMetadata(profile, lang, Astro.site, {
+    page,
+    treatmentSlug,
+    title: metaTitle,
+    description: metaDescription,
+  })}
+>
+  <Fragment slot="head">
+    <link rel="alternate" hreflang="fr" href={frHref} />
+    <link rel="alternate" hreflang="ar" href={arHref} />
+    <link rel="alternate" hreflang="x-default" href={frHref} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  </Fragment>
+
+  <div
+    class="dental"
+    lang={lang}
+    dir={dirFor(lang)}
+    style={themeCssVariables(theme)}
+    data-variant={theme.variant}
+    data-palette={theme.palette}
+    data-client={profile.slug}
+  >
+    <a class="skip-link" href="#main">{ui[lang].skipToContent}</a>
+    {
+      profile.isDemo && (
+        <div class="demo-banner" role="note">
+          {ui[lang].demoBanner}
+        </div>
+      )
+    }
+    <Header profile={profile} lang={lang} page={page} treatmentSlug={treatmentSlug} />
+    <main id="main">
+      {
+        treatment && detailEnabled ? (
+          <section>
+            <div class="wrap">
+              <p class="eyebrow">{treatment.category?.[lang] ?? pageTitles.soins[lang]}</p>
+              <h1>{treatment.name[lang]}</h1>
+              {treatment.image && (
+                <img
+                  src={treatment.image.src}
+                  alt={treatment.image.alt[lang]}
+                  width={treatment.image.width ?? 1200}
+                  height={treatment.image.height ?? 800}
+                  loading="eager"
+                />
+              )}
+              <p class="lead">{treatment.description[lang]}</p>
+              {(treatment.priceFrom || treatment.durationMinutes) && (
+                <p>
+                  {treatment.priceFrom && (
+                    <span>
+                      {ui[lang].priceFrom} {treatment.priceFrom.amount} {treatment.priceFrom.currency}
+                    </span>
+                  )}{' '}
+                  {treatment.durationMinutes && (
+                    <span>
+                      {treatment.durationMinutes} {ui[lang].duration}
+                    </span>
+                  )}
+                </p>
+              )}
+              {treatment.faq && treatment.faq.length > 0 && (
+                <div>
+                  {treatment.faq.map((item) => (
+                    <details>
+                      <summary>{item.question[lang]}</summary>
+                      <p>{item.answer[lang]}</p>
+                    </details>
+                  ))}
+                </div>
+              )}
+              {treatment.relatedIds && treatment.relatedIds.length > 0 && (
+                <nav aria-label={pageTitles.soins[lang]}>
+                  {profile.dental.treatments
+                    .filter((item) => treatment.relatedIds?.includes(item.id))
+                    .map((item) => (
+                      <a href={dentalPagePath(profile.slug, lang, 'soins', item.slug ?? item.id)}>{item.name[lang]}</a>
+                    ))}
+                </nav>
+              )}
+              <p>
+                <a class="btn btn-primary" href={`${dentalPagePath(profile.slug, lang, 'contact')}#appointment`}>
+                  {ui[lang].appointment}
+                </a>
+              </p>
+            </div>
+          </section>
+        ) : page === 'home' ? (
+          <>
+            <Hero profile={profile} lang={lang} />
+            <About profile={profile} lang={lang} />
+            <Treatments profile={profile} lang={lang} />
+            <Team profile={profile} lang={lang} />
+            <Gallery profile={profile} lang={lang} />
+            <WhyAndTestimonials profile={profile} lang={lang} />
+            <Appointment profile={profile} lang={lang} />
+          </>
+        ) : page === 'a-propos' ? (
+          <>
+            <About profile={profile} lang={lang} />
+            <WhyAndTestimonials profile={profile} lang={lang} />
+          </>
+        ) : page === 'soins' ? (
+          <Treatments profile={profile} lang={lang} />
+        ) : page === 'equipe' ? (
+          <Team profile={profile} lang={lang} />
+        ) : page === 'galerie' ? (
+          <Gallery profile={profile} lang={lang} />
+        ) : page === 'infos-patient' ? (
+          <section>
+            <div class="wrap">
+              <h1>{pageTitles['infos-patient'][lang]}</h1>
+              <p class="lead">
+                {lang === 'ar'
+                  ? 'للحصول على معلومات حول الزيارة أو لطلب موعد، يرجى التواصل مع المركز مباشرة عبر الهاتف أو واتساب. طلب الموعد لا يُعد موعداً مؤكداً إلا بعد رد المركز.'
+                  : 'Pour toute information sur votre visite ou pour demander un rendez-vous, contactez directement le cabinet par téléphone ou WhatsApp. Une demande ne vaut pas rendez-vous confirmé tant que le cabinet ne l’a pas validée.'}
+              </p>
+              <p>
+                {profile.openingHours.length > 0
+                  ? `${ui[lang].hours} : ${profile.openingHours
+                      .filter((h) => !h.closed)
+                      .map((h) => `${ui[lang].days[h.day]} ${h.opens} – ${h.closes}`)
+                      .join(' · ')}`
+                  : ui[lang].hoursUnknown}
+              </p>
+              {profile.isDemo && <p>{ui[lang].demoBanner}</p>}
+              <p>
+                <a class="btn btn-primary" href={`${dentalPagePath(profile.slug, lang, 'contact')}#appointment`}>
+                  {ui[lang].appointment}
+                </a>
+              </p>
+            </div>
+          </section>
+        ) : (
+          <Appointment profile={profile} lang={lang} />
+        )
+      }
+      <LocationAndFooter profile={profile} lang={lang} page={page} />
+    </main>
+    {
+      profile.contact.whatsapp && (
+        <a
+          class="whatsapp-float"
+          href={whatsappHref(
+            profile.contact.whatsapp,
+            profile.dental.appointment.whatsappMessage[lang],
+            profile.contact.countryCode
+          )}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={ui[lang].whatsapp}
+        >
+          {ui[lang].whatsapp}
+        </a>
+      )
+    }
+  </div>
+</Layout>

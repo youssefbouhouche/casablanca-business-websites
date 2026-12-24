@@ -1,0 +1,426 @@
+---
+import type { Lang, WebsiteConfig } from '~/data/businesses/factory-types';
+import { restaurantPageHref } from '~/utils/restaurant';
+import { whatsappHref } from '~/utils/whatsapp';
+import RestaurantHeader from './RestaurantHeader.astro';
+import RestaurantFooter from './RestaurantFooter.astro';
+import RestaurantLightbox from './RestaurantLightbox.astro';
+import RestaurantMobileActions from './RestaurantMobileActions.astro';
+
+interface Props {
+  config: WebsiteConfig;
+  lang: Lang;
+}
+
+const { config, lang } = Astro.props;
+const isArabic = lang === 'ar';
+const sections = config.sections
+  .filter((section) => section.enabled)
+  .sort((first, second) => first.order - second.order);
+const contentSections = sections.filter((section) => section.type !== 'header' && section.type !== 'footer');
+const header = sections.find((section) => section.type === 'header');
+const footer = sections.find((section) => section.type === 'footer');
+const phoneHref = `tel:${config.contact.phone}`;
+const locationSection = sections.find((section) => section.type === 'location');
+const mapEmbedUrl =
+  locationSection?.type === 'location'
+    ? (locationSection.data.embedUrl ??
+      `https://www.google.com/maps?q=${encodeURIComponent(`${config.location.address[lang]}, ${config.location.city[lang]}`)}&output=embed`)
+    : undefined;
+const dayLabels: Record<string, { fr: string; ar: string }> = {
+  monday: { fr: 'Lundi', ar: 'الاثنين' },
+  tuesday: { fr: 'Mardi', ar: 'الثلاثاء' },
+  wednesday: { fr: 'Mercredi', ar: 'الأربعاء' },
+  thursday: { fr: 'Jeudi', ar: 'الخميس' },
+  friday: { fr: 'Vendredi', ar: 'الجمعة' },
+  saturday: { fr: 'Samedi', ar: 'السبت' },
+  sunday: { fr: 'Dimanche', ar: 'الأحد' },
+};
+const reservationSection = sections.find((section) => section.type === 'reservation');
+const heroActionHref = (action: 'reservation' | 'menu') =>
+  action === 'reservation' ? restaurantPageHref(config, lang, 'contact') : restaurantPageHref(config, lang, 'menu');
+const reservationHref =
+  reservationSection && config.contact.whatsapp
+    ? whatsappHref(config.contact.whatsapp, reservationSection.data.whatsappMessage[lang], config.contact.countryCode)
+    : undefined;
+const contactSection = sections.find((section) => section.type === 'contact');
+const contactHref =
+  contactSection && config.contact.whatsapp
+    ? whatsappHref(config.contact.whatsapp, contactSection.data.whatsappMessage[lang], config.contact.countryCode)
+    : undefined;
+const menuSection = sections.find((section) => section.type === 'menu');
+const previewMenuItems =
+  menuSection?.type === 'menu'
+    ? [
+        ...menuSection.data.items.filter((item) => item.popular),
+        ...menuSection.data.items.filter((item) => !item.popular),
+      ].slice(0, 3)
+    : [];
+---
+
+<RestaurantHeader config={config} lang={lang} activePage="home" enabled={header?.enabled} />
+
+<main id="main">
+  {
+    contentSections.map((section) => (
+      <>
+        {section.type === 'hero' && (
+          <section class="rf-hero" data-section="hero" aria-labelledby="hero-title">
+            <img
+              class="rf-hero-image"
+              src={section.data.image.src}
+              alt={section.data.image.alt[lang]}
+              width={section.data.image.width}
+              height={section.data.image.height}
+              fetchpriority="high"
+            />
+            <div class="rf-hero-shade" aria-hidden="true" />
+            <div class="rf-hero-copy">
+              <p class="rf-eyebrow">{section.data.eyebrow[lang]}</p>
+              <h1 id="hero-title">{section.data.headline[lang]}</h1>
+              <p class="rf-hero-intro">{section.data.intro[lang]}</p>
+              <div class="rf-hero-actions">
+                <a class="rf-button rf-button-primary" href={heroActionHref(section.data.primaryAction ?? 'menu')}>
+                  {section.data.primaryCta[lang]}
+                </a>
+                <a
+                  class="rf-button rf-button-secondary rf-button-light"
+                  href={heroActionHref(section.data.secondaryAction ?? 'reservation')}
+                >
+                  {section.data.secondaryCta[lang]} <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+              {config.isDemo && (
+                <p class="rf-demo-note">
+                  {isArabic ? 'عرض تجريبي — المحتوى والصور افتراضية.' : 'Démonstration — contenu et images fictifs.'}
+                </p>
+              )}
+            </div>
+            <div class="rf-hero-index" aria-hidden="true">
+              <span>01</span>
+              <span>{config.shortName?.[lang] ?? config.businessName[lang]}</span>
+            </div>
+          </section>
+        )}
+
+        {section.type === 'intro' && (
+          <section class="rf-story" id="about" data-section="intro" aria-labelledby="story-title">
+            <div class="rf-story-copy">
+              <p class="rf-eyebrow">{section.data.kicker[lang]}</p>
+              <h2 id="story-title">{section.data.title[lang]}</h2>
+              <p>{section.data.copy[lang]}</p>
+              <a class="rf-text-link" href="#experiences">
+                {isArabic ? 'اكتشفوا التجربة' : 'Découvrir l’expérience'} <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+            {section.data.image && (
+              <figure class="rf-story-media">
+                <img
+                  src={section.data.image.src}
+                  alt={section.data.image.alt[lang]}
+                  width={section.data.image.width}
+                  height={section.data.image.height}
+                  loading="lazy"
+                />
+                <figcaption>{config.tagline[lang]}</figcaption>
+              </figure>
+            )}
+          </section>
+        )}
+
+        {section.type === 'experiences' && (
+          <section
+            class="rf-experiences"
+            id="experiences"
+            data-section="experiences"
+            aria-labelledby="experiences-title"
+          >
+            <header class="rf-section-heading rf-section-heading-centered">
+              <p class="rf-eyebrow">{section.data.kicker[lang]}</p>
+              <h2 id="experiences-title">{section.data.title[lang]}</h2>
+              <p>{section.data.intro[lang]}</p>
+            </header>
+            <div class="rf-experience-grid">
+              {section.data.experiences.map((experience, index) => (
+                <article class:list={['rf-experience', index === 1 && 'rf-experience-featured']}>
+                  {experience.image && (
+                    <img
+                      src={experience.image.src}
+                      alt={experience.image.alt[lang]}
+                      width={experience.image.width}
+                      height={experience.image.height}
+                      loading="lazy"
+                    />
+                  )}
+                  <div>
+                    <span>0{index + 1}</span>
+                    <h3>{experience.title[lang]}</h3>
+                    <p>{experience.description[lang]}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {section.type === 'signature-dishes' && (
+          <section
+            class="rf-signatures"
+            id="signatures"
+            data-section="signature-dishes"
+            aria-labelledby="signatures-title"
+          >
+            <header class="rf-signatures-heading">
+              <div>
+                <p class="rf-eyebrow">{section.data.kicker[lang]}</p>
+                <h2 id="signatures-title">{section.data.title[lang]}</h2>
+              </div>
+              <p>{section.data.intro[lang]}</p>
+            </header>
+            <div class="rf-signature-grid">
+              {section.data.dishes.map((dish, index) => (
+                <article class:list={['rf-signature', index === 0 && 'rf-signature-lead']}>
+                  <figure>
+                    <img
+                      src={dish.image.src}
+                      alt={dish.image.alt[lang]}
+                      width={dish.image.width}
+                      height={dish.image.height}
+                      loading="lazy"
+                    />
+                    {dish.popular && <span>{isArabic ? 'À la une' : 'À la une'}</span>}
+                  </figure>
+                  <div class="rf-signature-copy">
+                    <p>{dish.category[lang]}</p>
+                    <h3>{dish.name[lang]}</h3>
+                    <p>{dish.description[lang]}</p>
+                    <strong>
+                      {dish.price} {dish.currency ?? ''}
+                    </strong>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <a class="rf-button rf-button-outline" href="#menu">
+              {section.data.menuCta[lang]}
+            </a>
+          </section>
+        )}
+
+        {section.type === 'menu' && (
+          <section class="rf-menu" id="menu" data-section="menu" aria-labelledby="menu-title">
+            <header class="rf-menu-heading">
+              <p class="rf-eyebrow">{isArabic ? 'قائمتنا' : 'À table'}</p>
+              <h2 id="menu-title">{section.data.title[lang]}</h2>
+              <p>{section.data.intro[lang]}</p>
+            </header>
+            <div class="rf-menu-preview">
+              <ul>
+                {previewMenuItems.map((item) => (
+                  <li>
+                    <div>
+                      <span>
+                        {section.data.categories.find((category) => category.id === item.categoryId)?.name[lang]}
+                      </span>
+                      <h3>{item.name[lang]}</h3>
+                    </div>
+                    <p>{item.description[lang]}</p>
+                    {item.price !== undefined && (
+                      <strong>
+                        {item.price} {item.currency ?? ''}
+                      </strong>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <a class="rf-button rf-button-light" href={restaurantPageHref(config, lang, 'menu')}>
+                {isArabic ? 'استكشفوا القائمة كاملة' : 'Explorer toute la carte'} <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </section>
+        )}
+
+        {section.type === 'gallery' && section.data.images.length > 0 && (
+          <section class="rf-gallery" id="gallery" data-section="gallery" aria-labelledby="gallery-title">
+            <header class="rf-gallery-heading">
+              <p class="rf-eyebrow">{isArabic ? 'المعرض' : 'En images'}</p>
+              <h2 id="gallery-title">{section.data.title[lang]}</h2>
+              <p>{section.data.intro[lang]}</p>
+            </header>
+            <div class="rf-gallery-grid">
+              {section.data.images.map((image, index) => (
+                <button
+                  class:list={['rf-gallery-item', index === 0 && 'rf-gallery-item-wide']}
+                  type="button"
+                  data-gallery-image={image.src}
+                  data-gallery-alt={image.alt[lang]}
+                  aria-label={isArabic ? 'عرض الصورة' : 'Voir la photo'}
+                >
+                  <img src={image.src} alt={image.alt[lang]} width={image.width} height={image.height} loading="lazy" />
+                  <span aria-hidden="true">↗</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {section.type === 'testimonials' && (
+          <section class="rf-testimonials" data-section="testimonials" aria-labelledby="testimonials-title">
+            <header class="rf-section-heading">
+              <div>
+                <p class="rf-eyebrow">{section.data.kicker[lang]}</p>
+                <h2 id="testimonials-title">{section.data.title[lang]}</h2>
+              </div>
+              <div>
+                <p>{section.data.intro[lang]}</p>
+                <small>{section.data.disclaimer[lang]}</small>
+              </div>
+            </header>
+            <div class="rf-testimonial-grid">
+              {section.data.testimonials.map((testimonial) => (
+                <blockquote>
+                  <p>“{testimonial.quote[lang]}”</p>
+                  <footer>
+                    <strong>{testimonial.author[lang]}</strong>
+                    {testimonial.source && <span>{testimonial.source[lang]}</span>}
+                    {testimonial.rating && <span aria-label={`${testimonial.rating}/5`}>★★★★★</span>}
+                  </footer>
+                </blockquote>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {section.type === 'opening-hours' && (
+          <section class="rf-hours" id="hours" data-section="opening-hours" aria-labelledby="hours-title">
+            <div class="rf-hours-copy">
+              <p class="rf-eyebrow">{isArabic ? 'ساعات العمل' : 'Horaires'}</p>
+              <h2 id="hours-title">{section.data.title[lang]}</h2>
+              <p>{section.data.unknownText[lang]}</p>
+            </div>
+            <dl class="rf-hours-list">
+              {config.openingHours.map((hours) => (
+                <div>
+                  <dt>{dayLabels[hours.day][lang]}</dt>
+                  <dd>
+                    {hours.closed ? (isArabic ? 'مغلق' : 'Fermé') : `${hours.opens ?? ''} — ${hours.closes ?? ''}`}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+
+        {section.type === 'location' && (
+          <section class="rf-location" id="location" data-section="location" aria-labelledby="location-title">
+            <div class="rf-location-copy">
+              <p class="rf-eyebrow">{isArabic ? 'الموقع' : 'Nous trouver'}</p>
+              <h2 id="location-title">{section.data.title[lang]}</h2>
+              <address>
+                <span>{config.location.address[lang]}</span>
+                <span>{config.location.city[lang]}</span>
+              </address>
+              {section.data.parking && <p>{section.data.parking[lang]}</p>}
+              {(section.data.mapsUrl ?? config.location.mapsUrl) && (
+                <a
+                  class="rf-button rf-button-outline"
+                  href={section.data.mapsUrl ?? config.location.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {section.data.directionsLabel[lang]} <span aria-hidden="true">↗</span>
+                </a>
+              )}
+            </div>
+            <div class="rf-location-map">
+              {mapEmbedUrl && (
+                <iframe
+                  src={mapEmbedUrl}
+                  title={isArabic ? 'خريطة موقع المطعم' : 'Carte de localisation du restaurant'}
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                  allowfullscreen
+                />
+              )}
+              <a
+                class="rf-map-link"
+                href={section.data.mapsUrl ?? config.location.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {section.data.directionsLabel[lang]} <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </section>
+        )}
+
+        {section.type === 'reservation' && (
+          <section
+            class="rf-reservation"
+            id="reservation"
+            data-section="reservation"
+            aria-labelledby="reservation-title"
+          >
+            {section.data.image && (
+              <figure class="rf-reservation-media">
+                <img
+                  src={section.data.image.src}
+                  alt={section.data.image.alt[lang]}
+                  width={section.data.image.width}
+                  height={section.data.image.height}
+                  loading="lazy"
+                />
+              </figure>
+            )}
+            <div class="rf-reservation-copy">
+              <p class="rf-eyebrow">{isArabic ? 'احجزوا طاولة' : 'Votre table'}</p>
+              <h2 id="reservation-title">{section.data.title[lang]}</h2>
+              <p>{section.data.intro[lang]}</p>
+              {section.data.serviceDetails && <p class="rf-reservation-detail">{section.data.serviceDetails[lang]}</p>}
+              {section.data.instructions && (
+                <p class="rf-reservation-instructions">{section.data.instructions[lang]}</p>
+              )}
+              <div class="rf-reservation-actions">
+                {reservationHref && (
+                  <a
+                    class="rf-button rf-button-primary"
+                    href={reservationHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {section.data.buttonLabel[lang]}
+                  </a>
+                )}
+                <a class="rf-button rf-button-secondary rf-button-light" href={phoneHref}>
+                  {section.data.phoneLabel?.[lang] ?? (isArabic ? 'اتصلوا بالمطعم' : 'Appeler le restaurant')}
+                </a>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {section.type === 'contact' && (
+          <section class="rf-contact" id="contact" data-section="contact" aria-labelledby="contact-title">
+            <p class="rf-eyebrow">{isArabic ? 'التواصل' : 'Contact'}</p>
+            <h2 id="contact-title">{section.data.title[lang]}</h2>
+            <p>{section.data.intro[lang]}</p>
+            <div>
+              <a href={phoneHref}>
+                {section.data.callLabel[lang]} · {config.contact.phone}
+              </a>
+              {contactHref && (
+                <a href={contactHref} target="_blank" rel="noopener noreferrer">
+                  {section.data.whatsappLabel[lang]}
+                </a>
+              )}
+            </div>
+          </section>
+        )}
+      </>
+    ))
+  }
+</main>
+
+<RestaurantFooter config={config} lang={lang} activePage="home" enabled={footer?.enabled} />
+<RestaurantLightbox lang={lang} />
+<RestaurantMobileActions config={config} lang={lang} />

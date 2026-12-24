@@ -1,0 +1,92 @@
+---
+import type { BusinessProfile, Lang } from '~/data/businesses/types';
+import { dentalPagePath, ui } from '~/utils/localization';
+import { isFeatureEnabled } from '~/config/features';
+
+interface Props {
+  profile: BusinessProfile;
+  lang: Lang;
+}
+const { profile, lang } = Astro.props;
+const t = ui[lang];
+const intro = profile.dental.treatmentsIntro[lang];
+const treatments = [...profile.dental.treatments].sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+const detailEnabled = isFeatureEnabled(profile.commercial, 'dental-clinic', 'treatment-detail-pages');
+---
+
+<section id="treatments">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">{intro.kicker}</p>
+        <h2>{intro.title}</h2>
+      </div>
+      <p class="lead">{intro.intro}</p>
+    </div>
+    <div class="treatment-grid">
+      {
+        treatments.map((treatment, i) => (
+          <a
+            class:list={['treatment-card', { featured: treatment.featured }]}
+            href={
+              detailEnabled
+                ? dentalPagePath(profile.slug, lang, 'soins', treatment.slug ?? treatment.id)
+                : '#appointment'
+            }
+            data-treatment-link
+            data-treatment={treatment.name[lang]}
+          >
+            {treatment.image && (
+              <img
+                src={treatment.image.src}
+                alt={treatment.image.alt[lang]}
+                width={treatment.image.width ?? 900}
+                height={treatment.image.height ?? 600}
+                loading="lazy"
+              />
+            )}
+            <span class="treatment-num">
+              {String(i + 1).padStart(2, '0')}
+              {treatment.featured ? ` · ${t.featured}` : ''}
+            </span>
+            <h3>{treatment.name[lang]}</h3>
+            <p>{treatment.description[lang]}</p>
+            {(treatment.priceFrom || treatment.durationMinutes) && (
+              <div class="treatment-meta">
+                {treatment.priceFrom && (
+                  <span>
+                    {t.priceFrom} {treatment.priceFrom.amount} {treatment.priceFrom.currency}
+                  </span>
+                )}
+                {treatment.durationMinutes && (
+                  <span>
+                    {treatment.durationMinutes} {t.duration}
+                  </span>
+                )}
+              </div>
+            )}
+            <span class="treatment-card-action">
+              {t.treatmentAction}
+              <span class="arrow" aria-hidden="true">
+                →
+              </span>
+            </span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('[data-treatment-link]').forEach((link) => {
+    link.addEventListener('click', () => {
+      const select = document.querySelector<HTMLSelectElement>('#appt-service');
+      const treatment = link.dataset.treatment;
+      if (select && treatment) {
+        select.value = treatment;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+  });
+</script>

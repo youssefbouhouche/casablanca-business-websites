@@ -1,13 +1,16 @@
 {
-  "name": "@arthelokyo/astrowind",
+  "name": "casablanca-business-websites",
   "version": "1.0.0-beta.66",
   "description": "AstroWind: A free template using Astro 7 and Tailwind CSS v4. Astro starter theme.",
   "type": "module",
   "private": true,
   "engines": {
-    "node": ">=22.22.3"
+    "node": ">=22.23.4"
   },
   "scripts": {
+    "admin:dev": "npm --prefix apps/admin run dev",
+    "admin:build": "npm --prefix apps/admin run build",
+    "admin:check": "npm --prefix apps/admin run check",
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro build",
@@ -19,13 +22,12 @@
     "check:prettier": "prettier --check .",
     "fix": "npm run fix:eslint && npm run fix:prettier",
     "fix:eslint": "eslint --fix .",
-    "fix:prettier": "prettier -w ."
+    "fix:prettier": "prettier -w .",
+    "test": "node --experimental-strip-types scripts/test-palettes.mjs && node scripts/test-dental-sites.mjs && node --experimental-strip-types scripts/test-phase2.mjs && node scripts/test-seo-urls.mjs && node scripts/test-beauty-b11.mjs && node --experimental-strip-types scripts/test-features.mjs && node scripts/test-dental-m2.mjs && node scripts/test-dental-m21.mjs",
+    "check:admin": "npm --prefix apps/admin run check",
+    "test:client-build": "node scripts/test-client-build.mjs"
   },
   "dependencies": {
-    "@astro-community/astro-embed-twitter": "^0.5.11",
-    "@astro-community/astro-embed-vimeo": "^0.3.12",
-    "@astro-community/astro-embed-youtube": "^0.5.10",
-    "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.3",
     "astro": "^7.3.1",
     "astro-icon": "^1.1.5",
@@ -36,8 +38,6 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
-    "@astrojs/markdown-remark": "^7.3.0",
-    "@astrojs/mdx": "^8.0.0",
     "@astrojs/partytown": "^2.1.7",
     "@eslint/js": "^10.0.1",
     "@iconify-json/flat-color-icons": "^1.2.3",
@@ -46,7 +46,6 @@
     "@tailwindcss/vite": "^4.3.3",
     "@types/js-yaml": "^4.0.9",
     "@types/lodash.merge": "^4.6.9",
-    "@types/mdx": "^2.0.14",
     "@typescript-eslint/eslint-plugin": "^8.66.0",
     "@typescript-eslint/parser": "^8.66.0",
     "astro-compress": "^2.4.3",
@@ -55,12 +54,9 @@
     "eslint-plugin-astro": "^3.1.0",
     "globals": "^17.9.0",
     "js-yaml": "^4.3.2",
-    "mdast-util-to-string": "^4.0.0",
     "prettier": "^3.9.6",
     "prettier-plugin-astro": "^0.14.1",
-    "reading-time": "^1.5.0",
     "sharp": "^0.35.3",
-    "tailwind-merge": "^3.6.0",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.66.0"

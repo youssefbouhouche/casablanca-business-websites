@@ -1,0 +1,53 @@
+---
+import type { AssetRef } from '~/data/businesses/factory-types';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  intro: string;
+  image?: AssetRef;
+  imageAlt?: string;
+  actions?: Array<{
+    href: string;
+    label: string;
+    variant?: 'primary' | 'secondary';
+  }>;
+}
+
+const { eyebrow, title, intro, image, imageAlt = '', actions = [] } = Astro.props;
+---
+
+<section class="rf-page-hero" aria-labelledby="page-hero-title">
+  <div class="rf-page-hero-copy">
+    <p class="rf-eyebrow">{eyebrow}</p>
+    <h1 id="page-hero-title">{title}</h1>
+    <p>{intro}</p>
+    {
+      actions.length > 0 && (
+        <div class="rf-page-hero-actions">
+          {actions.map((action) => (
+            <a
+              class:list={['rf-button', action.variant === 'secondary' ? 'rf-button-outline' : 'rf-button-primary']}
+              href={action.href}
+            >
+              {action.label}
+            </a>
+          ))}
+        </div>
+      )
+    }
+  </div>
+  {
+    image && (
+      <figure class="rf-page-hero-media">
+        <img
+          src={image.src}
+          alt={imageAlt || image.alt.fr}
+          width={image.width}
+          height={image.height}
+          fetchpriority="high"
+        />
+      </figure>
+    )
+  }
+</section>

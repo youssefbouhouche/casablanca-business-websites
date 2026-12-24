@@ -1,0 +1,17 @@
+---
+/**
+ * @deprecated Backwards-compatible wrapper. New client sites use the
+ * [client] routes with DentalTemplate directly; this component contains
+ * no client-specific content of its own.
+ */
+import DentalTemplate from '~/templates/dental/DentalTemplate.astro';
+import type { BusinessProfile, Lang } from '~/data/businesses/types';
+
+interface Props {
+  profile: BusinessProfile;
+  lang: Lang;
+}
+const { profile, lang } = Astro.props;
+---
+
+<DentalTemplate profile={profile} lang={lang} />

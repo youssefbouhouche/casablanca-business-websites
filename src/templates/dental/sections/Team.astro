@@ -1,0 +1,50 @@
+---
+import type { BusinessProfile, Lang } from '~/data/businesses/types';
+
+interface Props {
+  profile: BusinessProfile;
+  lang: Lang;
+}
+const { profile, lang } = Astro.props;
+const intro = profile.dental.teamIntro[lang];
+const team = [...profile.dental.team].sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+---
+
+<section class="team" id="team">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">{intro.kicker}</p>
+        <h2>{intro.title}</h2>
+      </div>
+      <p class="lead">{intro.intro}</p>
+    </div>
+    <div class:list={['team-grid', { single: team.length === 1 }]}>
+      {
+        team.map((member) => (
+          <article class="team-card">
+            {member.photo && (
+              <img
+                src={member.photo.src}
+                alt={member.photo.alt[lang]}
+                width={member.photo.width ?? 900}
+                height={member.photo.height ?? 1100}
+                loading="lazy"
+              />
+            )}
+            <div>
+              <h3>{member.name[lang]}</h3>
+              <p class="team-role">
+                {member.title[lang]}
+                {member.specialty ? ` · ${member.specialty[lang]}` : ''}
+              </p>
+              <p>{member.bio[lang]}</p>
+              {member.qualifications?.[lang]?.length ? <p>{member.qualifications[lang].join(' · ')}</p> : null}
+              {member.languages?.length ? <p class="team-langs">{member.languages.join(' · ')}</p> : null}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

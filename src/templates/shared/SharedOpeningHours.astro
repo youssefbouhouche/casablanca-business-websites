@@ -1,0 +1,41 @@
+---
+import type { Lang, LocalizedText, SectionInstance, WebsiteConfig, WeekDay } from '~/data/businesses/factory-types';
+
+interface Props {
+  config: WebsiteConfig;
+  lang: Lang;
+  section: Extract<SectionInstance, { type: 'opening-hours' }>;
+}
+
+const { config, lang, section } = Astro.props;
+const data = section.data;
+const labels: Record<WeekDay, LocalizedText> = {
+  monday: { fr: 'Lundi', ar: 'الاثنين' },
+  tuesday: { fr: 'Mardi', ar: 'الثلاثاء' },
+  wednesday: { fr: 'Mercredi', ar: 'الأربعاء' },
+  thursday: { fr: 'Jeudi', ar: 'الخميس' },
+  friday: { fr: 'Vendredi', ar: 'الجمعة' },
+  saturday: { fr: 'Samedi', ar: 'السبت' },
+  sunday: { fr: 'Dimanche', ar: 'الأحد' },
+};
+---
+
+<section class="px-5 py-16" data-section="opening-hours">
+  <div class="mx-auto max-w-4xl">
+    <h2 class="text-3xl font-semibold">{data.title[lang]}</h2>
+    {
+      config.openingHours.length ? (
+        <dl class="mt-6 grid gap-3">
+          {config.openingHours.map((hours) => (
+            <div class="flex justify-between border-b border-stone-200 pb-3">
+              <dt>{labels[hours.day][lang]}</dt>
+              <dd>{hours.closed ? (lang === 'ar' ? 'مغلق' : 'Fermé') : `${hours.opens}–${hours.closes}`}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <p class="mt-5 text-stone-700">{data.unknownText[lang]}</p>
+      )
+    }
+  </div>
+</section>

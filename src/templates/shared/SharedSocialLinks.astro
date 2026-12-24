@@ -1,0 +1,34 @@
+---
+import type { Lang, SectionInstance, WebsiteConfig } from '~/data/businesses/factory-types';
+
+interface Props {
+  config: WebsiteConfig;
+  lang: Lang;
+  section: Extract<SectionInstance, { type: 'social-links' }>;
+}
+
+const { config, lang, section } = Astro.props;
+const data = section.data;
+---
+
+<section class="px-5 py-10" data-section="social-links">
+  <div class="mx-auto max-w-4xl">
+    <h2 class="text-xl font-semibold">{data.title[lang]}</h2>
+    <div class="mt-4 flex gap-4">
+      {
+        config.socialLinks?.instagram && (
+          <a href={config.socialLinks.instagram} target="_blank" rel="noopener noreferrer">
+            Instagram
+          </a>
+        )
+      }
+      {
+        config.socialLinks?.facebook && (
+          <a href={config.socialLinks.facebook} target="_blank" rel="noopener noreferrer">
+            Facebook
+          </a>
+        )
+      }
+    </div>
+  </div>
+</section>
