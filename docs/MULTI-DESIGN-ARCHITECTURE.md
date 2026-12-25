@@ -1214,6 +1214,15 @@ policy-blocked for direct use), so visual equivalence is claimed on
 the byte-level HTML/CSS/JS evidence above, not on screenshots. The
 owner may request a screenshot pass before D2.
 
+**Supersession notice (2026-12-25):** the external Windows
+screenshot verification completed on 2026-12-25 supersedes the
+historical NOT VERIFIED status in the paragraph above for the
+tested screenshot scope: 120 screenshots, 60/60 baseline/D1.1
+pairs pixel-identical by SHA-256, verdict PASS for that scope
+(limitations recorded with the evidence). Complete evidence:
+`docs/D1.1-VERIFICATION.md`, "External Windows screenshot
+verification — PASS (2026-12-25)"; summary in §12 below.
+
 Outstanding limitations: planned directions have declarative
 composition metadata only; font pairings are registered but not wired
 into templates beyond current loading; section `componentKey` values
@@ -1249,3 +1258,27 @@ pairing; real loaded Arabic font deferred to a separately approved
 direction milestone. Authorized Playwright retry failed again
 (gateway HTTP 400, exit 1); screenshot regression remains NOT
 VERIFIED. See `docs/D1.1-VERIFICATION.md` final update.
+
+Visual verification PASS (2026-12-25, owner-accepted for the
+tested screenshot scope; supersedes the NOT VERIFIED status above
+and in §11). Evidence was captured by the owner on an external
+Windows machine with Chrome 159.0.8154.58 headless, baseline
+`3ec64acd7511121bbe354995827db68263bef101` vs D1.1
+`baaa6c1f7562ba99e04e368fe3c3d19f5c5ac941`, identical capture
+conditions for both versions: 120 valid PNG screenshots, 60
+matched baseline/D1.1 pairs, 60/60 pairs pixel-identical by
+SHA-256, zero differing pairs, zero missing screenshots. Coverage:
+five profiles (Family Smile, Centre Dentaire Oum Rabii, Demo
+Dental, Atlas Restaurant, Lumière Beauty), home/inner/detail pages,
+French and Arabic, desktop 1280x900 and mobile 390x844, dimensions
+validated on every file. Scope limitations: first viewport only,
+not full-page; no mobile touch or mobile user-agent emulation
+(responsive behaviour driven by viewport width); interactive
+behaviour not covered; local Arabic font installation status on
+the capture machine not recorded (comparison remains valid: both
+versions carry the identical Classic stack under Option A). Full
+evidence: `docs/D1.1-VERIFICATION.md`, "External Windows
+screenshot verification — PASS (2026-12-25)". This records
+visual-verification acceptance for the tested scope only; it does
+not retire Classic, authorize D2, push, or deploy — each remains a
+separate explicit owner decision.
