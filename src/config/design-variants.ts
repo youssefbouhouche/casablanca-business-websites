@@ -1,8 +1,10 @@
 import { accessibleAccent, colorPalettes, contrastingText, resolvePalette } from './color-palettes.ts';
 import type { PaletteId } from './color-palettes.ts';
 import type { DesignDirectionId, DesignVariant, ThemeConfig } from '~/data/businesses/types';
-import type { TemplateId } from '~/data/businesses/factory-types';
+import type { SectionId, TemplateId } from '~/data/businesses/factory-types';
+import type { DentalPage } from '~/data/businesses/types';
 import type { FontPairingId } from './font-registry.ts';
+import { sectionRegistry } from './section-registry.ts';
 
 /**
  * Central design tokens. A client profile selects a variant and may
@@ -232,7 +234,53 @@ export interface DesignDirection {
   compatiblePalettes: PaletteId[];
 }
 
-const DENTAL_HOME = ['header', 'hero', 'intro', 'gallery', 'opening-hours', 'location', 'contact', 'footer'];
+/**
+ * Actual dental sections rendered by DentalTemplate.astro (D2 Phase 1
+ * reconciliation). Every dental direction composition must cover
+ * exactly this set; page compositions below select/order from it.
+ */
+export const DENTAL_SECTION_IDS = [
+  'dental-header',
+  'dental-hero',
+  'dental-about',
+  'dental-treatments',
+  'dental-team',
+  'dental-gallery',
+  'dental-why-testimonials',
+  'dental-appointment',
+  'dental-location-footer',
+  'dental-treatment-detail',
+  'dental-patient-info',
+] as const satisfies readonly SectionId[];
+
+/**
+ * Dental page compositions: the sections each page renders today, in
+ * order, including header and location/footer chrome. This mirrors
+ * DentalTemplate.astro exactly; D2 Phase 2 will render from it behind
+ * the DENTAL_RENDERER=composition switch (legacy remains default).
+ */
+export const DENTAL_PAGE_SECTIONS: Record<DentalPage | 'treatment-detail', readonly SectionId[]> = {
+  home: [
+    'dental-header',
+    'dental-hero',
+    'dental-about',
+    'dental-treatments',
+    'dental-team',
+    'dental-gallery',
+    'dental-why-testimonials',
+    'dental-appointment',
+    'dental-location-footer',
+  ],
+  'a-propos': ['dental-header', 'dental-about', 'dental-why-testimonials', 'dental-location-footer'],
+  soins: ['dental-header', 'dental-treatments', 'dental-location-footer'],
+  'treatment-detail': ['dental-header', 'dental-treatment-detail', 'dental-location-footer'],
+  equipe: ['dental-header', 'dental-team', 'dental-location-footer'],
+  galerie: ['dental-header', 'dental-gallery', 'dental-location-footer'],
+  'infos-patient': ['dental-header', 'dental-patient-info', 'dental-location-footer'],
+  contact: ['dental-header', 'dental-appointment', 'dental-location-footer'],
+};
+
+const DENTAL_HOME: string[] = [...DENTAL_PAGE_SECTIONS.home];
 const RESTAURANT_HOME = [
   'header',
   'hero',
@@ -263,14 +311,17 @@ const BEAUTY_HOME = [
 ];
 
 const DENTAL_CLASSIC_COMPOSITION = {
-  header: 'standard',
-  hero: 'split',
-  intro: 'split',
-  gallery: 'grid',
-  'opening-hours': 'list',
-  location: 'split',
-  contact: 'split',
-  footer: 'columns',
+  'dental-header': 'classic',
+  'dental-hero': 'classic',
+  'dental-about': 'classic',
+  'dental-treatments': 'classic',
+  'dental-team': 'classic',
+  'dental-gallery': 'classic',
+  'dental-why-testimonials': 'classic',
+  'dental-appointment': 'classic',
+  'dental-location-footer': 'classic',
+  'dental-treatment-detail': 'classic',
+  'dental-patient-info': 'classic',
 };
 const RESTAURANT_CURRENT_COMPOSITION = {
   header: 'standard',
@@ -342,14 +393,17 @@ export const designDirections: Record<DesignDirectionId, DesignDirection> = {
     tokenPreset: 'modern-clinical',
     fontPairing: 'inter-plex-arabic',
     composition: {
-      header: 'minimal',
-      hero: 'typographic',
-      intro: 'stacked',
-      gallery: 'masonry',
-      'opening-hours': 'list',
-      location: 'panel',
-      contact: 'minimal',
-      footer: 'minimal',
+      'dental-header': 'minimal',
+      'dental-hero': 'typographic',
+      'dental-about': 'stacked',
+      'dental-treatments': 'cards',
+      'dental-team': 'profiles',
+      'dental-gallery': 'masonry',
+      'dental-why-testimonials': 'minimal',
+      'dental-appointment': 'minimal',
+      'dental-location-footer': 'minimal',
+      'dental-treatment-detail': 'minimal',
+      'dental-patient-info': 'minimal',
     },
     homeSections: DENTAL_HOME,
     mobile: { nav: 'bottom-bar', stickyAction: 'call-whatsapp' },
@@ -363,14 +417,17 @@ export const designDirections: Record<DesignDirectionId, DesignDirection> = {
     tokenPreset: 'ivory-clinical-luxury',
     fontPairing: 'fraunces-amiri',
     composition: {
-      header: 'centred',
-      hero: 'full-bleed',
-      intro: 'editorial',
-      gallery: 'sequence',
-      'opening-hours': 'panel',
-      location: 'split',
-      contact: 'panel',
-      footer: 'centred',
+      'dental-header': 'centred',
+      'dental-hero': 'full-bleed',
+      'dental-about': 'editorial',
+      'dental-treatments': 'editorial-rows',
+      'dental-team': 'portraits',
+      'dental-gallery': 'sequence',
+      'dental-why-testimonials': 'editorial',
+      'dental-appointment': 'panel',
+      'dental-location-footer': 'centred',
+      'dental-treatment-detail': 'editorial',
+      'dental-patient-info': 'editorial',
     },
     homeSections: DENTAL_HOME,
     mobile: { nav: 'overlay', stickyAction: 'call-whatsapp' },
@@ -613,6 +670,79 @@ export function directionsForTemplate(templateId: TemplateId): DesignDirection[]
   return Object.values(designDirections).filter((direction) => direction.templateId === templateId);
 }
 
+/**
+ * Validate a direction composition against the shared section
+ * registry (D2 Phase 1). Every referenced section must exist, must
+ * support the template, and the layout must be declared for that
+ * section. For dental directions the composition must cover exactly
+ * DENTAL_SECTION_IDS — no missing section, no extra section — and a
+ * stable/legacy dental direction may only select the implemented
+ * 'classic' layouts; planned directions may declare planned layouts
+ * (they are rejected at resolve time until implemented, D1 rule).
+ * Returns error messages (empty = valid). Pure and side-effect free.
+ */
+export function validateComposition(
+  templateId: TemplateId,
+  composition: Record<string, string>,
+  options: { requireImplementedLayouts?: boolean } = {}
+): string[] {
+  const errors: string[] = [];
+  if (!composition || typeof composition !== 'object') return ['composition is missing'];
+
+  for (const [sectionId, layout] of Object.entries(composition)) {
+    const section = sectionRegistry[sectionId as SectionId];
+    if (!section) {
+      errors.push(`unknown section "${sectionId}" in composition for template "${templateId}"`);
+      continue;
+    }
+    if (!section.supportedTemplates.includes(templateId)) {
+      errors.push(
+        `section "${sectionId}" does not support template "${templateId}" ` +
+          `(supports: ${section.supportedTemplates.join(', ')})`
+      );
+      continue;
+    }
+    if (typeof layout !== 'string' || !section.layouts.includes(layout)) {
+      errors.push(
+        `unknown layout "${String(layout)}" for section "${sectionId}" ` + `(declared: ${section.layouts.join(', ')})`
+      );
+      continue;
+    }
+    if (
+      options.requireImplementedLayouts &&
+      templateId === 'dental-clinic' &&
+      (DENTAL_SECTION_IDS as readonly string[]).includes(sectionId) &&
+      layout !== 'classic'
+    ) {
+      errors.push(
+        `layout "${layout}" for section "${sectionId}" is declared but not implemented yet ` +
+          "(only 'classic' is implemented for dental sections)"
+      );
+    }
+  }
+
+  if (templateId === 'dental-clinic') {
+    for (const sectionId of DENTAL_SECTION_IDS) {
+      if (!(sectionId in composition)) {
+        errors.push(`dental composition is missing section "${sectionId}"`);
+      }
+    }
+    for (const sectionId of Object.keys(composition)) {
+      if (!(DENTAL_SECTION_IDS as readonly string[]).includes(sectionId)) {
+        errors.push(`dental composition has unexpected section "${sectionId}"`);
+      }
+    }
+  }
+  return errors;
+}
+
+/** Validate one registered direction's composition (see above). */
+export function validateDirectionComposition(direction: DesignDirection): string[] {
+  return validateComposition(direction.templateId, direction.composition, {
+    requireImplementedLayouts: direction.status !== 'planned',
+  });
+}
+
 const BUTTON_STYLES = ['square', 'soft', 'pill'];
 const SECTION_SPACINGS = ['compact', 'regular', 'spacious'];
 const IMAGE_TREATMENTS = ['natural', 'warm', 'cool'];
@@ -656,6 +786,14 @@ export function validateDesignConfig(templateId: TemplateId, config: ThemeConfig
   }
   // Without an explicit direction, the legacy variant is the direction.
   if (!direction && variantKnown) direction = designDirections[config.variant];
+
+  // Composition integrity (D2 Phase 1): a direction whose composition
+  // references unknown sections/layouts must never render. Planned
+  // directions are already rejected above; their declared layouts are
+  // still checked for existence so the registry cannot drift.
+  if (direction && direction.templateId === templateId) {
+    errors.push(...validateDirectionComposition(direction));
+  }
 
   const paletteKnown = typeof config.palette === 'string' && config.palette in colorPalettes;
   if (!paletteKnown) {

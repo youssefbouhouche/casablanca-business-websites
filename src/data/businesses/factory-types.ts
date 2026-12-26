@@ -34,7 +34,23 @@ export type SectionId =
   | 'beauty-team'
   | 'beauty-appointment'
   | 'promotion'
-  | 'footer';
+  | 'footer'
+  // Dental sections (D2 Phase 1): the actual components rendered by
+  // DentalTemplate.astro. Dental profiles use BusinessProfile, not
+  // WebsiteConfig section data, so their SectionDataMap entries are
+  // empty records; these ids exist for the shared section registry
+  // and design-direction compositions.
+  | 'dental-header'
+  | 'dental-hero'
+  | 'dental-about'
+  | 'dental-treatments'
+  | 'dental-team'
+  | 'dental-gallery'
+  | 'dental-why-testimonials'
+  | 'dental-appointment'
+  | 'dental-location-footer'
+  | 'dental-treatment-detail'
+  | 'dental-patient-info';
 
 export type WeekDay = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
 
@@ -262,6 +278,18 @@ export interface SectionDataMap {
   'beauty-appointment': BeautyAppointmentData;
   promotion: PromotionData;
   footer: Record<string, never>;
+  // Dental sections render from BusinessProfile (see SectionId note).
+  'dental-header': Record<string, never>;
+  'dental-hero': Record<string, never>;
+  'dental-about': Record<string, never>;
+  'dental-treatments': Record<string, never>;
+  'dental-team': Record<string, never>;
+  'dental-gallery': Record<string, never>;
+  'dental-why-testimonials': Record<string, never>;
+  'dental-appointment': Record<string, never>;
+  'dental-location-footer': Record<string, never>;
+  'dental-treatment-detail': Record<string, never>;
+  'dental-patient-info': Record<string, never>;
 }
 
 export type SectionInstance = {
