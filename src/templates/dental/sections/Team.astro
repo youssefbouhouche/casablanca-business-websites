@@ -4,8 +4,16 @@ import type { BusinessProfile, Lang } from '~/data/businesses/types';
 interface Props {
   profile: BusinessProfile;
   lang: Lang;
+  /** Design-direction layout (D2). Only 'classic' is implemented. */
+  layout?: string;
 }
-const { profile, lang } = Astro.props;
+const { profile, lang, layout = 'classic' } = Astro.props;
+// Classic layout branch (D2 Phase 2): markup below is the current
+// rendering, preserved verbatim. Other layouts are not implemented
+// yet and must fail loudly rather than render as Classic.
+if (layout !== 'classic') {
+  throw new Error(`Layout "${layout}" for section "dental-team" is not implemented (only "classic")`);
+}
 const intro = profile.dental.teamIntro[lang];
 const team = [...profile.dental.team].sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
 ---

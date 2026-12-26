@@ -1,0 +1,85 @@
+---
+/**
+ * Dental treatment detail section (D2 Phase 2 extraction).
+ * Markup moved verbatim from DentalTemplate.astro so legacy and
+ * composition rendering share one copy. Only 'classic' implemented.
+ */
+import type { BusinessProfile, Lang, Treatment } from '~/data/businesses/types';
+import { dentalPagePath, ui } from '~/utils/localization';
+
+interface Props {
+  profile: BusinessProfile;
+  lang: Lang;
+  treatment: Treatment;
+  soinsTitle: string;
+  /** Design-direction layout (D2). Only 'classic' is implemented. */
+  layout?: string;
+}
+const { profile, lang, treatment, soinsTitle, layout = 'classic' } = Astro.props;
+if (layout !== 'classic') {
+  throw new Error(`Layout "${layout}" for section "dental-treatment-detail" is not implemented (only "classic")`);
+}
+---
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">{treatment.category?.[lang] ?? soinsTitle}</p>
+    <h1>{treatment.name[lang]}</h1>
+    {
+      treatment.image && (
+        <img
+          src={treatment.image.src}
+          alt={treatment.image.alt[lang]}
+          width={treatment.image.width ?? 1200}
+          height={treatment.image.height ?? 800}
+          loading="eager"
+        />
+      )
+    }
+    <p class="lead">{treatment.description[lang]}</p>
+    {
+      (treatment.priceFrom || treatment.durationMinutes) && (
+        <p>
+          {treatment.priceFrom && (
+            <span>
+              {ui[lang].priceFrom} {treatment.priceFrom.amount} {treatment.priceFrom.currency}
+            </span>
+          )}{' '}
+          {treatment.durationMinutes && (
+            <span>
+              {treatment.durationMinutes} {ui[lang].duration}
+            </span>
+          )}
+        </p>
+      )
+    }
+    {
+      treatment.faq && treatment.faq.length > 0 && (
+        <div>
+          {treatment.faq.map((item) => (
+            <details>
+              <summary>{item.question[lang]}</summary>
+              <p>{item.answer[lang]}</p>
+            </details>
+          ))}
+        </div>
+      )
+    }
+    {
+      treatment.relatedIds && treatment.relatedIds.length > 0 && (
+        <nav aria-label={soinsTitle}>
+          {profile.dental.treatments
+            .filter((item) => treatment.relatedIds?.includes(item.id))
+            .map((item) => (
+              <a href={dentalPagePath(profile.slug, lang, 'soins', item.slug ?? item.id)}>{item.name[lang]}</a>
+            ))}
+        </nav>
+      )
+    }
+    <p>
+      <a class="btn btn-primary" href={`${dentalPagePath(profile.slug, lang, 'contact')}#appointment`}>
+        {ui[lang].appointment}
+      </a>
+    </p>
+  </div>
+</section>

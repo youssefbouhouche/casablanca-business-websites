@@ -7,8 +7,16 @@ interface Props {
   profile: BusinessProfile;
   lang: Lang;
   page?: DentalPage;
+  /** Design-direction layout (D2). Only 'classic' is implemented. */
+  layout?: string;
 }
-const { profile, lang } = Astro.props;
+const { profile, lang, layout = 'classic' } = Astro.props;
+// Classic layout branch (D2 Phase 2): markup below is the current
+// rendering, preserved verbatim. Other layouts are not implemented
+// yet and must fail loudly rather than render as Classic.
+if (layout !== 'classic') {
+  throw new Error(`Layout "${layout}" for section "dental-location-footer" is not implemented (only "classic")`);
+}
 const t = ui[lang];
 const mapsHref =
   profile.location.mapsUrl ??

@@ -7,7 +7,7 @@
  * rejected. No rendering is exercised here (Phase 2).
  */
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   DENTAL_PAGE_SECTIONS,
@@ -226,6 +226,39 @@ check('existing dental profile designs still validate with composition checks wi
     }),
     []
   );
+});
+
+check('Phase 2 layout props: nine components plus extracted inline sections, classic guard only', () => {
+  const files = [
+    'Header.astro',
+    'Hero.astro',
+    'About.astro',
+    'Treatments.astro',
+    'Team.astro',
+    'Gallery.astro',
+    'WhyAndTestimonials.astro',
+    'Appointment.astro',
+    'LocationAndFooter.astro',
+    'TreatmentDetail.astro',
+    'PatientInfo.astro',
+  ];
+  for (const file of files) {
+    const source = readFileSync(join('src/templates/dental/sections', file), 'utf8');
+    assert.ok(source.includes('layout?: string'), `${file} layout prop`);
+    assert.ok(source.includes("layout = 'classic'"), `${file} classic default`);
+    assert.ok(source.includes("layout !== 'classic'"), `${file} classic guard`);
+    assert.ok(!source.includes('filter:'), `${file} must not apply image filters`);
+  }
+});
+
+check('Phase 2 renderer switch: composition opt-in, legacy default, invalid value rejected', () => {
+  const source = readFileSync('src/templates/dental/DentalTemplate.astro', 'utf8');
+  assert.ok(source.includes('process.env.DENTAL_RENDERER'), 'env switch');
+  assert.ok(source.includes("dentalRenderer === 'composition'"), 'composition opt-in');
+  assert.ok(source.includes('Invalid DENTAL_RENDERER'), 'invalid value fails loudly');
+  assert.ok(source.includes('DENTAL_PAGE_SECTIONS[compositionPageKey]'), 'page compositions drive assembly');
+  assert.ok(source.includes('design.composition[sectionId]'), 'layout from direction composition');
+  assert.ok(!source.includes('data-image-treatment'), 'imageTreatment remains plumbing-only');
 });
 
 if (failures > 0) {

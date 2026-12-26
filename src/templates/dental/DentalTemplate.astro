@@ -6,7 +6,7 @@
  */
 import '~/templates/dental/styles/dental.css';
 import Layout from '~/layouts/Layout.astro';
-import { resolveDesign, themeCssVariables } from '~/config/design-variants';
+import { DENTAL_PAGE_SECTIONS, resolveDesign, themeCssVariables } from '~/config/design-variants';
 import { isClientBuild } from '~/utils/build-target';
 import type { BusinessProfile, DentalPage, Lang } from '~/data/businesses/types';
 import { dentalPagePath, dirFor, ui } from '~/utils/localization';
@@ -22,6 +22,8 @@ import Gallery from './sections/Gallery.astro';
 import WhyAndTestimonials from './sections/WhyAndTestimonials.astro';
 import Appointment from './sections/Appointment.astro';
 import LocationAndFooter from './sections/LocationAndFooter.astro';
+import TreatmentDetail from './sections/TreatmentDetail.astro';
+import PatientInfo from './sections/PatientInfo.astro';
 
 interface Props {
   profile: BusinessProfile;
@@ -52,6 +54,35 @@ const metaDescription = treatment ? (treatment.seo?.[lang].description ?? treatm
 // and the Classic rendering path below are unchanged.
 const design = resolveDesign('dental-clinic', profile.theme, { clientBuild: isClientBuild });
 const theme = design.theme;
+// D2 Phase 2 renderer switch: unset (default) or 'legacy' renders the
+// original hardcoded composition below; 'composition' assembles the
+// page from DENTAL_PAGE_SECTIONS with layout props from the resolved
+// direction composition. Classic remains present and default; any
+// other value fails the build loudly instead of guessing.
+const dentalRenderer = process.env.DENTAL_RENDERER;
+if (dentalRenderer !== undefined && dentalRenderer !== 'legacy' && dentalRenderer !== 'composition') {
+  throw new Error(`Invalid DENTAL_RENDERER "${dentalRenderer}" (expected unset, "legacy" or "composition")`);
+}
+const useCompositionRenderer = dentalRenderer === 'composition';
+const compositionPageKey = treatment && detailEnabled ? 'treatment-detail' : page;
+const compositionMainSections = DENTAL_PAGE_SECTIONS[compositionPageKey].filter(
+  (sectionId) => sectionId !== 'dental-header' && sectionId !== 'dental-location-footer'
+);
+// Section id -> component for composition assembly. Entitlement,
+// demo, SEO and compliance logic stays in this template and in the
+// shared section components; both renderers use the same copies.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const dentalSectionComponents: Record<string, any> = {
+  'dental-hero': Hero,
+  'dental-about': About,
+  'dental-treatments': Treatments,
+  'dental-team': Team,
+  'dental-gallery': Gallery,
+  'dental-why-testimonials': WhyAndTestimonials,
+  'dental-appointment': Appointment,
+  'dental-treatment-detail': TreatmentDetail,
+  'dental-patient-info': PatientInfo,
+};
 const structuredData = dentalStructuredData(profile, lang, Astro.site);
 const frHref = absoluteUrl(dentalPagePath(profile.slug, 'fr', page, treatmentSlug), profile.seo.domain, Astro.site);
 const arHref = absoluteUrl(dentalPagePath(profile.slug, 'ar', page, treatmentSlug), profile.seo.domain, Astro.site);
@@ -79,7 +110,7 @@ const arHref = absoluteUrl(dentalPagePath(profile.slug, 'ar', page, treatmentSlu
     lang={lang}
     dir={dirFor(lang)}
     style={themeCssVariables(theme)}
-    data-direction={design.direction.id}
+    data-direction={useCompositionRenderer ? design.canonicalDirectionId : design.direction.id}
     data-variant={theme.variant}
     data-palette={theme.palette}
     data-client={profile.slug}
@@ -92,64 +123,33 @@ const arHref = absoluteUrl(dentalPagePath(profile.slug, 'ar', page, treatmentSlu
         </div>
       )
     }
-    <Header profile={profile} lang={lang} page={page} treatmentSlug={treatmentSlug} />
+    <Header
+      profile={profile}
+      lang={lang}
+      page={page}
+      treatmentSlug={treatmentSlug}
+      layout={useCompositionRenderer ? design.composition['dental-header'] : undefined}
+    />
     <main id="main">
       {
-        treatment && detailEnabled ? (
-          <section>
-            <div class="wrap">
-              <p class="eyebrow">{treatment.category?.[lang] ?? pageTitles.soins[lang]}</p>
-              <h1>{treatment.name[lang]}</h1>
-              {treatment.image && (
-                <img
-                  src={treatment.image.src}
-                  alt={treatment.image.alt[lang]}
-                  width={treatment.image.width ?? 1200}
-                  height={treatment.image.height ?? 800}
-                  loading="eager"
-                />
-              )}
-              <p class="lead">{treatment.description[lang]}</p>
-              {(treatment.priceFrom || treatment.durationMinutes) && (
-                <p>
-                  {treatment.priceFrom && (
-                    <span>
-                      {ui[lang].priceFrom} {treatment.priceFrom.amount} {treatment.priceFrom.currency}
-                    </span>
-                  )}{' '}
-                  {treatment.durationMinutes && (
-                    <span>
-                      {treatment.durationMinutes} {ui[lang].duration}
-                    </span>
-                  )}
-                </p>
-              )}
-              {treatment.faq && treatment.faq.length > 0 && (
-                <div>
-                  {treatment.faq.map((item) => (
-                    <details>
-                      <summary>{item.question[lang]}</summary>
-                      <p>{item.answer[lang]}</p>
-                    </details>
-                  ))}
-                </div>
-              )}
-              {treatment.relatedIds && treatment.relatedIds.length > 0 && (
-                <nav aria-label={pageTitles.soins[lang]}>
-                  {profile.dental.treatments
-                    .filter((item) => treatment.relatedIds?.includes(item.id))
-                    .map((item) => (
-                      <a href={dentalPagePath(profile.slug, lang, 'soins', item.slug ?? item.id)}>{item.name[lang]}</a>
-                    ))}
-                </nav>
-              )}
-              <p>
-                <a class="btn btn-primary" href={`${dentalPagePath(profile.slug, lang, 'contact')}#appointment`}>
-                  {ui[lang].appointment}
-                </a>
-              </p>
-            </div>
-          </section>
+        useCompositionRenderer ? (
+          compositionMainSections.map((sectionId) => {
+            const SectionComponent = dentalSectionComponents[sectionId];
+            return (
+              <SectionComponent
+                profile={profile}
+                lang={lang}
+                page={page}
+                treatmentSlug={treatmentSlug}
+                treatment={treatment}
+                soinsTitle={pageTitles.soins[lang]}
+                title={pageTitles['infos-patient'][lang]}
+                layout={design.composition[sectionId]}
+              />
+            );
+          })
+        ) : treatment && detailEnabled ? (
+          <TreatmentDetail profile={profile} lang={lang} treatment={treatment} soinsTitle={pageTitles.soins[lang]} />
         ) : page === 'home' ? (
           <>
             <Hero profile={profile} lang={lang} />
@@ -172,35 +172,17 @@ const arHref = absoluteUrl(dentalPagePath(profile.slug, 'ar', page, treatmentSlu
         ) : page === 'galerie' ? (
           <Gallery profile={profile} lang={lang} />
         ) : page === 'infos-patient' ? (
-          <section>
-            <div class="wrap">
-              <h1>{pageTitles['infos-patient'][lang]}</h1>
-              <p class="lead">
-                {lang === 'ar'
-                  ? 'للحصول على معلومات حول الزيارة أو لطلب موعد، يرجى التواصل مع المركز مباشرة عبر الهاتف أو واتساب. طلب الموعد لا يُعد موعداً مؤكداً إلا بعد رد المركز.'
-                  : 'Pour toute information sur votre visite ou pour demander un rendez-vous, contactez directement le cabinet par téléphone ou WhatsApp. Une demande ne vaut pas rendez-vous confirmé tant que le cabinet ne l’a pas validée.'}
-              </p>
-              <p>
-                {profile.openingHours.length > 0
-                  ? `${ui[lang].hours} : ${profile.openingHours
-                      .filter((h) => !h.closed)
-                      .map((h) => `${ui[lang].days[h.day]} ${h.opens} – ${h.closes}`)
-                      .join(' · ')}`
-                  : ui[lang].hoursUnknown}
-              </p>
-              {profile.isDemo && <p>{ui[lang].demoBanner}</p>}
-              <p>
-                <a class="btn btn-primary" href={`${dentalPagePath(profile.slug, lang, 'contact')}#appointment`}>
-                  {ui[lang].appointment}
-                </a>
-              </p>
-            </div>
-          </section>
+          <PatientInfo profile={profile} lang={lang} title={pageTitles['infos-patient'][lang]} />
         ) : (
           <Appointment profile={profile} lang={lang} />
         )
       }
-      <LocationAndFooter profile={profile} lang={lang} page={page} />
+      <LocationAndFooter
+        profile={profile}
+        lang={lang}
+        page={page}
+        layout={useCompositionRenderer ? design.composition['dental-location-footer'] : undefined}
+      />
     </main>
     {
       profile.contact.whatsapp && (

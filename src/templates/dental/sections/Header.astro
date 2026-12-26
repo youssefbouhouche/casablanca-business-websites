@@ -7,8 +7,16 @@ interface Props {
   lang: Lang;
   page?: DentalPage;
   treatmentSlug?: string;
+  /** Design-direction layout (D2). Only 'classic' is implemented. */
+  layout?: string;
 }
-const { profile, lang, page = 'home', treatmentSlug } = Astro.props;
+const { profile, lang, page = 'home', treatmentSlug, layout = 'classic' } = Astro.props;
+// Classic layout branch (D2 Phase 2): markup below is the current
+// rendering, preserved verbatim. Other layouts are not implemented
+// yet and must fail loudly rather than render as Classic.
+if (layout !== 'classic') {
+  throw new Error(`Layout "${layout}" for section "dental-header" is not implemented (only "classic")`);
+}
 const t = ui[lang];
 const nav: { page: DentalPage; label: string }[] = [
   { page: 'home', label: t.nav.home },
