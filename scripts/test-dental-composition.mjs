@@ -368,6 +368,14 @@ check('D3 Phase 1 IBM Plex Sans Arabic loading wired for Modern only, files ship
     assert.ok(existsSync(join('public/fonts', file)), `${file} shipped`);
   }
   assert.ok(template.includes('font-display:swap'), 'swap display');
+  // Explicit non-overlapping unicode ranges from cmap inspection:
+  // Arabic subset covers Arabic blocks + U+2010; Latin subset covers
+  // Latin/punctuation; shared space/NBSP assigned to Latin.
+  const arabicRange = 'unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FE,U+2010,U+FB50-FDFF,U+FE70-FEFC';
+  const latinRange =
+    'unicode-range:U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02BB-02DC,U+0300-0308,U+2013-2026,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215';
+  assert.equal(template.split(arabicRange).length - 1, 2, 'arabic range on 400+600');
+  assert.equal(template.split(latinRange).length - 1, 2, 'latin range on 400+600');
 });
 
 if (failures > 0) {
