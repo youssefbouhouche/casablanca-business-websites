@@ -1282,3 +1282,128 @@ screenshot verification — PASS (2026-12-25)". This records
 visual-verification acceptance for the tested scope only; it does
 not retire Classic, authorize D2, push, or deploy — each remains a
 separate explicit owner decision.
+
+## 13. D2 record — dental composition plumbing (2026-12-26 to 2026-12-28)
+
+Append-only record. Historical statements in §11–§12 are preserved
+unchanged; this section records D2 only. D2 objective: make the
+dental template composition-driven (direction registry → section
+layout selection → rendered page) with today's markup as the Classic
+layouts, legacy rendering remaining present and default. No new
+visual direction was implemented; Modern Minimal (D3) and Premium
+Editorial (D4) remain planned and rejected at resolve time.
+
+Owner-approved decisions (2026-12-26): renderer switch is build-time
+`DENTAL_RENDERER=composition`, unset by default, legacy default;
+Classic layouts are `layout` prop branches in the existing dental
+components, no duplicated Classic components; the shared section
+registry was extended with the actual dental sections;
+`imageTreatment` remains plumbing-only with no visual filters; logo
+variants and focal-point rendering deferred to D3/D4; screenshot
+proof dental-only, 36 legacy/composition pairs; dedicated
+`scripts/test-dental-composition.mjs`; one local commit per approved
+phase, no push.
+
+### Phase 1 — composition model and validation (Gate G1 approved)
+
+Commit `40dc8c82693761d074b2cadf8f415b778c5e9f04`
+(`feat(factory): D2 Phase 1 dental composition model and validation`),
+parent `b6106f9cdd9f56b787899165847c893067f4cda0`, 6 files changed,
+578 insertions, 37 deletions. Eleven dental sections registered
+(dental-header, dental-hero, dental-about, dental-treatments,
+dental-team, dental-gallery, dental-why-testimonials,
+dental-appointment, dental-location-footer, dental-treatment-detail,
+dental-patient-info), each niche scope, dental-clinic only, `classic`
+first layout with planned D3/D4 layouts declared. Dental direction
+compositions corrected to cover exactly those sections; page
+compositions mirror DentalTemplate.astro. `validateComposition()` /
+`validateDirectionComposition()` reject unknown sections, unknown
+layouts, missing/extra dental sections, sections from another
+template, and declared-but-unimplemented layouts for stable/legacy
+directions; wired into `validateDesignConfig()`. No rendering,
+markup, CSS, profile, route, content or behaviour change: default
+studio build byte-identical to the pre-Phase-1 build, 130 files each
+side, 0 differing. Tests: 793 PASS / 0 FAIL (780 + 13 new
+composition checks); check and check:admin exit 0; client builds
+Family Smile 21 / Atlas 11 / Lumière 13 pages, A8 isolation 5/5 each.
+
+### Phase 2 — composition renderer behind switch (Gate G2 approved)
+
+Commit `df7ca454a77f7680683d814c64e75f709b23c938`
+(`feat(factory): D2 Phase 2 composition renderer behind
+DENTAL_RENDERER switch`), parent
+`40dc8c82693761d074b2cadf8f415b778c5e9f04`, 13 files changed, 316
+insertions, 93 deletions. The nine dental section components gained
+optional `layout` props (default `classic`, guard throws on any
+other value); frontmatter-only changes, markup verbatim. Inline
+treatment-detail and patient-info markup was extracted verbatim into
+`sections/TreatmentDetail.astro` and `sections/PatientInfo.astro` so
+both renderers share one copy, including the appointment disclaimer.
+`DentalTemplate.astro` assembles pages from the Phase 1 page
+compositions with layout props from the resolved direction when
+`DENTAL_RENDERER=composition`; unset or `legacy` renders the
+original hardcoded composition; any other value fails the build
+loudly (demonstrated). Entitlement checks, demo labels, appointment
+disclaimers, SEO metadata, structured data and compliance logic
+remain shared and single-sourced. Evidence: legacy studio build
+byte-identical to Phase 1 baseline (130 files, 0 differing);
+composition vs legacy 48 raw-differing files, 0 differing beyond the
+approved `data-direction` value (legacy variant ids vs canonical
+`dental-classic-professional`), 0 CSS files differing. Tests: 807
+PASS / 0 FAIL; check and check:admin exit 0; studio builds 72 pages
+both renderers; client builds and A8 isolation as Phase 1, plus
+Family Smile client build under composition, 21 pages, A8 5/5.
+
+### Phase 3 — visual verification (Gate G3, owner-accepted 2026-12-28)
+
+Adapted Windows package prepared from the proven D1.1 package,
+preserving the PowerShell 5.1 fixes (Start-Process argument handling
+with embedded quotes, `[int]` casts in PNG IHDR parsing, UTF-8 BOM
+in compare.ps1). Package `d2-visual-verification.zip`, 29,159,391
+bytes, SHA-256
+`1b12aefd4aebe29bbe3045e01291798463c4a45adadd67997b6799d3018fcc10`;
+bundle `casablanca-d2.bundle` SHA-256
+`1a3a52a656a42c7bc6c7836172a1e87f79d31f8a713d6b1fc65c2c610e9933c3`,
+containing full history through `df7ca45…` including the accepted
+D1.1 record and pre-D1 baseline.
+
+Owner-reported and owner-accepted evidence (2026-12-28): 72 valid
+PNG screenshots; 36 legacy/composition matched pairs; **36/36 pairs
+SHA-256 identical**; 0 differing, 0 missing; independent archive
+integrity and image-dimension checks passed; representative
+screenshots inspected. Matrix: three dental profiles (Family Smile,
+Centre Dentaire Oum Rabii, Demo Dental), home/inner/detail pages,
+French and Arabic, desktop 1280x900 and mobile 390x844, legacy
+renderer vs composition renderer from the same commit `df7ca45…`
+under identical browser and viewport conditions, PNG signatures and
+dimensions validated, pairs compared by SHA-256 with CSV report.
+
+Capture environment as supplied to this record: Windows machine
+(owner-executed). Browser name/version: NOT SUPPLIED in the
+acceptance message. Node version: NOT SUPPLIED. Local Arabic font
+availability (Noto Naskh Arabic / IBM Plex Sans Arabic installed or
+not): NOT SUPPLIED. These fields are recorded as not supplied rather
+than inferred; the comparison remains valid because both builds
+carry the identical Classic Arabic stack under Option A, so any
+local font affects both sides equally.
+
+Scope limitations: first viewport only, not full-page; no mobile
+touch or mobile user-agent emulation (responsive behaviour driven by
+viewport width); interactive behaviour not covered (menus, forms,
+accordions, sticky-action states); below-the-fold sections covered
+indirectly by inner/detail routes and by the byte-level HTML/CSS
+identity established at G2; dental profiles only — restaurant and
+beauty templates were not part of the D2 matrix and were not changed
+by D2. PASS applies to the tested screenshot scope only.
+
+### D2 acceptance and standing restrictions
+
+D2 is accepted for its approved scope: dental composition plumbing
+with Classic layouts, composition renderer available behind
+`DENTAL_RENDERER=composition`, legacy renderer present and default.
+This acceptance does **not** switch the default renderer, does not
+retire Classic, does not authorize D3/D4 implementation, and does
+not authorize push, deployment or Cloudflare changes; each remains a
+separate explicit owner decision. Planned directions remain
+rejected at resolve time until their layouts are implemented in
+separately approved milestones.
