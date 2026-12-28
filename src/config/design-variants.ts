@@ -229,7 +229,14 @@ export interface DesignDirection {
   mobile: {
     nav: 'drawer' | 'overlay' | 'bottom-bar';
     stickyAction: 'call-whatsapp' | 'book' | 'reserve' | 'none';
+    /**
+     * Sticky bottom action bar actions (D3): conversion actions, not
+     * navigation. Modern Minimal: call / WhatsApp / appointment.
+     */
+    actionBar?: Array<'call' | 'whatsapp' | 'appointment'>;
   };
+  /** Signature default palette for this direction, if curated (D3). */
+  defaultPalette?: PaletteId;
   /** Curated palette compatibility (D-4). */
   compatiblePalettes: PaletteId[];
 }
@@ -396,9 +403,9 @@ export const designDirections: Record<DesignDirectionId, DesignDirection> = {
       'dental-header': 'minimal',
       'dental-hero': 'typographic',
       'dental-about': 'stacked',
-      'dental-treatments': 'cards',
+      'dental-treatments': 'index',
       'dental-team': 'profiles',
-      'dental-gallery': 'masonry',
+      'dental-gallery': 'editorial-grid',
       'dental-why-testimonials': 'minimal',
       'dental-appointment': 'minimal',
       'dental-location-footer': 'minimal',
@@ -406,8 +413,9 @@ export const designDirections: Record<DesignDirectionId, DesignDirection> = {
       'dental-patient-info': 'minimal',
     },
     homeSections: DENTAL_HOME,
-    mobile: { nav: 'bottom-bar', stickyAction: 'call-whatsapp' },
-    compatiblePalettes: ['porcelain-navy', 'slate-platinum', 'ivory-forest', 'deep-teal-sand'],
+    mobile: { nav: 'drawer', stickyAction: 'call-whatsapp', actionBar: ['call', 'whatsapp', 'appointment'] },
+    defaultPalette: 'deep-teal-sand',
+    compatiblePalettes: ['deep-teal-sand', 'porcelain-navy', 'slate-platinum'],
   },
   'dental-premium-editorial': {
     id: 'dental-premium-editorial',
@@ -662,6 +670,37 @@ export const defaultDesignForTemplate: Record<TemplateId, { variant: DesignVaria
   'beauty-salon': { variant: 'beauty-modern', palette: 'lumiere-quiet-luxury' },
 };
 
+/**
+ * Direction-aware theme resolution (D3 Phase 1). Classic, legacy and
+ * restaurant/beauty directions resolve exactly as resolveTheme() —
+ * token output unchanged. Modern Minimal overrides typography and
+ * tokens from its approved pairing/system instead of inheriting the
+ * modern-clinical variant preset (Georgia headings): Inter for
+ * heading/body, IBM Plex Sans Arabic for Arabic, pill buttons,
+ * spacious section rhythm, 16px card radius. Explicit profile
+ * overrides (fonts/radius/buttonStyle/sectionSpacing/imageTreatment)
+ * still win. Palette always comes from the profile config; the
+ * direction's defaultPalette is curation metadata, not a silent
+ * substitution.
+ */
+export function resolveDirectionTheme(direction: DesignDirection, config: ThemeConfig): ResolvedTheme {
+  const theme = resolveTheme(config);
+  if (direction.id !== 'dental-modern-minimal') return theme;
+  return {
+    ...theme,
+    fonts: {
+      heading: "var(--font-inter), 'Segoe UI', Arial, sans-serif",
+      body: "var(--font-inter), 'Segoe UI', Arial, sans-serif",
+      arabic: "'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif",
+      ...config.fonts,
+    },
+    radius: config.radius ?? '16px',
+    buttonStyle: config.buttonStyle ?? 'pill',
+    sectionSpacing: config.sectionSpacing ?? 'spacious',
+    imageTreatment: config.imageTreatment ?? 'natural',
+  };
+}
+
 export function isDesignDirectionId(value: unknown): value is DesignDirectionId {
   return typeof value === 'string' && value in designDirections;
 }
@@ -675,10 +714,11 @@ export function directionsForTemplate(templateId: TemplateId): DesignDirection[]
  * registry (D2 Phase 1). Every referenced section must exist, must
  * support the template, and the layout must be declared for that
  * section. For dental directions the composition must cover exactly
- * DENTAL_SECTION_IDS — no missing section, no extra section — and a
- * stable/legacy dental direction may only select the implemented
- * 'classic' layouts; planned directions may declare planned layouts
- * (they are rejected at resolve time until implemented, D1 rule).
+ * DENTAL_SECTION_IDS — no missing section, no extra section. With
+ * requireImplementedLayouts, every selected layout must be in the
+ * section's implementedLayouts (D3 Phase 1 per-section registry);
+ * planned directions may declare planned layouts (they are rejected
+ * at resolve time until implemented, D1 rule).
  * Returns error messages (empty = valid). Pure and side-effect free.
  */
 export function validateComposition(
@@ -708,15 +748,10 @@ export function validateComposition(
       );
       continue;
     }
-    if (
-      options.requireImplementedLayouts &&
-      templateId === 'dental-clinic' &&
-      (DENTAL_SECTION_IDS as readonly string[]).includes(sectionId) &&
-      layout !== 'classic'
-    ) {
+    if (options.requireImplementedLayouts && !section.implementedLayouts.includes(layout)) {
       errors.push(
         `layout "${layout}" for section "${sectionId}" is declared but not implemented yet ` +
-          "(only 'classic' is implemented for dental sections)"
+          `(implemented: ${section.implementedLayouts.join(', ')})`
       );
     }
   }
@@ -889,7 +924,7 @@ export function resolveDesign(
   return {
     direction,
     canonicalDirectionId: direction.canonicalId ?? direction.id,
-    theme: resolveTheme(config),
+    theme: resolveDirectionTheme(direction, config),
     composition: direction.composition,
     warnings: [],
     fellBack: false,

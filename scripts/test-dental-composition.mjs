@@ -9,11 +9,14 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { MODERN_MINIMAL_FIXTURE } from './fixtures/modern-minimal-fixture.mjs';
 import {
   DENTAL_PAGE_SECTIONS,
   DENTAL_SECTION_IDS,
   designDirections,
   directionsForTemplate,
+  resolveDirectionTheme,
+  resolveTheme,
   validateComposition,
   validateDesignConfig,
   validateDirectionComposition,
@@ -259,6 +262,112 @@ check('Phase 2 renderer switch: composition opt-in, legacy default, invalid valu
   assert.ok(source.includes('DENTAL_PAGE_SECTIONS[compositionPageKey]'), 'page compositions drive assembly');
   assert.ok(source.includes('design.composition[sectionId]'), 'layout from direction composition');
   assert.ok(!source.includes('data-image-treatment'), 'imageTreatment remains plumbing-only');
+});
+
+check('D3 Phase 1 implemented-layout registry: dental classic only, declared modern layouts named', () => {
+  for (const sectionId of EXPECTED_DENTAL_SECTIONS) {
+    assert.deepEqual(sectionRegistry[sectionId].implementedLayouts, ['classic'], sectionId);
+    for (const layout of sectionRegistry[sectionId].implementedLayouts) {
+      assert.ok(sectionRegistry[sectionId].layouts.includes(layout), `${sectionId} ${layout}`);
+    }
+  }
+  assert.ok(sectionRegistry['dental-treatments'].layouts.includes('index'));
+  assert.ok(!sectionRegistry['dental-treatments'].layouts.includes('cards'));
+  assert.ok(sectionRegistry['dental-gallery'].layouts.includes('editorial-grid'));
+  assert.ok(!sectionRegistry['dental-gallery'].layouts.includes('masonry'));
+  const modern = designDirections['dental-modern-minimal'];
+  assert.equal(modern.composition['dental-treatments'], 'index');
+  assert.equal(modern.composition['dental-gallery'], 'editorial-grid');
+});
+
+check('D3 Phase 1 implemented-layout validation rejects modern and premium layouts for stable use', () => {
+  for (const id of ['dental-modern-minimal', 'dental-premium-editorial']) {
+    const errors = validateComposition('dental-clinic', designDirections[id].composition, {
+      requireImplementedLayouts: true,
+    });
+    assert.ok(errors.length >= 11, `${id}: ${errors.join('; ')}`);
+    assert.ok(
+      errors.every((error) => error.includes('not implemented yet')),
+      id
+    );
+  }
+  // Declared-layout validation still passes for both planned directions.
+  assert.deepEqual(validateDirectionComposition(designDirections['dental-modern-minimal']), []);
+  assert.deepEqual(validateDirectionComposition(designDirections['dental-premium-editorial']), []);
+  // Classic remains fully implemented.
+  assert.deepEqual(
+    validateComposition('dental-clinic', designDirections['dental-classic-professional'].composition, {
+      requireImplementedLayouts: true,
+    }),
+    []
+  );
+});
+
+check('D3 Phase 1 modern fixture: explicit direction, signature palette, planned until layouts land', () => {
+  assert.equal(MODERN_MINIMAL_FIXTURE.renderer, 'composition');
+  const errors = validateDesignConfig('dental-clinic', MODERN_MINIMAL_FIXTURE.theme);
+  assert.equal(errors.length, 1, errors.join('; '));
+  assert.ok(errors[0].includes('planned direction'), errors[0]);
+  const modern = designDirections['dental-modern-minimal'];
+  assert.equal(modern.defaultPalette, 'deep-teal-sand');
+  assert.deepEqual(modern.compatiblePalettes, ['deep-teal-sand', 'porcelain-navy', 'slate-platinum']);
+  assert.ok(!modern.compatiblePalettes.includes('ivory-forest'));
+  const ivory = validateDesignConfig('dental-clinic', { ...MODERN_MINIMAL_FIXTURE.theme, palette: 'ivory-forest' });
+  assert.ok(
+    ivory.some((error) => error.includes('not compatible')),
+    ivory.join('; ')
+  );
+  // Other directions keep ivory-forest.
+  assert.ok(designDirections['dental-classic-professional'].compatiblePalettes.includes('ivory-forest'));
+  assert.ok(designDirections['dental-premium-editorial'].compatiblePalettes.includes('ivory-forest'));
+});
+
+check('D3 Phase 1 mobile metadata describes a three-action bar, not navigation', () => {
+  const modern = designDirections['dental-modern-minimal'];
+  assert.equal(modern.mobile.nav, 'drawer');
+  assert.deepEqual(modern.mobile.actionBar, ['call', 'whatsapp', 'appointment']);
+});
+
+check('D3 Phase 1 direction-aware tokens/fonts for Modern, Classic resolution unchanged', () => {
+  const modern = designDirections['dental-modern-minimal'];
+  const theme = resolveDirectionTheme(modern, MODERN_MINIMAL_FIXTURE.theme);
+  assert.equal(theme.colors.primary, '#175D57');
+  assert.equal(theme.colors.primaryDark, '#10443F');
+  assert.equal(theme.colors.surface, '#FFFDF8');
+  assert.equal(theme.colors.background, '#F2F5F3');
+  assert.equal(theme.colors.accent, '#9C7442');
+  assert.ok(theme.fonts.heading.includes('--font-inter'), theme.fonts.heading);
+  assert.ok(!theme.fonts.heading.includes('Georgia'), theme.fonts.heading);
+  assert.ok(theme.fonts.arabic.includes('IBM Plex Sans Arabic'), theme.fonts.arabic);
+  assert.ok(!theme.fonts.arabic.includes('Noto Naskh'), theme.fonts.arabic);
+  assert.equal(theme.buttonStyle, 'pill');
+  assert.equal(theme.sectionSpacing, 'spacious');
+  assert.equal(theme.radius, '16px');
+  // Classic/legacy direction-aware resolution is identical to resolveTheme.
+  const classicConfig = { variant: 'ivory-clinical-luxury', palette: 'ivory-forest' };
+  assert.deepEqual(
+    resolveDirectionTheme(designDirections['dental-classic-professional'], classicConfig),
+    resolveTheme(classicConfig)
+  );
+  assert.deepEqual(
+    resolveDirectionTheme(designDirections['ivory-clinical-luxury'], classicConfig),
+    resolveTheme(classicConfig)
+  );
+});
+
+check('D3 Phase 1 IBM Plex Sans Arabic loading wired for Modern only, files shipped', () => {
+  const template = readFileSync('src/templates/dental/DentalTemplate.astro', 'utf8');
+  assert.ok(template.includes("design.canonicalDirectionId === 'dental-modern-minimal'"), 'conditional on Modern');
+  for (const file of [
+    'ibm-plex-sans-arabic-arabic-400-normal.woff2',
+    'ibm-plex-sans-arabic-arabic-600-normal.woff2',
+    'ibm-plex-sans-arabic-latin-400-normal.woff2',
+    'ibm-plex-sans-arabic-latin-600-normal.woff2',
+  ]) {
+    assert.ok(template.includes(`/fonts/${file}`), file);
+    assert.ok(existsSync(join('public/fonts', file)), `${file} shipped`);
+  }
+  assert.ok(template.includes('font-display:swap'), 'swap display');
 });
 
 if (failures > 0) {

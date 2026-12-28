@@ -16,6 +16,14 @@ export interface SectionDefinition {
    * the current/legacy composition where one exists.
    */
   layouts: string[];
+  /**
+   * Layout ids actually implemented by a template today (D3 Phase 1).
+   * Declared-but-unimplemented layouts may be referenced by planned
+   * directions only; stable/legacy directions selecting one are
+   * rejected by validateComposition(). Dental sections implement
+   * 'classic' only until D3 Phase 2/3 layout branches land.
+   */
+  implementedLayouts: string[];
 }
 
 export const sectionRegistry: Record<SectionId, SectionDefinition> = {
@@ -29,6 +37,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     editorKind: 'single',
     componentKey: 'SharedHeader',
     layouts: ['standard', 'minimal', 'centred', 'compact'],
+    implementedLayouts: ['standard'],
   },
   hero: {
     id: 'hero',
@@ -40,6 +49,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     editorKind: 'single',
     componentKey: 'SharedHero',
     layouts: ['split', 'typographic', 'full-bleed', 'framed-arch', 'collage'],
+    implementedLayouts: ['split', 'full-bleed'],
   },
   intro: {
     id: 'intro',
@@ -51,6 +61,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     editorKind: 'single',
     componentKey: 'SharedIntro',
     layouts: ['split', 'editorial', 'stacked'],
+    implementedLayouts: ['split', 'editorial'],
   },
   experiences: {
     id: 'experiences',
@@ -62,6 +73,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     editorKind: 'list',
     componentKey: 'RestaurantExperiences',
     layouts: ['grid', 'editorial-rows'],
+    implementedLayouts: ['grid'],
   },
   'signature-dishes': {
     id: 'signature-dishes',
@@ -73,6 +85,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     editorKind: 'list',
     componentKey: 'RestaurantSignatureDishes',
     layouts: ['cards', 'editorial-rows', 'framed-cards'],
+    implementedLayouts: ['cards'],
   },
   gallery: {
     id: 'gallery',
@@ -84,6 +97,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     editorKind: 'list',
     componentKey: 'SharedGallery',
     layouts: ['grid', 'masonry', 'sequence', 'arch-grid'],
+    implementedLayouts: ['grid'],
   },
   testimonials: {
     id: 'testimonials',
@@ -95,6 +109,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     editorKind: 'list',
     componentKey: 'RestaurantTestimonials',
     layouts: ['cards', 'strip'],
+    implementedLayouts: ['cards'],
   },
   'opening-hours': {
     id: 'opening-hours',
@@ -106,6 +121,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     editorKind: 'list',
     componentKey: 'SharedOpeningHours',
     layouts: ['list', 'panel'],
+    implementedLayouts: ['list'],
   },
   location: {
     id: 'location',
@@ -117,6 +133,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     editorKind: 'single',
     componentKey: 'SharedLocation',
     layouts: ['split', 'panel'],
+    implementedLayouts: ['split'],
   },
   contact: {
     id: 'contact',
@@ -128,6 +145,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     editorKind: 'single',
     componentKey: 'SharedContact',
     layouts: ['split', 'panel', 'minimal'],
+    implementedLayouts: ['split', 'panel'],
   },
   'social-links': {
     id: 'social-links',
@@ -139,6 +157,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     editorKind: 'list',
     componentKey: 'SharedSocialLinks',
     layouts: ['row', 'prominent'],
+    implementedLayouts: ['row'],
   },
   menu: {
     id: 'menu',
@@ -150,6 +169,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     editorKind: 'list',
     componentKey: 'RestaurantMenu',
     layouts: ['list', 'cards', 'framed-panels'],
+    implementedLayouts: ['list'],
   },
   reservation: {
     id: 'reservation',
@@ -161,6 +181,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     editorKind: 'single',
     componentKey: 'RestaurantReservation',
     layouts: ['panel', 'split'],
+    implementedLayouts: ['panel'],
   },
   'beauty-services': {
     id: 'beauty-services',
@@ -172,6 +193,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     editorKind: 'list',
     componentKey: 'BeautyServices',
     layouts: ['price-list', 'cards', 'ritual-groups'],
+    implementedLayouts: ['price-list'],
   },
   'beauty-team': {
     id: 'beauty-team',
@@ -183,6 +205,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     editorKind: 'list',
     componentKey: 'BeautyTeam',
     layouts: ['cards', 'portraits', 'profiles'],
+    implementedLayouts: ['cards'],
   },
   'beauty-appointment': {
     id: 'beauty-appointment',
@@ -194,6 +217,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     editorKind: 'single',
     componentKey: 'BeautyAppointment',
     layouts: ['panel', 'split'],
+    implementedLayouts: ['panel'],
   },
   promotion: {
     id: 'promotion',
@@ -205,6 +229,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     editorKind: 'single',
     componentKey: 'BeautyPromotion',
     layouts: ['band', 'panel'],
+    implementedLayouts: ['band'],
   },
   /* Dental sections (D2 Phase 1) — actual DentalTemplate components.
    * First layout 'classic' is the current markup; later layouts are
@@ -221,6 +246,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     editorKind: 'single',
     componentKey: 'DentalHeader',
     layouts: ['classic', 'minimal', 'centred'],
+    implementedLayouts: ['classic'],
   },
   'dental-hero': {
     id: 'dental-hero',
@@ -232,6 +258,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     editorKind: 'single',
     componentKey: 'DentalHero',
     layouts: ['classic', 'typographic', 'full-bleed'],
+    implementedLayouts: ['classic'],
   },
   'dental-about': {
     id: 'dental-about',
@@ -243,6 +270,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     editorKind: 'single',
     componentKey: 'DentalAbout',
     layouts: ['classic', 'stacked', 'editorial'],
+    implementedLayouts: ['classic'],
   },
   'dental-treatments': {
     id: 'dental-treatments',
@@ -253,7 +281,8 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     optionalFields: ['categories', 'prices'],
     editorKind: 'list',
     componentKey: 'DentalTreatments',
-    layouts: ['classic', 'cards', 'editorial-rows'],
+    layouts: ['classic', 'index', 'editorial-rows'],
+    implementedLayouts: ['classic'],
   },
   'dental-team': {
     id: 'dental-team',
@@ -265,6 +294,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     editorKind: 'list',
     componentKey: 'DentalTeam',
     layouts: ['classic', 'profiles', 'portraits'],
+    implementedLayouts: ['classic'],
   },
   'dental-gallery': {
     id: 'dental-gallery',
@@ -275,7 +305,8 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     optionalFields: ['categories'],
     editorKind: 'list',
     componentKey: 'DentalGallery',
-    layouts: ['classic', 'masonry', 'sequence'],
+    layouts: ['classic', 'editorial-grid', 'sequence'],
+    implementedLayouts: ['classic'],
   },
   'dental-why-testimonials': {
     id: 'dental-why-testimonials',
@@ -287,6 +318,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     editorKind: 'list',
     componentKey: 'DentalWhyAndTestimonials',
     layouts: ['classic', 'minimal', 'editorial'],
+    implementedLayouts: ['classic'],
   },
   'dental-appointment': {
     id: 'dental-appointment',
@@ -298,6 +330,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     editorKind: 'single',
     componentKey: 'DentalAppointment',
     layouts: ['classic', 'minimal', 'panel'],
+    implementedLayouts: ['classic'],
   },
   'dental-location-footer': {
     id: 'dental-location-footer',
@@ -309,6 +342,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     editorKind: 'single',
     componentKey: 'DentalLocationAndFooter',
     layouts: ['classic', 'minimal', 'centred'],
+    implementedLayouts: ['classic'],
   },
   'dental-treatment-detail': {
     id: 'dental-treatment-detail',
@@ -320,6 +354,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     editorKind: 'single',
     componentKey: 'DentalTemplateInline',
     layouts: ['classic', 'minimal', 'editorial'],
+    implementedLayouts: ['classic'],
   },
   'dental-patient-info': {
     id: 'dental-patient-info',
@@ -331,6 +366,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     editorKind: 'single',
     componentKey: 'DentalTemplateInline',
     layouts: ['classic', 'minimal', 'editorial'],
+    implementedLayouts: ['classic'],
   },
   footer: {
     id: 'footer',
@@ -342,6 +378,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     editorKind: 'single',
     componentKey: 'SharedFooter',
     layouts: ['columns', 'minimal', 'centred', 'pattern-band'],
+    implementedLayouts: ['columns'],
   },
 };
 
