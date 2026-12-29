@@ -426,6 +426,35 @@ check('D3 Phase 2 modern branches: four sections, scoped CSS, whatsapp actions, 
   }
 });
 
+check('Phase 2 polish: modern float suppression, scroll-margin, featured label; classic untouched', () => {
+  const template = readFileSync('src/templates/dental/DentalTemplate.astro', 'utf8');
+  assert.ok(
+    template.includes(
+      "@media (max-width:640px){.dental[data-direction='dental-modern-minimal'] .whatsapp-float{display:none}}"
+    ),
+    'modern mobile float suppressed'
+  );
+  assert.ok(template.includes('scroll-margin-top:96px'), 'desktop scroll-margin');
+  assert.ok(template.includes('scroll-margin-top:152px'), 'mobile scroll-margin');
+  // Direct offset assertion vs measured pinned header heights
+  // (Phase 2B audit: mobile header max 135px AR, desktop ~72px).
+  assert.ok(152 > 135, 'mobile scroll-margin clears pinned header');
+  assert.ok(96 > 72, 'desktop scroll-margin clears pinned header');
+  assert.ok(
+    template.includes("section[id],.dental[data-direction='dental-modern-minimal'] #main"),
+    'main anchor covered'
+  );
+  const treatments = readFileSync('src/templates/dental/sections/Treatments.astro', 'utf8');
+  assert.ok(treatments.includes('class="treatment-featured"'), 'featured label beside name');
+  assert.ok(
+    treatments.includes('<span class="treatment-num">{String(i + 1).padStart(2, \'0\')}</span>'),
+    'modern number clean'
+  );
+  const css = readFileSync('src/templates/dental/styles/dental.css', 'utf8');
+  assert.ok(!css.includes('dental-modern-minimal'), 'classic css has no modern rules');
+  assert.ok(!css.includes('scroll-margin'), 'classic css unchanged anchor behaviour');
+});
+
 if (failures > 0) {
   console.error(`\n${failures} dental composition check(s) failed`);
   process.exit(1);

@@ -20,6 +20,8 @@ const modernCss = `
 .dental[data-direction='dental-modern-minimal'] #treatments .section-head{align-items:start;margin-bottom:2.2rem}
 .dental[data-direction='dental-modern-minimal'] #treatments h2{font-size:clamp(2.1rem,4.2vw,3.3rem);font-weight:560;letter-spacing:-.03em;line-height:1.08;color:var(--d-text)}
 .dental[data-direction='dental-modern-minimal'][dir='rtl'] #treatments h2{letter-spacing:0;line-height:1.35;font-weight:600}
+.dental[data-direction='dental-modern-minimal'] .treatment-featured{font-size:.58em;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#9C7442;white-space:nowrap}
+.dental[data-direction='dental-modern-minimal'][dir='rtl'] .treatment-featured{letter-spacing:0}
 .dental[data-direction='dental-modern-minimal'] .treatment-index{border-top:1px solid var(--d-border)}
 .dental[data-direction='dental-modern-minimal'] .treatment-row{display:grid;grid-template-columns:4.5rem 1fr auto;gap:1.5rem;align-items:start;padding:1.7rem 0;border-bottom:1px solid var(--d-border);text-decoration:none;color:inherit;transition:padding-inline-start 200ms ease}
 .dental[data-direction='dental-modern-minimal'] .treatment-row:hover,.dental[data-direction='dental-modern-minimal'] .treatment-row:focus-visible{padding-inline-start:.6rem}
@@ -68,12 +70,12 @@ const detailEnabled = isFeatureEnabled(profile.commercial, 'dental-clinic', 'tre
                 data-treatment-link
                 data-treatment={treatment.name[lang]}
               >
-                <span class="treatment-num">
-                  {String(i + 1).padStart(2, '0')}
-                  {treatment.featured ? ` · ${t.featured}` : ''}
-                </span>
+                <span class="treatment-num">{String(i + 1).padStart(2, '0')}</span>
                 <span>
-                  <h3>{treatment.name[lang]}</h3>
+                  <h3>
+                    {treatment.name[lang]}
+                    {treatment.featured && <span class="treatment-featured"> · {t.featured}</span>}
+                  </h3>
                   <p>{treatment.description[lang]}</p>
                   {(treatment.priceFrom || treatment.durationMinutes) && (
                     <span class="treatment-meta">
