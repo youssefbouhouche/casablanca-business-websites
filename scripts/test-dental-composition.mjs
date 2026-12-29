@@ -202,7 +202,10 @@ check('section from another template in dental composition is rejected', () => {
 });
 
 check('unimplemented layout is rejected when implemented layouts are required', () => {
-  const composition = { ...designDirections['dental-classic-professional'].composition, 'dental-hero': 'typographic' };
+  const composition = {
+    ...designDirections['dental-classic-professional'].composition,
+    'dental-gallery': 'editorial-grid',
+  };
   const declared = validateComposition('dental-clinic', composition);
   assert.deepEqual(declared, []); // declared for the planned direction
   const implemented = validateComposition('dental-clinic', composition, { requireImplementedLayouts: true });
@@ -264,9 +267,16 @@ check('Phase 2 renderer switch: composition opt-in, legacy default, invalid valu
   assert.ok(!source.includes('data-image-treatment'), 'imageTreatment remains plumbing-only');
 });
 
-check('D3 Phase 1 implemented-layout registry: dental classic only, declared modern layouts named', () => {
+check('D3 Phase 2 implemented-layout registry: four modern layouts implemented, seven classic only', () => {
+  const modernImplemented = {
+    'dental-header': 'minimal',
+    'dental-hero': 'typographic',
+    'dental-about': 'stacked',
+    'dental-treatments': 'index',
+  };
   for (const sectionId of EXPECTED_DENTAL_SECTIONS) {
-    assert.deepEqual(sectionRegistry[sectionId].implementedLayouts, ['classic'], sectionId);
+    const expected = modernImplemented[sectionId] ? ['classic', modernImplemented[sectionId]] : ['classic'];
+    assert.deepEqual(sectionRegistry[sectionId].implementedLayouts, expected, sectionId);
     for (const layout of sectionRegistry[sectionId].implementedLayouts) {
       assert.ok(sectionRegistry[sectionId].layouts.includes(layout), `${sectionId} ${layout}`);
     }
@@ -280,12 +290,15 @@ check('D3 Phase 1 implemented-layout registry: dental classic only, declared mod
   assert.equal(modern.composition['dental-gallery'], 'editorial-grid');
 });
 
-check('D3 Phase 1 implemented-layout validation rejects modern and premium layouts for stable use', () => {
-  for (const id of ['dental-modern-minimal', 'dental-premium-editorial']) {
+check('D3 Phase 2 implemented-layout validation: modern seven remaining, premium eleven rejected', () => {
+  for (const [id, expected] of [
+    ['dental-modern-minimal', 7],
+    ['dental-premium-editorial', 11],
+  ]) {
     const errors = validateComposition('dental-clinic', designDirections[id].composition, {
       requireImplementedLayouts: true,
     });
-    assert.ok(errors.length >= 11, `${id}: ${errors.join('; ')}`);
+    assert.equal(errors.length, expected, `${id}: ${errors.join('; ')}`);
     assert.ok(
       errors.every((error) => error.includes('not implemented yet')),
       id
@@ -376,6 +389,41 @@ check('D3 Phase 1 IBM Plex Sans Arabic loading wired for Modern only, files ship
     'unicode-range:U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02BB-02DC,U+0300-0308,U+2013-2026,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215';
   assert.equal(template.split(arabicRange).length - 1, 2, 'arabic range on 400+600');
   assert.equal(template.split(latinRange).length - 1, 2, 'latin range on 400+600');
+});
+
+check('D3 Phase 2 modern branches: four sections, scoped CSS, whatsapp actions, others classic only', () => {
+  const branches = {
+    'Header.astro': 'minimal',
+    'Hero.astro': 'typographic',
+    'About.astro': 'stacked',
+    'Treatments.astro': 'index',
+  };
+  for (const [file, layout] of Object.entries(branches)) {
+    const source = readFileSync(join('src/templates/dental/sections', file), 'utf8');
+    assert.ok(source.includes(`layout !== '${layout}'`), `${file} guard`);
+    assert.ok(source.includes("data-direction='dental-modern-minimal'"), `${file} scoped css`);
+    assert.ok(source.includes('is:inline'), `${file} inline modern css only`);
+  }
+  for (const file of ['Hero.astro', 'Treatments.astro']) {
+    const source = readFileSync(join('src/templates/dental/sections', file), 'utf8');
+    assert.ok(source.includes('btn-whatsapp'), `${file} whatsapp action`);
+    assert.ok(source.includes('whatsappHref'), `${file} whatsapp href from profile`);
+  }
+  const treatments = readFileSync('src/templates/dental/sections/Treatments.astro', 'utf8');
+  assert.ok(treatments.includes('treatment-index'), 'numbered index rows');
+  assert.ok(treatments.includes('treatment-grid'), 'classic grid preserved');
+  for (const file of [
+    'Team.astro',
+    'Gallery.astro',
+    'WhyAndTestimonials.astro',
+    'Appointment.astro',
+    'LocationAndFooter.astro',
+    'TreatmentDetail.astro',
+    'PatientInfo.astro',
+  ]) {
+    const source = readFileSync(join('src/templates/dental/sections', file), 'utf8');
+    assert.ok(!source.includes('dental-modern-minimal'), `${file} untouched by Phase 2`);
+  }
 });
 
 if (failures > 0) {

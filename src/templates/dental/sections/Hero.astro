@@ -1,24 +1,48 @@
 ---
 import type { BusinessProfile, Lang } from '~/data/businesses/types';
 import { ui } from '~/utils/localization';
+import { whatsappHref } from '~/utils/whatsapp';
 
 interface Props {
   profile: BusinessProfile;
   lang: Lang;
-  /** Design-direction layout (D2). Only 'classic' is implemented. */
+  /** Design-direction layout: 'classic' or Modern 'typographic' (D3 Phase 2). */
   layout?: string;
 }
 const { profile, lang, layout = 'classic' } = Astro.props;
-// Classic layout branch (D2 Phase 2): markup below is the current
-// rendering, preserved verbatim. Other layouts are not implemented
-// yet and must fail loudly rather than render as Classic.
-if (layout !== 'classic') {
-  throw new Error(`Layout "${layout}" for section "dental-hero" is not implemented (only "classic")`);
+// Classic markup preserved verbatim; Modern 'typographic' (D3
+// Phase 2) adds a WhatsApp action and scoped CSS. Other layouts
+// fail loudly rather than render as Classic.
+if (layout !== 'classic' && layout !== 'typographic') {
+  throw new Error(`Layout "${layout}" for section "dental-hero" is not implemented (only "classic", "typographic")`);
 }
+const modernCss = `
+.dental[data-direction='dental-modern-minimal'] .hero{padding-block:clamp(3.5rem,8vw,7rem) clamp(2.5rem,5vw,4rem)}
+.dental[data-direction='dental-modern-minimal'] .hero-grid{grid-template-columns:1.05fr .95fr;align-items:end;gap:clamp(2.5rem,6vw,5rem)}
+.dental[data-direction='dental-modern-minimal'] .hero h1{font-size:clamp(2.9rem,6.2vw,4.9rem);font-weight:560;letter-spacing:-.035em;line-height:1.02;color:var(--d-text)}
+.dental[data-direction='dental-modern-minimal'][dir='rtl'] .hero h1{letter-spacing:0;line-height:1.3;font-weight:600}
+.dental[data-direction='dental-modern-minimal'] .eyebrow{color:var(--d-accent)}
+.dental[data-direction='dental-modern-minimal'] .hero .lead{font-size:1.08rem;line-height:1.75;max-width:34rem;margin-top:1.6rem}
+.dental[data-direction='dental-modern-minimal'] .hero-actions{margin-top:2.4rem;gap:.8rem}
+.dental[data-direction='dental-modern-minimal'] .hero-actions .btn{padding:1rem 1.7rem;font-size:.92rem}
+.dental[data-direction='dental-modern-minimal'] .btn-whatsapp{background:var(--d-whatsapp);border-color:var(--d-whatsapp);color:var(--d-whatsapp-text)}
+.dental[data-direction='dental-modern-minimal'] .btn-whatsapp:hover{background:var(--d-whatsapp-dark);border-color:var(--d-whatsapp-dark)}
+.dental[data-direction='dental-modern-minimal'] .hero-trust{margin-top:2.6rem;padding-top:1.1rem;border-top:1px solid var(--d-border)}
+.dental[data-direction='dental-modern-minimal'] .hero-trust::before{content:''}
+.dental[data-direction='dental-modern-minimal'] .hero-media img{height:clamp(420px,54vw,640px);border-radius:4px}
+.dental[data-direction='dental-modern-minimal'] .hero-caption{position:static;background:none;color:var(--d-muted);padding:.7rem 0;border-bottom:1px solid var(--d-border);border-radius:0;text-transform:none;letter-spacing:0;font-size:.78rem}
+.dental[data-direction='dental-modern-minimal'] .trust{background:transparent;border-block:none;padding-block:0 clamp(3rem,6vw,4.5rem)}
+.dental[data-direction='dental-modern-minimal'] .trust-grid{border-top:1px solid var(--d-border);padding-top:1.6rem;gap:2.5rem}
+.dental[data-direction='dental-modern-minimal'] .trust-item{border-inline-start:none;padding-inline-start:0}
+.dental[data-direction='dental-modern-minimal'] .trust-item h3{font-size:1rem;font-weight:600;color:var(--d-text)}
+.dental[data-direction='dental-modern-minimal'] .trust-item p{font-size:.88rem}
+@media(max-width:1024px){.dental[data-direction='dental-modern-minimal'] .hero-grid{grid-template-columns:1fr}.dental[data-direction='dental-modern-minimal'] .hero-media img{height:clamp(300px,62vw,440px)}}
+`;
 const hero = profile.dental.hero[lang];
 const image = profile.dental.heroImage;
 ---
 
+{layout === 'typographic' && <style is:inline set:html={modernCss} />}
 <section class="hero" id="top" aria-label={profile.businessName[lang]}>
   <div class="wrap hero-grid">
     <div>
@@ -29,6 +53,18 @@ const image = profile.dental.heroImage;
         <a class="btn btn-primary" href="#appointment"
           >{hero.primaryCta}<span class="arrow" aria-hidden="true">→</span></a
         >
+        {
+          layout === 'typographic' && profile.contact.whatsapp && (
+            <a
+              class="btn btn-whatsapp"
+              href={whatsappHref(profile.contact.whatsapp, profile.dental.appointment.whatsappMessage[lang])}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {ui[lang].whatsapp}
+            </a>
+          )
+        }
         <a class="btn btn-outline" href="#treatments"
           >{hero.secondaryCta}<span class="arrow" aria-hidden="true">↓</span></a
         >

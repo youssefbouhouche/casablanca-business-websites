@@ -7,16 +7,34 @@ interface Props {
   lang: Lang;
   page?: DentalPage;
   treatmentSlug?: string;
-  /** Design-direction layout (D2). Only 'classic' is implemented. */
+  /** Design-direction layout: 'classic' or Modern 'minimal' (D3 Phase 2). */
   layout?: string;
 }
 const { profile, lang, page = 'home', treatmentSlug, layout = 'classic' } = Astro.props;
-// Classic layout branch (D2 Phase 2): markup below is the current
-// rendering, preserved verbatim. Other layouts are not implemented
-// yet and must fail loudly rather than render as Classic.
-if (layout !== 'classic') {
-  throw new Error(`Layout "${layout}" for section "dental-header" is not implemented (only "classic")`);
+// Classic markup preserved verbatim; Modern 'minimal' (D3 Phase 2)
+// reuses the same structure with scoped CSS below. Other layouts
+// fail loudly rather than render as Classic.
+if (layout !== 'classic' && layout !== 'minimal') {
+  throw new Error(`Layout "${layout}" for section "dental-header" is not implemented (only "classic", "minimal")`);
 }
+const modernCss = `
+.dental[data-direction='dental-modern-minimal'] .site-header{background:var(--d-surface);border-bottom:1px solid var(--d-border)}
+.dental[data-direction='dental-modern-minimal'] .header-inner{padding-block:.7rem;gap:2rem}
+.dental[data-direction='dental-modern-minimal'] .brand-mark{border-inline-end:none;padding-inline-end:0;font-weight:600;font-size:1.15rem;letter-spacing:-.02em}
+.dental[data-direction='dental-modern-minimal'] .brand-name{color:var(--d-text);font-weight:600;letter-spacing:-.01em}
+.dental[data-direction='dental-modern-minimal'] .brand-name small{color:var(--d-accent);letter-spacing:.14em}
+.dental[data-direction='dental-modern-minimal'][dir='rtl'] .brand-name small{letter-spacing:0}
+.dental[data-direction='dental-modern-minimal'] .main-nav{gap:1.35rem}
+.dental[data-direction='dental-modern-minimal'] .main-nav a{font-size:.82rem;font-weight:500;color:var(--d-text)}
+.dental[data-direction='dental-modern-minimal'] .main-nav a::after{height:1px;background:var(--d-primary)}
+.dental[data-direction='dental-modern-minimal'] .lang-switch{border:1px solid var(--d-border);border-radius:999px;padding:.15rem;gap:0}
+.dental[data-direction='dental-modern-minimal'] .lang-switch span{display:none}
+.dental[data-direction='dental-modern-minimal'] .lang-switch a{border-radius:999px;padding:.25rem .55rem;font-weight:600}
+.dental[data-direction='dental-modern-minimal'] .lang-switch a[aria-current='true']{background:var(--d-secondary);border-bottom:none;color:var(--d-primary-dark)}
+.dental[data-direction='dental-modern-minimal'] .header-cta{padding-inline:1.25rem}
+.dental[data-direction='dental-modern-minimal'] .menu-button{border-radius:999px;padding-inline:1rem}
+@media(max-width:860px){.dental[data-direction='dental-modern-minimal'] .main-nav{background:var(--d-surface)}.dental[data-direction='dental-modern-minimal'] .main-nav a{font-size:1.05rem;font-weight:550}}
+`;
 const t = ui[lang];
 const nav: { page: DentalPage; label: string }[] = [
   { page: 'home', label: t.nav.home },
@@ -29,6 +47,7 @@ const nav: { page: DentalPage; label: string }[] = [
 ];
 ---
 
+{layout === 'minimal' && <style is:inline set:html={modernCss} />}
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href={clientPath(profile.slug, lang)} aria-label={profile.businessName[lang]}>

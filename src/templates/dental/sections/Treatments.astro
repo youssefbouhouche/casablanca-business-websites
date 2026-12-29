@@ -2,26 +2,48 @@
 import type { BusinessProfile, Lang } from '~/data/businesses/types';
 import { dentalPagePath, ui } from '~/utils/localization';
 import { isFeatureEnabled } from '~/config/features';
+import { whatsappHref } from '~/utils/whatsapp';
 
 interface Props {
   profile: BusinessProfile;
   lang: Lang;
-  /** Design-direction layout (D2). Only 'classic' is implemented. */
+  /** Design-direction layout: 'classic' or Modern 'index' (D3 Phase 2). */
   layout?: string;
 }
 const { profile, lang, layout = 'classic' } = Astro.props;
-// Classic layout branch (D2 Phase 2): markup below is the current
-// rendering, preserved verbatim. Other layouts are not implemented
-// yet and must fail loudly rather than render as Classic.
-if (layout !== 'classic') {
-  throw new Error(`Layout "${layout}" for section "dental-treatments" is not implemented (only "classic")`);
+// Classic card grid preserved verbatim; Modern 'index' (D3 Phase 2)
+// renders numbered editorial rows. Other layouts fail loudly.
+if (layout !== 'classic' && layout !== 'index') {
+  throw new Error(`Layout "${layout}" for section "dental-treatments" is not implemented (only "classic", "index")`);
 }
+const modernCss = `
+.dental[data-direction='dental-modern-minimal'] #treatments .section-head{align-items:start;margin-bottom:2.2rem}
+.dental[data-direction='dental-modern-minimal'] #treatments h2{font-size:clamp(2.1rem,4.2vw,3.3rem);font-weight:560;letter-spacing:-.03em;line-height:1.08;color:var(--d-text)}
+.dental[data-direction='dental-modern-minimal'][dir='rtl'] #treatments h2{letter-spacing:0;line-height:1.35;font-weight:600}
+.dental[data-direction='dental-modern-minimal'] .treatment-index{border-top:1px solid var(--d-border)}
+.dental[data-direction='dental-modern-minimal'] .treatment-row{display:grid;grid-template-columns:4.5rem 1fr auto;gap:1.5rem;align-items:start;padding:1.7rem 0;border-bottom:1px solid var(--d-border);text-decoration:none;color:inherit;transition:padding-inline-start 200ms ease}
+.dental[data-direction='dental-modern-minimal'] .treatment-row:hover,.dental[data-direction='dental-modern-minimal'] .treatment-row:focus-visible{padding-inline-start:.6rem}
+.dental[data-direction='dental-modern-minimal'] .treatment-row .treatment-num{color:var(--d-accent);font-size:.85rem;font-weight:650;padding-top:.45rem}
+.dental[data-direction='dental-modern-minimal'] .treatment-row h3{font-size:clamp(1.3rem,2.4vw,1.7rem);font-weight:560;letter-spacing:-.02em;color:var(--d-text)}
+.dental[data-direction='dental-modern-minimal'][dir='rtl'] .treatment-row h3{letter-spacing:0}
+.dental[data-direction='dental-modern-minimal'] .treatment-row:hover h3{color:var(--d-primary)}
+.dental[data-direction='dental-modern-minimal'] .treatment-row p{margin:.55rem 0 0;color:var(--d-muted);font-size:.95rem;line-height:1.75;max-width:44rem}
+.dental[data-direction='dental-modern-minimal'] .treatment-row .treatment-meta{margin-top:.7rem;color:var(--d-muted);font-weight:550}
+.dental[data-direction='dental-modern-minimal'] .treatment-row-arrow{width:46px;height:46px;border:1px solid var(--d-border);border-radius:999px;display:grid;place-items:center;color:var(--d-primary);margin-top:.2rem}
+.dental[data-direction='dental-modern-minimal'] .treatment-row:hover .treatment-row-arrow{background:var(--d-primary);color:var(--d-on-primary);border-color:var(--d-primary)}
+.dental[data-direction='dental-modern-minimal'] .treatments-actions{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:2.4rem}
+.dental[data-direction='dental-modern-minimal'] .treatments-actions .btn{padding:1rem 1.7rem}
+.dental[data-direction='dental-modern-minimal'] .btn-whatsapp{background:var(--d-whatsapp);border-color:var(--d-whatsapp);color:var(--d-whatsapp-text)}
+.dental[data-direction='dental-modern-minimal'] .btn-whatsapp:hover{background:var(--d-whatsapp-dark);border-color:var(--d-whatsapp-dark)}
+@media(max-width:640px){.dental[data-direction='dental-modern-minimal'] .treatment-row{grid-template-columns:2.6rem 1fr;gap:1rem;padding:1.35rem 0}.dental[data-direction='dental-modern-minimal'] .treatment-row-arrow{display:none}.dental[data-direction='dental-modern-minimal'] .treatments-actions .btn{width:100%}}
+`;
 const t = ui[lang];
 const intro = profile.dental.treatmentsIntro[lang];
 const treatments = [...profile.dental.treatments].sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
 const detailEnabled = isFeatureEnabled(profile.commercial, 'dental-clinic', 'treatment-detail-pages');
 ---
 
+{layout === 'index' && <style is:inline set:html={modernCss} />}
 <section id="treatments">
   <div class="wrap">
     <div class="section-head">
@@ -31,58 +53,121 @@ const detailEnabled = isFeatureEnabled(profile.commercial, 'dental-clinic', 'tre
       </div>
       <p class="lead">{intro.intro}</p>
     </div>
-    <div class="treatment-grid">
-      {
-        treatments.map((treatment, i) => (
-          <a
-            class:list={['treatment-card', { featured: treatment.featured }]}
-            href={
-              detailEnabled
-                ? dentalPagePath(profile.slug, lang, 'soins', treatment.slug ?? treatment.id)
-                : '#appointment'
-            }
-            data-treatment-link
-            data-treatment={treatment.name[lang]}
-          >
-            {treatment.image && (
-              <img
-                src={treatment.image.src}
-                alt={treatment.image.alt[lang]}
-                width={treatment.image.width ?? 900}
-                height={treatment.image.height ?? 600}
-                loading="lazy"
-              />
-            )}
-            <span class="treatment-num">
-              {String(i + 1).padStart(2, '0')}
-              {treatment.featured ? ` · ${t.featured}` : ''}
-            </span>
-            <h3>{treatment.name[lang]}</h3>
-            <p>{treatment.description[lang]}</p>
-            {(treatment.priceFrom || treatment.durationMinutes) && (
-              <div class="treatment-meta">
-                {treatment.priceFrom && (
-                  <span>
-                    {t.priceFrom} {treatment.priceFrom.amount} {treatment.priceFrom.currency}
-                  </span>
-                )}
-                {treatment.durationMinutes && (
-                  <span>
-                    {treatment.durationMinutes} {t.duration}
-                  </span>
-                )}
-              </div>
-            )}
-            <span class="treatment-card-action">
-              {t.treatmentAction}
+    {
+      layout === 'index' ? (
+        <>
+          <div class="treatment-index">
+            {treatments.map((treatment, i) => (
+              <a
+                class="treatment-row"
+                href={
+                  detailEnabled
+                    ? dentalPagePath(profile.slug, lang, 'soins', treatment.slug ?? treatment.id)
+                    : '#appointment'
+                }
+                data-treatment-link
+                data-treatment={treatment.name[lang]}
+              >
+                <span class="treatment-num">
+                  {String(i + 1).padStart(2, '0')}
+                  {treatment.featured ? ` · ${t.featured}` : ''}
+                </span>
+                <span>
+                  <h3>{treatment.name[lang]}</h3>
+                  <p>{treatment.description[lang]}</p>
+                  {(treatment.priceFrom || treatment.durationMinutes) && (
+                    <span class="treatment-meta">
+                      {treatment.priceFrom && (
+                        <span>
+                          {t.priceFrom} {treatment.priceFrom.amount} {treatment.priceFrom.currency}
+                        </span>
+                      )}
+                      {treatment.durationMinutes && (
+                        <span>
+                          {treatment.durationMinutes} {t.duration}
+                        </span>
+                      )}
+                    </span>
+                  )}
+                </span>
+                <span class="treatment-row-arrow" aria-hidden="true">
+                  <span class="arrow">→</span>
+                </span>
+              </a>
+            ))}
+          </div>
+          <div class="treatments-actions">
+            <a class="btn btn-primary" href="#appointment">
+              {t.appointment}
               <span class="arrow" aria-hidden="true">
                 →
               </span>
-            </span>
-          </a>
-        ))
-      }
-    </div>
+            </a>
+            {profile.contact.whatsapp && (
+              <a
+                class="btn btn-whatsapp"
+                href={whatsappHref(profile.contact.whatsapp, profile.dental.appointment.whatsappMessage[lang])}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t.whatsapp}
+              </a>
+            )}
+          </div>
+        </>
+      ) : (
+        <div class="treatment-grid">
+          {treatments.map((treatment, i) => (
+            <a
+              class:list={['treatment-card', { featured: treatment.featured }]}
+              href={
+                detailEnabled
+                  ? dentalPagePath(profile.slug, lang, 'soins', treatment.slug ?? treatment.id)
+                  : '#appointment'
+              }
+              data-treatment-link
+              data-treatment={treatment.name[lang]}
+            >
+              {treatment.image && (
+                <img
+                  src={treatment.image.src}
+                  alt={treatment.image.alt[lang]}
+                  width={treatment.image.width ?? 900}
+                  height={treatment.image.height ?? 600}
+                  loading="lazy"
+                />
+              )}
+              <span class="treatment-num">
+                {String(i + 1).padStart(2, '0')}
+                {treatment.featured ? ` · ${t.featured}` : ''}
+              </span>
+              <h3>{treatment.name[lang]}</h3>
+              <p>{treatment.description[lang]}</p>
+              {(treatment.priceFrom || treatment.durationMinutes) && (
+                <div class="treatment-meta">
+                  {treatment.priceFrom && (
+                    <span>
+                      {t.priceFrom} {treatment.priceFrom.amount} {treatment.priceFrom.currency}
+                    </span>
+                  )}
+                  {treatment.durationMinutes && (
+                    <span>
+                      {treatment.durationMinutes} {t.duration}
+                    </span>
+                  )}
+                </div>
+              )}
+              <span class="treatment-card-action">
+                {t.treatmentAction}
+                <span class="arrow" aria-hidden="true">
+                  →
+                </span>
+              </span>
+            </a>
+          ))}
+        </div>
+      )
+    }
   </div>
 </section>
 

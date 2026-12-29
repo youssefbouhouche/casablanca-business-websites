@@ -21,7 +21,9 @@ export interface SectionDefinition {
    * Declared-but-unimplemented layouts may be referenced by planned
    * directions only; stable/legacy directions selecting one are
    * rejected by validateComposition(). Dental sections implement
-   * 'classic' only until D3 Phase 2/3 layout branches land.
+   * 'classic' plus, from D3 Phase 2, Modern header/hero/about/
+   * treatments layouts; the other seven dental sections remain
+   * classic-only until Phase 3.
    */
   implementedLayouts: string[];
 }
@@ -246,7 +248,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     editorKind: 'single',
     componentKey: 'DentalHeader',
     layouts: ['classic', 'minimal', 'centred'],
-    implementedLayouts: ['classic'],
+    implementedLayouts: ['classic', 'minimal'],
   },
   'dental-hero': {
     id: 'dental-hero',
@@ -258,7 +260,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     editorKind: 'single',
     componentKey: 'DentalHero',
     layouts: ['classic', 'typographic', 'full-bleed'],
-    implementedLayouts: ['classic'],
+    implementedLayouts: ['classic', 'typographic'],
   },
   'dental-about': {
     id: 'dental-about',
@@ -270,7 +272,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     editorKind: 'single',
     componentKey: 'DentalAbout',
     layouts: ['classic', 'stacked', 'editorial'],
-    implementedLayouts: ['classic'],
+    implementedLayouts: ['classic', 'stacked'],
   },
   'dental-treatments': {
     id: 'dental-treatments',
@@ -282,7 +284,7 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     editorKind: 'list',
     componentKey: 'DentalTreatments',
     layouts: ['classic', 'index', 'editorial-rows'],
-    implementedLayouts: ['classic'],
+    implementedLayouts: ['classic', 'index'],
   },
   'dental-team': {
     id: 'dental-team',
