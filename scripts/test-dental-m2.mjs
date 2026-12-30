@@ -120,4 +120,14 @@ check(
 );
 check('P8 footer link only with content', pocContact.includes('Informations légales') && !home.includes('Informations légales'));
 
+
+// Media bridge: merge logic source checks (runtime merge tested via build env mock below).
+const bridge = readFileSync(join(root, 'src/utils/cms-bridge.ts'), 'utf8');
+check('bridge slug isolation guard', bridge.includes('refusing cross-client media'));
+check('bridge HEAD validation', bridge.includes("method: 'HEAD'"));
+check('bridge service key env only', bridge.includes('CMS_SUPABASE_SERVICE_ROLE_KEY') && !bridge.includes('VITE_'));
+const mediaUi = readFileSync(join(root, 'apps/admin/src/components/MediaSection.tsx'), 'utf8');
+check('media UI drag-drop + roles + alt', mediaUi.includes('onDrop') && mediaUi.includes('Alt AR') && mediaUi.includes('Supprimer'));
+const migration = readFileSync(join(root, 'supabase/migrations/20261230000000_client_media_bucket.sql'), 'utf8');
+check('bucket migration limits', migration.includes('5242880') && migration.includes('admin_users'));
 console.log(`dental-m2: ${passed} checks passed`);

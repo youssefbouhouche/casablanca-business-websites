@@ -40,6 +40,22 @@ export interface ClientConfiguration {
   };
   languages: Lang[];
   commercial?: CommercialConfig;
+  media?: MediaItem[];
+}
+
+export type MediaRole = 'logo' | 'hero' | 'about' | 'treatment' | 'team' | 'gallery';
+
+export interface MediaItem {
+  id: string;
+  /** Storage path inside the client-media bucket: <slug>/<file>. */
+  path: string;
+  role: MediaRole;
+  alt: LocalizedText;
+  order: number;
+  /** For role=treatment: treatment slug this image belongs to. */
+  treatmentSlug?: string;
+  /** For role=team: team member name this photo belongs to. */
+  teamName?: string;
 }
 
 export interface ClientRecord {

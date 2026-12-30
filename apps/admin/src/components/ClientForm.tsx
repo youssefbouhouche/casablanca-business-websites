@@ -7,7 +7,8 @@ import type { PackageId, SubscriptionStatus } from '~/config/features';
 import type { BusinessCategory, DesignVariantId, Lang, PaletteId, TemplateId } from '~/data/businesses/factory-types';
 import { createClientRecord, updateClientRecord } from '../lib/clients';
 import { categoryLabels, categoryOptions } from '../lib/categories';
-import type { ClientConfiguration, ClientRecord } from '../types';
+import MediaSection from './MediaSection';
+import type { ClientConfiguration, ClientRecord, MediaItem } from '../types';
 
 interface ClientFormProps {
   initialClient: ClientRecord | null;
@@ -104,6 +105,7 @@ function validateForm(form: FormState): string | null {
 
 export function ClientForm({ initialClient, onCancel }: ClientFormProps) {
   const [form, setForm] = useState<FormState>(() => initialForm(initialClient));
+  const [media, setMedia] = useState<MediaItem[]>(() => initialClient?.config.media ?? []);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -197,6 +199,7 @@ export function ClientForm({ initialClient, onCancel }: ClientFormProps) {
         address: { fr: form.addressFr.trim(), ar: form.addressAr.trim() },
       },
       languages: form.languages,
+      media,
       commercial: {
         packageId: form.packageId,
         subscriptionStatus: form.subscriptionStatus,
@@ -380,6 +383,7 @@ export function ClientForm({ initialClient, onCancel }: ClientFormProps) {
         </section>
 
         <section className="panel form-section">
+          <MediaSection slug={form.slug} media={media} onChange={setMedia} />
           <div className="section-heading">
             <span className="section-number">3</span>
             <div>

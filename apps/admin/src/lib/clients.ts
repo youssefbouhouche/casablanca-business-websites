@@ -11,7 +11,7 @@ import type {
   TemplateId,
 } from '~/data/businesses/factory-types';
 import { requireSupabase } from './supabase';
-import type { ClientConfiguration, ClientRecord, ClientStatus, Database, Json } from '../types';
+import type { ClientConfiguration, ClientRecord, ClientStatus, Database, Json, MediaItem, MediaRole } from '../types';
 
 export interface ClientDraft {
   slug: string;
@@ -120,6 +120,31 @@ function parseCommercial(value: unknown): CommercialConfig | undefined {
   };
 }
 
+const MEDIA_ROLES: MediaRole[] = ['logo', 'hero', 'about', 'treatment', 'team', 'gallery'];
+
+export function parseMedia(value: unknown): MediaItem[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const items: MediaItem[] = [];
+  for (const entry of value) {
+    if (!isObject(entry)) continue;
+    const id = readString(entry.id);
+    const path = readString(entry.path);
+    const role = entry.role as MediaRole;
+    const alt = readLocalized(entry.alt);
+    if (!id || !path || !MEDIA_ROLES.includes(role) || !alt) continue;
+    items.push({
+      id,
+      path,
+      role,
+      alt,
+      order: typeof entry.order === 'number' ? entry.order : items.length,
+      ...(readString(entry.treatmentSlug) ? { treatmentSlug: readString(entry.treatmentSlug) } : {}),
+      ...(readString(entry.teamName) ? { teamName: readString(entry.teamName) } : {}),
+    });
+  }
+  return items;
+}
+
 export function parseClientConfiguration(value: Json): ClientConfiguration {
   if (!isObject(value)) throw new Error('Configuration client invalide.');
 
@@ -166,6 +191,7 @@ export function parseClientConfiguration(value: Json): ClientConfiguration {
     },
     languages,
     ...(commercial ? { commercial } : {}),
+    ...(parseMedia(value.media) ? { media: parseMedia(value.media) } : {}),
   };
 }
 
@@ -214,6 +240,7 @@ function serializeClientConfiguration(config: ClientConfiguration): Json {
       },
     },
     languages: config.languages,
+    ...(config.media ? { media: config.media as unknown as Json } : {}),
     ...(config.commercial
       ? {
           commercial: {
