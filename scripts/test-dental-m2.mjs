@@ -44,8 +44,9 @@ check('soins page links to detail pages when entitled', soins.includes('/family-
 const home = read('dist/family-smile/index.html');
 check(
   'nav links to dental subpages',
-  home.includes('/family-smile/a-propos/') && home.includes('/family-smile/infos-patient/')
+  home.includes('/family-smile/a-propos/') && home.includes('/family-smile/contact/')
 );
+check('infos-patient removed from public navigation', !home.includes('/family-smile/infos-patient/'));
 
 // Essential-default dental profiles must NOT get detail routes.
 for (const slug of ['centre-dentaire-oum-rabii', 'demo-dental-clinic']) {

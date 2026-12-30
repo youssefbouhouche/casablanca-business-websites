@@ -115,11 +115,6 @@ const socials = Object.entries(profile.socialLinks ?? {}).filter(([, href]) => h
           <li><a href={dentalPagePath(profile.slug, lang, 'soins')}>{t.nav.treatments}</a></li>
           <li><a href={dentalPagePath(profile.slug, lang, 'equipe')}>{t.nav.team}</a></li>
           <li><a href={dentalPagePath(profile.slug, lang, 'galerie')}>{t.nav.gallery}</a></li>
-          <li>
-            <a href={dentalPagePath(profile.slug, lang, 'infos-patient')}
-              >{lang === 'ar' ? 'معلومات المريض' : 'Infos patient'}</a
-            >
-          </li>
           <li><a href={`${dentalPagePath(profile.slug, lang, 'contact')}#appointment`}>{t.appointment}</a></li>
         </ul>
       </nav>

@@ -3,12 +3,13 @@ import { assertValidProfiles } from '~/utils/validation';
 import { centreDentaireOumRabii } from './clients/centre-dentaire-oum-rabii';
 import { demoDentalClinic } from './clients/demo-dental-clinic';
 import { familySmile } from './clients/family-smile';
+import { pocClinicTest } from './clients/poc-clinic-test';
 
 /**
  * Client registry. Adding a clinic = add its profile file under
  * clients/ and one line here. No template or route edits.
  */
-export const businesses: BusinessProfile[] = [familySmile, centreDentaireOumRabii, demoDentalClinic];
+export const businesses: BusinessProfile[] = [familySmile, centreDentaireOumRabii, demoDentalClinic, pocClinicTest];
 
 assertValidProfiles(businesses);
 
