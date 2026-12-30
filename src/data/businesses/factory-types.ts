@@ -50,7 +50,8 @@ export type SectionId =
   | 'dental-appointment'
   | 'dental-location-footer'
   | 'dental-treatment-detail'
-  | 'dental-patient-info';
+  | 'dental-patient-info'
+  | 'dental-legal-info';
 
 export type WeekDay = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
 
@@ -290,6 +291,7 @@ export interface SectionDataMap {
   'dental-location-footer': Record<string, never>;
   'dental-treatment-detail': Record<string, never>;
   'dental-patient-info': Record<string, never>;
+  'dental-legal-info': Record<string, never>;
 }
 
 export type SectionInstance = {

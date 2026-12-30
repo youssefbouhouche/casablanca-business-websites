@@ -1,6 +1,7 @@
 ---
 import type { BusinessProfile, Lang } from '~/data/businesses/types';
 import { dentalPagePath, ui } from '~/utils/localization';
+import { formatPrice } from '~/utils/currency';
 import { isFeatureEnabled } from '~/config/features';
 import { whatsappHref } from '~/utils/whatsapp';
 
@@ -9,8 +10,9 @@ interface Props {
   lang: Lang;
   /** Design-direction layout: 'classic' or Modern 'index' (D3 Phase 2). */
   layout?: string;
+  page?: string;
 }
-const { profile, lang, layout = 'classic' } = Astro.props;
+const { profile, lang, layout = 'classic', page } = Astro.props;
 // Classic card grid preserved verbatim; Modern 'index' (D3 Phase 2)
 // renders numbered editorial rows. Other layouts fail loudly.
 if (layout !== 'classic' && layout !== 'index') {
@@ -81,7 +83,7 @@ const detailEnabled = isFeatureEnabled(profile.commercial, 'dental-clinic', 'tre
                     <span class="treatment-meta">
                       {treatment.priceFrom && (
                         <span>
-                          {t.priceFrom} {treatment.priceFrom.amount} {treatment.priceFrom.currency}
+                          {t.priceFrom} {formatPrice(treatment.priceFrom.amount, treatment.priceFrom.currency, lang)}
                         </span>
                       )}
                       {treatment.durationMinutes && (
@@ -149,7 +151,7 @@ const detailEnabled = isFeatureEnabled(profile.commercial, 'dental-clinic', 'tre
                 <div class="treatment-meta">
                   {treatment.priceFrom && (
                     <span>
-                      {t.priceFrom} {treatment.priceFrom.amount} {treatment.priceFrom.currency}
+                      {t.priceFrom} {formatPrice(treatment.priceFrom.amount, treatment.priceFrom.currency, lang)}
                     </span>
                   )}
                   {treatment.durationMinutes && (
@@ -168,6 +170,18 @@ const detailEnabled = isFeatureEnabled(profile.commercial, 'dental-clinic', 'tre
             </a>
           ))}
         </div>
+      )
+    }
+    {
+      page === 'home' && (
+        <p>
+          <a class="text-link" href={dentalPagePath(profile.slug, lang, 'soins')}>
+            {ui[lang].discoverTreatments}
+            <span class="arrow" aria-hidden="true">
+              →
+            </span>
+          </a>
+        </p>
       )
     }
   </div>

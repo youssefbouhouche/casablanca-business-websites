@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import type { BusinessProfile, Lang } from '~/data/businesses/types';
 import { isPaletteId } from '~/config/color-palettes';
 import { designVariants, validateDesignConfig } from '~/config/design-variants';
@@ -99,13 +101,87 @@ export function validateProfile(profile: BusinessProfile): string[] {
   return errors;
 }
 
+/** Root-domain social URLs are placeholders, not clinic profiles. */
+export function socialPlaceholderWarnings(profile: BusinessProfile): string[] {
+  const warnings: string[] = [];
+  for (const [network, href] of Object.entries(profile.socialLinks ?? {})) {
+    if (!href) continue;
+    try {
+      const url = new URL(href);
+      if (url.pathname === '/' || url.pathname === '') {
+        warnings.push(
+          `${profile.slug}: socialLinks.${network} is a root-domain placeholder (${href}); supply the clinic profile URL or remove it`
+        );
+      }
+    } catch {
+      warnings.push(`${profile.slug}: socialLinks.${network} is not a valid URL (${href})`);
+    }
+  }
+  return warnings;
+}
+
+/** Non-blocking content-quality warnings: duplicate images, repeated trust claims. */
+export function contentQualityWarnings(profile: BusinessProfile): string[] {
+  const warnings: string[] = [];
+  const d = profile.dental;
+  if (!d) return warnings;
+  const images = [
+    d.heroImage?.src,
+    d.about?.image?.src,
+    d.about?.secondaryImage?.src,
+    ...(d.gallery ?? []).map((g) => g.src),
+    ...(d.team ?? []).map((m) => m.photo?.src),
+  ].filter(Boolean) as string[];
+  const seen = new Set<string>();
+  for (const src of images) {
+    if (seen.has(src)) warnings.push(`${profile.slug}: duplicate image across sections (${src})`);
+    seen.add(src);
+  }
+  const trustTitles = new Set((d.trustIndicators ?? []).map((t) => t.title.fr.trim().toLowerCase()));
+  for (const item of d.whyChooseUs?.items ?? []) {
+    if (trustTitles.has(item.title.fr.trim().toLowerCase())) {
+      warnings.push(
+        `${profile.slug}: trust indicator and Why Choose Us repeat "${item.title.fr}"; keep homepage claims distinct`
+      );
+    }
+  }
+  return warnings;
+}
+
+/** Local client assets live in public/clients/<slug>/; missing files are errors. */
+export function missingLocalAssetErrors(profile: BusinessProfile, publicDir = join(process.cwd(), 'public')): string[] {
+  const errors: string[] = [];
+  const d = profile.dental;
+  if (!d) return errors;
+  const refs = [
+    d.heroImage?.src,
+    d.about?.image?.src,
+    d.about?.secondaryImage?.src,
+    ...(d.treatments ?? []).map((t) => t.image?.src),
+    ...(d.team ?? []).map((m) => m.photo?.src),
+    ...(d.gallery ?? []).map((g) => g.src),
+    profile.logo?.src,
+  ].filter((src): src is string => Boolean(src?.startsWith('/')));
+  for (const src of refs) {
+    if (!existsSync(join(publicDir, src))) {
+      errors.push(`${profile.slug}: local image asset missing on disk: public${src}`);
+    }
+  }
+  return errors;
+}
+
 export function assertValidProfiles(profiles: BusinessProfile[]): void {
+  for (const p of profiles) {
+    for (const warning of socialPlaceholderWarnings(p)) console.warn(`[social] WARNING: ${warning}`);
+    for (const warning of contentQualityWarnings(p)) console.warn(`[content] WARNING: ${warning}`);
+  }
   const errors: string[] = [];
   const slugs = new Set<string>();
   for (const p of profiles) {
     if (slugs.has(p.slug)) errors.push(`duplicate business slug "${p.slug}"`);
     slugs.add(p.slug);
     errors.push(...validateProfile(p));
+    errors.push(...missingLocalAssetErrors(p));
   }
   // D-5: design errors fail studio builds; in a client build they are
   // visible warnings and resolveDesign() applies the explicit

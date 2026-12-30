@@ -13,7 +13,8 @@ import type { CommercialConfig } from '~/config/features';
 export type { CommercialConfig };
 
 /** Dental multi-page routes (M2). Treatment detail is entitlement-gated. */
-export type DentalPage = 'home' | 'a-propos' | 'soins' | 'equipe' | 'galerie' | 'infos-patient' | 'contact';
+export type DentalPage =
+  'home' | 'a-propos' | 'soins' | 'equipe' | 'galerie' | 'infos-patient' | 'contact' | 'mentions-legales';
 
 export interface Localized<T> {
   fr: T;
@@ -100,8 +101,16 @@ export interface Treatment {
   image?: ImageRef;
   order?: number;
   featured?: boolean;
+  /** Detailed description for the treatment page; clinic-supplied only. */
+  longDescription?: LocalizedText;
+  /** What happens during treatment, as ordered steps; clinic-supplied only. */
+  process?: Localized<string[]>;
+  /** Who the treatment is suitable for; clinic-supplied only. */
+  suitableFor?: Localized<string[]>;
   /** Only shown when the client supplied and approved it. */
   priceFrom?: { amount: number; currency: string };
+  /** Price range when the clinic supplies one; never invented. */
+  priceRange?: { min: number; max: number; currency: string };
   durationMinutes?: number;
   /** URL slug for the detail page; defaults to id. */
   slug?: string;
@@ -208,6 +217,27 @@ export interface BusinessProfile {
   openingHours: OpeningHour[];
   socialLinks?: { instagram?: string; facebook?: string; tiktok?: string; linkedin?: string };
   legalLinks?: { label: LocalizedText; href: string }[];
+  /**
+   * Clinic-confirmed patient information only. Every field is
+   * optional and omitted from rendering when absent — never invent
+   * insurance arrangements or emergency procedures.
+   */
+  /**
+   * Clinic-supplied legal content, rendered verbatim. Absent fields
+   * are omitted; the template never generates legal text.
+   */
+  legal?: {
+    notice?: LocalizedText;
+    privacy?: LocalizedText;
+  };
+  patientInfo?: {
+    /** AMO/mutuelle information exactly as confirmed by the clinic. */
+    insurance?: LocalizedText;
+    emergency?: {
+      phone: string;
+      note?: LocalizedText;
+    };
+  };
   theme: ThemeConfig;
   /** Canonical commercial state (M1 registry). Absent = essential/trial. */
   commercial?: CommercialConfig;

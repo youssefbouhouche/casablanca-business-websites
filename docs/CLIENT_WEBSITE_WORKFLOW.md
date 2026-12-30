@@ -102,3 +102,26 @@ New client runbook:
 5. Flip status to `published` only on owner approval, then deploy.
 
 Verify isolation before launch: `npm run test:client-build -- <slug>`.
+
+## Client photography assets
+
+Local convention: `public/clients/<client-slug>/`. Profile image
+references use the public path, for example
+`/clients/family-smile/hero.jpg`. Remote demo images remain
+supported for previews and are flagged `isDemo: true`; a paying
+client launch requires the clinic's own photographs.
+
+Delivery checklist per clinic:
+
+- Hero image: wide, bright, real clinic or team, min 1600px wide.
+- Clinic interior: reception, treatment rooms, equipment.
+- Clinic exterior: entrance/signage for recognition on arrival.
+- Dentist and team portraits: consistent background and crop.
+- Treatment images: one per featured treatment where available.
+- Gallery: 6-12 photographs across reception, rooms, equipment,
+  team and environment, each with French and Arabic alt text.
+
+File guidance: JPEG or WebP, sRGB, descriptive lowercase names
+(`hero.jpg`, `reception.jpg`, `dr-name.jpg`), no patient faces
+without written consent, no before/after imagery in dental
+marketing content. Missing local files fail validation at build.

@@ -7,6 +7,7 @@
  */
 import type { BusinessProfile, Lang } from '~/data/businesses/types';
 import { dentalPagePath, ui } from '~/utils/localization';
+import { telHref } from '~/utils/whatsapp';
 
 interface Props {
   profile: BusinessProfile;
@@ -41,6 +42,27 @@ if (layout !== 'classic') {
           : ui[lang].hoursUnknown
       }
     </p>
+    {
+      profile.patientInfo?.insurance && (
+        <div>
+          <h2>{ui[lang].insurance}</h2>
+          <p>{profile.patientInfo.insurance[lang]}</p>
+        </div>
+      )
+    }
+    {
+      profile.patientInfo?.emergency && (
+        <div>
+          <h2>{ui[lang].emergency}</h2>
+          <p>
+            <a href={telHref(profile.patientInfo.emergency.phone, profile.contact.countryCode)}>
+              <span dir="ltr">{profile.patientInfo.emergency.phone}</span>
+            </a>
+          </p>
+          {profile.patientInfo.emergency.note && <p>{profile.patientInfo.emergency.note[lang]}</p>}
+        </div>
+      )
+    }
     {profile.isDemo && <p>{ui[lang].demoBanner}</p>}
     <p>
       <a class="btn btn-primary" href={`${dentalPagePath(profile.slug, lang, 'contact')}#appointment`}>

@@ -6,6 +6,7 @@
  */
 import type { BusinessProfile, Lang, Treatment } from '~/data/businesses/types';
 import { dentalPagePath, ui } from '~/utils/localization';
+import { formatPrice } from '~/utils/currency';
 
 interface Props {
   profile: BusinessProfile;
@@ -37,12 +38,45 @@ if (layout !== 'classic') {
       )
     }
     <p class="lead">{treatment.description[lang]}</p>
+    {treatment.longDescription && <p>{treatment.longDescription[lang]}</p>}
+    {
+      treatment.process && treatment.process[lang].length > 0 && (
+        <div>
+          <h2>{ui[lang].treatmentProcess}</h2>
+          <ol>
+            {treatment.process[lang].map((step) => (
+              <li>{step}</li>
+            ))}
+          </ol>
+        </div>
+      )
+    }
+    {
+      treatment.suitableFor && treatment.suitableFor[lang].length > 0 && (
+        <div>
+          <h2>{ui[lang].treatmentSuitableFor}</h2>
+          <ul>
+            {treatment.suitableFor[lang].map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+    {
+      treatment.priceRange && (
+        <p>
+          {ui[lang].priceRange} : {formatPrice(treatment.priceRange.min, treatment.priceRange.currency, lang)} –{' '}
+          {formatPrice(treatment.priceRange.max, treatment.priceRange.currency, lang)}
+        </p>
+      )
+    }
     {
       (treatment.priceFrom || treatment.durationMinutes) && (
         <p>
           {treatment.priceFrom && (
             <span>
-              {ui[lang].priceFrom} {treatment.priceFrom.amount} {treatment.priceFrom.currency}
+              {ui[lang].priceFrom} {formatPrice(treatment.priceFrom.amount, treatment.priceFrom.currency, lang)}
             </span>
           )}{' '}
           {treatment.durationMinutes && (
@@ -77,7 +111,10 @@ if (layout !== 'classic') {
       )
     }
     <p>
-      <a class="btn btn-primary" href={`${dentalPagePath(profile.slug, lang, 'contact')}#appointment`}>
+      <a
+        class="btn btn-primary"
+        href={`${dentalPagePath(profile.slug, lang, 'contact')}?soin=${treatment.slug ?? treatment.id}#appointment`}
+      >
         {ui[lang].appointment}
       </a>
     </p>

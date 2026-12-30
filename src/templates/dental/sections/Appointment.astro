@@ -100,7 +100,14 @@ const formConfig = {
           <label for="appt-service">{t.form.service} *</label>
           <select id="appt-service" name="service" required>
             <option value="">{t.form.servicePlaceholder}</option>
-            {treatments.map((treatment) => <option value={treatment.name[lang]}>{treatment.name[lang]}</option>)}
+            <option value={t.form.serviceUnknown}>{t.form.serviceUnknown}</option>
+            {
+              treatments.map((treatment) => (
+                <option value={treatment.name[lang]} data-treatment-slug={treatment.slug ?? treatment.id}>
+                  {treatment.name[lang]}
+                </option>
+              ))
+            }
           </select>
           <p class="field-error" data-error="service" hidden></p>
         </div>
@@ -144,6 +151,14 @@ const formConfig = {
   const form = document.querySelector('[data-appointment-form]') as HTMLFormElement | null;
   if (form) {
     const config = JSON.parse(form.dataset.config || '{}');
+    // Preselect treatment from ?soin=<slug> (treatment detail CTA).
+    const soinParam = new URLSearchParams(window.location.search).get('soin');
+    if (soinParam) {
+      const select = form.elements.namedItem('service') as HTMLSelectElement | null;
+      const match = select?.querySelector(`option[data-treatment-slug="${CSS.escape(soinParam)}"]`) as
+        HTMLOptionElement | null | undefined;
+      if (select && match) select.value = match.value;
+    }
     let submitting = false;
     const setError = (field: string, message: string) => {
       const el = form.querySelector(`[data-error="${field}"]`) as HTMLElement | null;

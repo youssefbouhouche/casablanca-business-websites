@@ -56,6 +56,7 @@ export const templateRegistry: Record<TemplateId, TemplateDefinition> = {
       'dental-location-footer',
       'dental-treatment-detail',
       'dental-patient-info',
+      'dental-legal-info',
     ],
     defaultSections: [
       { type: 'dental-header', enabled: true, order: 10 },

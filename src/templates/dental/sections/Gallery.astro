@@ -1,14 +1,15 @@
 ---
 import type { BusinessProfile, Lang } from '~/data/businesses/types';
-import { ui } from '~/utils/localization';
+import { dentalPagePath, ui } from '~/utils/localization';
 
 interface Props {
   profile: BusinessProfile;
   lang: Lang;
   /** Design-direction layout (D2). Only 'classic' is implemented. */
   layout?: string;
+  page?: string;
 }
-const { profile, lang, layout = 'classic' } = Astro.props;
+const { profile, lang, layout = 'classic', page } = Astro.props;
 // Classic layout branch (D2 Phase 2): markup below is the current
 // rendering, preserved verbatim. Other layouts are not implemented
 // yet and must fail loudly rather than render as Classic.
@@ -46,6 +47,16 @@ const hasDemo = gallery.some((g) => g.isDemo);
           ))}
         </div>
         {hasDemo && <p class="gallery-note">{ui[lang].demoGalleryNote}</p>}
+        {page === 'home' && (
+          <p>
+            <a class="text-link" href={dentalPagePath(profile.slug, lang, 'galerie')}>
+              {ui[lang].discoverGallery}
+              <span class="arrow" aria-hidden="true">
+                →
+              </span>
+            </a>
+          </p>
+        )}
       </div>
     </section>
   )

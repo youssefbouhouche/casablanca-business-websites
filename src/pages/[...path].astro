@@ -23,6 +23,7 @@ export function getStaticPaths() {
   if (profile) {
     paths.push({ params: { path: 'ar' }, props: { profile, lang: 'ar' } });
     const dentalPages: DentalPage[] = ['a-propos', 'soins', 'equipe', 'galerie', 'infos-patient', 'contact'];
+    if (profile.legal?.notice || profile.legal?.privacy) dentalPages.push('mentions-legales');
     for (const dentalPage of dentalPages) {
       paths.push({ params: { path: dentalPage }, props: { profile, lang: 'fr', dentalPage } });
       paths.push({ params: { path: `ar/${dentalPage}` }, props: { profile, lang: 'ar', dentalPage } });

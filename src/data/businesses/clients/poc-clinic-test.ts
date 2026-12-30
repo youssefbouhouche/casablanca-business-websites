@@ -14,7 +14,10 @@ export const pocClinicTest: BusinessProfile = {
   status: 'demo',
   isDemo: true,
   languages: ['fr', 'ar'],
-  businessName: { fr: 'Centre Dentaire Atlas Sourire (test fictif)', ar: 'مركز أطلس سمايل لطب الأسنان (اختبار افتراضي)' },
+  businessName: {
+    fr: 'Centre Dentaire Atlas Sourire (test fictif)',
+    ar: 'مركز أطلس سمايل لطب الأسنان (اختبار افتراضي)',
+  },
   shortName: { fr: 'Atlas Sourire', ar: 'أطلس سمايل' },
   logo: { initials: 'AS', alt: { fr: 'Logo Centre Dentaire Atlas Sourire', ar: 'شعار مركز أطلس سمايل' } },
   tagline: { fr: 'Clinique dentaire fictive · Démonstration', ar: 'عيادة أسنان افتراضية · عرض تجريبي' },
@@ -27,7 +30,6 @@ export const pocClinicTest: BusinessProfile = {
   location: {
     address: { fr: '12, rue Exemple, Quartier Démonstration', ar: '12، شارع المثال، حي العرض التجريبي' },
     city: { fr: 'Casablanca', ar: 'الدار البيضاء' },
-    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Casablanca%2C+Morocco',
   },
   openingHours: [
     { day: 'monday', opens: '09:00', closes: '19:00' },
@@ -39,6 +41,29 @@ export const pocClinicTest: BusinessProfile = {
     { day: 'sunday', closed: true },
   ],
   commercial: { packageId: 'business', subscriptionStatus: 'trial' },
+  legal: {
+    notice: {
+      fr: 'Texte fictif de démonstration — mentions légales à fournir et valider par la clinique.',
+      ar: 'نص افتراضي للعرض — الإشعارات القانونية تُقدَّم وتُعتمد من العيادة.',
+    },
+    privacy: {
+      fr: 'Texte fictif de démonstration — politique de confidentialité à fournir et valider par la clinique.',
+      ar: 'نص افتراضي للعرض — سياسة الخصوصية تُقدَّم وتُعتمد من العيادة.',
+    },
+  },
+  patientInfo: {
+    insurance: {
+      fr: 'Information fictive de démonstration sur l’AMO/mutuelle, à remplacer par le texte confirmé de la clinique.',
+      ar: 'معلومة افتراضية للعرض حول التأمين، تُستبدل بالنص المؤكد من العيادة.',
+    },
+    emergency: {
+      phone: '+212 6 11 11 11 11',
+      note: {
+        fr: 'Note fictive de démonstration pour les urgences.',
+        ar: 'ملاحظة افتراضية للعرض للحالات المستعجلة.',
+      },
+    },
+  },
   socialLinks: { instagram: 'https://www.instagram.com/', facebook: 'https://www.facebook.com/' },
   theme: {
     variant: 'family-dental-care',
@@ -168,11 +193,30 @@ export const pocClinicTest: BusinessProfile = {
         order: 2,
         durationMinutes: 45,
         priceFrom: { amount: 300, currency: 'MAD' },
+        priceRange: { min: 300, max: 500, currency: 'MAD' },
         name: { fr: 'Prévention et hygiène', ar: 'الوقاية والنظافة' },
         description: {
           fr: 'Détartrage et conseils d’hygiène (prix fictif de démonstration).',
           ar: 'إزالة الجير ونصائح النظافة (سعر افتراضي للعرض).',
         },
+        longDescription: {
+          fr: 'Description détaillée fictive de démonstration, à remplacer par le contenu confirmé de la clinique.',
+          ar: 'وصف تفصيلي افتراضي للعرض، يُستبدل بالمحتوى المؤكد من العيادة.',
+        },
+        process: {
+          fr: ['Étape fictive 1 : examen', 'Étape fictive 2 : soin', 'Étape fictive 3 : conseils'],
+          ar: ['خطوة افتراضية 1: الفحص', 'خطوة افتراضية 2: العلاج', 'خطوة افتراضية 3: النصائح'],
+        },
+        suitableFor: {
+          fr: ['Profil fictif de démonstration'],
+          ar: ['ملف افتراضي للعرض'],
+        },
+        faq: [
+          {
+            question: { fr: 'Question fictive ?', ar: 'سؤال افتراضي؟' },
+            answer: { fr: 'Réponse fictive de démonstration.', ar: 'جواب افتراضي للعرض.' },
+          },
+        ],
       },
       {
         id: 'esthetique',
@@ -297,7 +341,7 @@ export const pocClinicTest: BusinessProfile = {
       {
         id: 'g4',
         category: 'environment',
-        src: 'https://images.unsplash.com/photo-1609840114035-3c981b782dfe?auto=format&fit=crop&w=900&q=85',
+        src: '/clients/poc-clinic-test/gallery-placeholder.svg',
         alt: { fr: 'Espace lumineux (démo)', ar: 'مساحة مشرقة (تجريبي)' },
         caption: { fr: 'Espace d’accueil', ar: 'فضاء الاستقبال' },
         width: 900,

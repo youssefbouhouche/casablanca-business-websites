@@ -47,6 +47,7 @@ const EXPECTED_DENTAL_SECTIONS = [
   'dental-location-footer',
   'dental-treatment-detail',
   'dental-patient-info',
+  'dental-legal-info',
 ];
 
 check('dental section ids match the actual DentalTemplate components', () => {
@@ -69,6 +70,7 @@ check('dental section ids match the actual DentalTemplate components', () => {
   // Inline sections have no component file; they are marked as such.
   assert.equal(sectionRegistry['dental-treatment-detail'].componentKey, 'DentalTemplateInline');
   assert.equal(sectionRegistry['dental-patient-info'].componentKey, 'DentalTemplateInline');
+  assert.equal(sectionRegistry['dental-legal-info'].componentKey, 'DentalTemplateInline');
 });
 
 check('every dental section is registered for dental-clinic only, classic first', () => {
@@ -267,7 +269,7 @@ check('Phase 2 renderer switch: composition opt-in, legacy default, invalid valu
   assert.ok(!source.includes('data-image-treatment'), 'imageTreatment remains plumbing-only');
 });
 
-check('D3 Phase 2 implemented-layout registry: four modern layouts implemented, seven classic only', () => {
+check('D3 Phase 2 implemented-layout registry: four modern layouts implemented, eight classic only', () => {
   const modernImplemented = {
     'dental-header': 'minimal',
     'dental-hero': 'typographic',
@@ -290,10 +292,10 @@ check('D3 Phase 2 implemented-layout registry: four modern layouts implemented, 
   assert.equal(modern.composition['dental-gallery'], 'editorial-grid');
 });
 
-check('D3 Phase 2 implemented-layout validation: modern seven remaining, premium eleven rejected', () => {
+check('D3 Phase 2 implemented-layout validation: modern eight remaining, premium twelve rejected', () => {
   for (const [id, expected] of [
-    ['dental-modern-minimal', 7],
-    ['dental-premium-editorial', 11],
+    ['dental-modern-minimal', 8],
+    ['dental-premium-editorial', 12],
   ]) {
     const errors = validateComposition('dental-clinic', designDirections[id].composition, {
       requireImplementedLayouts: true,

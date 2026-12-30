@@ -18,10 +18,11 @@ if (layout !== 'classic') {
   throw new Error(`Layout "${layout}" for section "dental-location-footer" is not implemented (only "classic")`);
 }
 const t = ui[lang];
-const mapsHref =
-  profile.location.mapsUrl ??
-  'https://www.google.com/maps/search/?api=1&query=' +
-    encodeURIComponent(`${profile.location.address[lang]}, ${profile.location.city[lang]}, Morocco`);
+const mapsHref = profile.location.coordinates
+  ? `https://www.google.com/maps/dir/?api=1&destination=${profile.location.coordinates.lat},${profile.location.coordinates.lng}`
+  : (profile.location.mapsUrl ??
+    'https://www.google.com/maps/search/?api=1&query=' +
+      encodeURIComponent(`${profile.location.address[lang]}, ${profile.location.city[lang]}, Morocco`));
 const year = new Date().getFullYear();
 const socials = Object.entries(profile.socialLinks ?? {}).filter(([, href]) => href);
 ---
@@ -128,6 +129,16 @@ const socials = Object.entries(profile.socialLinks ?? {}).filter(([, href]) => h
             >
           </li>
           {
+            profile.patientInfo?.emergency && (
+              <li>
+                {t.emergency} :{' '}
+                <a href={telHref(profile.patientInfo.emergency.phone, profile.contact.countryCode)}>
+                  <span dir="ltr">{profile.patientInfo.emergency.phone}</span>
+                </a>
+              </li>
+            )
+          }
+          {
             profile.contact.email && (
               <li>
                 <a href={`mailto:${profile.contact.email}`}>{profile.contact.email}</a>
@@ -142,6 +153,13 @@ const socials = Object.entries(profile.socialLinks ?? {}).filter(([, href]) => h
                 </a>
               </li>
             ))
+          }
+          {
+            (profile.legal?.notice || profile.legal?.privacy) && (
+              <li>
+                <a href={dentalPagePath(profile.slug, lang, 'mentions-legales')}>{t.legalTitle}</a>
+              </li>
+            )
           }
           {
             (profile.legalLinks ?? []).map((link) => (

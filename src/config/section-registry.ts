@@ -370,6 +370,18 @@ export const sectionRegistry: Record<SectionId, SectionDefinition> = {
     layouts: ['classic', 'minimal', 'editorial'],
     implementedLayouts: ['classic'],
   },
+  'dental-legal-info': {
+    id: 'dental-legal-info',
+    name: 'Dental legal information (clinic-supplied)',
+    scope: 'niche',
+    supportedTemplates: ['dental-clinic'],
+    requiredFields: [],
+    optionalFields: ['legalNotice', 'privacyPolicy'],
+    editorKind: 'single',
+    componentKey: 'DentalTemplateInline',
+    layouts: ['classic', 'minimal', 'editorial'],
+    implementedLayouts: ['classic'],
+  },
   footer: {
     id: 'footer',
     name: 'Footer',

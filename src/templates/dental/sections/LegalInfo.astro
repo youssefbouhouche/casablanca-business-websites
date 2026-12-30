@@ -1,0 +1,46 @@
+---
+/**
+ * Dental legal information section. Renders only clinic-supplied
+ * legal content verbatim; absent fields are omitted. The template
+ * never generates legal text. Only 'classic' implemented.
+ */
+import type { BusinessProfile, Lang } from '~/data/businesses/types';
+import { ui } from '~/utils/localization';
+
+interface Props {
+  profile: BusinessProfile;
+  lang: Lang;
+  layout?: string;
+}
+const { profile, lang, layout = 'classic' } = Astro.props;
+if (layout !== 'classic') {
+  throw new Error(`Layout "${layout}" for section "dental-legal-info" is not implemented (only "classic")`);
+}
+const paragraphs = (text?: string) => (text ?? '').split(/\n{2,}/).filter(Boolean);
+---
+
+<section>
+  <div class="wrap">
+    <h1>{ui[lang].legalTitle}</h1>
+    {
+      profile.legal?.notice && (
+        <div>
+          <h2>{ui[lang].legalNotice}</h2>
+          {paragraphs(profile.legal.notice[lang]).map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+        </div>
+      )
+    }
+    {
+      profile.legal?.privacy && (
+        <div>
+          <h2>{ui[lang].privacyPolicy}</h2>
+          {paragraphs(profile.legal.privacy[lang]).map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+        </div>
+      )
+    }
+  </div>
+</section>

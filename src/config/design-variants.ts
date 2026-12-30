@@ -258,6 +258,7 @@ export const DENTAL_SECTION_IDS = [
   'dental-location-footer',
   'dental-treatment-detail',
   'dental-patient-info',
+  'dental-legal-info',
 ] as const satisfies readonly SectionId[];
 
 /**
@@ -285,6 +286,7 @@ export const DENTAL_PAGE_SECTIONS: Record<DentalPage | 'treatment-detail', reado
   galerie: ['dental-header', 'dental-gallery', 'dental-location-footer'],
   'infos-patient': ['dental-header', 'dental-patient-info', 'dental-location-footer'],
   contact: ['dental-header', 'dental-appointment', 'dental-location-footer'],
+  'mentions-legales': ['dental-header', 'dental-legal-info', 'dental-location-footer'],
 };
 
 const DENTAL_HOME: string[] = [...DENTAL_PAGE_SECTIONS.home];
@@ -329,6 +331,7 @@ const DENTAL_CLASSIC_COMPOSITION = {
   'dental-location-footer': 'classic',
   'dental-treatment-detail': 'classic',
   'dental-patient-info': 'classic',
+  'dental-legal-info': 'classic',
 };
 const RESTAURANT_CURRENT_COMPOSITION = {
   header: 'standard',
@@ -411,6 +414,7 @@ export const designDirections: Record<DesignDirectionId, DesignDirection> = {
       'dental-location-footer': 'minimal',
       'dental-treatment-detail': 'minimal',
       'dental-patient-info': 'minimal',
+      'dental-legal-info': 'minimal',
     },
     homeSections: DENTAL_HOME,
     mobile: { nav: 'drawer', stickyAction: 'call-whatsapp', actionBar: ['call', 'whatsapp', 'appointment'] },
@@ -436,6 +440,7 @@ export const designDirections: Record<DesignDirectionId, DesignDirection> = {
       'dental-location-footer': 'centred',
       'dental-treatment-detail': 'editorial',
       'dental-patient-info': 'editorial',
+      'dental-legal-info': 'editorial',
     },
     homeSections: DENTAL_HOME,
     mobile: { nav: 'overlay', stickyAction: 'call-whatsapp' },
